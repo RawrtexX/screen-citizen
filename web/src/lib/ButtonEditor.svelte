@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Button } from './types';
+  import { t } from './i18n.svelte';
 
   let {
     button,
@@ -10,39 +11,39 @@
 </script>
 
 <div class="backdrop" role="presentation" onclick={onclose}>
-  <div class="dialog" role="dialog" aria-label="Knopf bearbeiten" tabindex="-1" onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.key === 'Escape' && onclose()}>
-    <h2>Knopf bearbeiten</h2>
-    <label>Beschriftung <input bind:value={button.label} maxlength="40" /></label>
+  <div class="dialog" role="dialog" aria-label={t('editButton')} tabindex="-1" onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.key === 'Escape' && onclose()}>
+    <h2>{t('editButton')}</h2>
+    <label>{t('label')} <input bind:value={button.label} maxlength="40" /></label>
     <label>
-      Taste
-      <input bind:value={button.key} placeholder="z. B. N oder LAlt+N" autocapitalize="off" spellcheck="false" />
+      {t('key')}
+      <input bind:value={button.key} placeholder={t('keyPlaceholder')} autocapitalize="off" spellcheck="false" />
     </label>
-    <p class="hint">Namen wie N, F1, LAlt+N, RCtrl+Num5. Liste: docs/layouts.md</p>
+    <p class="hint">{t('keyHint')}</p>
     <label>
-      Verhalten
+      {t('behaviour')}
       <select bind:value={button.mode}>
-        <option value="tap">Kurz drücken</option>
-        <option value="hold">Halten, solange der Finger drauf ist</option>
-        <option value="long">Lang drücken (feste Dauer)</option>
+        <option value="tap">{t('modeTap')}</option>
+        <option value="hold">{t('modeHold')}</option>
+        <option value="long">{t('modeLong')}</option>
       </select>
     </label>
     {#if button.mode === 'long'}
-      <label>Dauer in ms <input type="number" min="100" max="10000" step="100" bind:value={button.holdMs} /></label>
+      <label>{t('durationMs')} <input type="number" min="100" max="10000" step="100" bind:value={button.holdMs} /></label>
     {/if}
-    <label class="row"><input type="checkbox" bind:checked={button.toggle} /> An/Aus anzeigen</label>
-    <label>Breite (Spalten) <input type="number" min="1" max="12" bind:value={button.span} /></label>
+    <label class="row"><input type="checkbox" bind:checked={button.toggle} /> {t('showOnOff')}</label>
+    <div class="row2"><label>{t('width')} <input type="number" min="1" max="12" bind:value={button.span} /></label><label>{t('height')} <input type="number" min="1" max="6" bind:value={button.rows} /></label></div>
     <div class="row">
       <label class="row">
         <input type="checkbox" checked={!!button.color} onchange={(e) => (button.color = (e.currentTarget as HTMLInputElement).checked ? '#36c6f4' : undefined)} />
-        Eigene Farbe
+        {t('ownColor')}
       </label>
       {#if button.color}<input type="color" bind:value={button.color} />{/if}
     </div>
     <div class="actions">
-      <button onclick={() => onmove(-1)} title="Nach links">◀</button>
-      <button onclick={() => onmove(1)} title="Nach rechts">▶</button>
-      <button class="danger" onclick={ondelete}>Löschen</button>
-      <button class="primary" onclick={onclose}>Fertig</button>
+      <button onclick={() => onmove(-1)} title="◀">◀</button>
+      <button onclick={() => onmove(1)} title="▶">▶</button>
+      <button class="danger" onclick={ondelete}>{t('delete')}</button>
+      <button class="primary" onclick={onclose}>{t('done')}</button>
     </div>
   </div>
 </div>
@@ -89,6 +90,13 @@
     border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
     border-radius: 6px;
     padding: 8px;
+  }
+  .row2 {
+    display: flex;
+    gap: 12px;
+  }
+  .row2 label {
+    flex: 1;
   }
   .hint {
     margin: -4px 0 0;

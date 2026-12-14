@@ -104,7 +104,7 @@ fn handle(
 fn find_button(state: &AppState, layout: &str, button: &str) -> Result<Button, String> {
     let layouts = state.layouts.read().unwrap();
     let l = layouts.get(layout).ok_or_else(|| format!("Layout {layout:?} nicht gefunden"))?;
-    l.button(button).cloned().ok_or_else(|| format!("Knopf {button:?} nicht gefunden"))
+    l.button(button).ok_or_else(|| format!("Knopf {button:?} nicht gefunden"))
 }
 
 fn spawn_press(state: &Arc<AppState>, button: Button, ms: u64) {

@@ -26,24 +26,32 @@ export function allButtonIds(layout: Layout): string[] {
   return layout.pages.flatMap((p) => p.groups.flatMap((g) => g.buttons.map((b) => b.id)));
 }
 
-export function newButton(layout: Layout): Button {
+export function allIds(layout: Layout): string[] {
+  return [
+    ...allButtonIds(layout),
+    ...layout.pages.flatMap((p) => p.groups.flatMap((g) => (g.power ? [g.power.id, ...g.power.components.map((c) => c.id)] : []))),
+  ];
+}
+
+export function newButton(layout: Layout, label = 'Neuer Knopf'): Button {
   return {
-    id: uniqueId('knopf', allButtonIds(layout)),
-    label: 'Neuer Knopf',
+    id: uniqueId('knopf', allIds(layout)),
+    label,
     key: 'F1',
     mode: 'tap',
     holdMs: 1000,
     toggle: false,
     span: 1,
+    rows: 1,
   };
 }
 
-export function newGroup(): Group {
-  return { title: 'Neue Gruppe', buttons: [] };
+export function newGroup(title = 'Neue Gruppe'): Group {
+  return { title, buttons: [] };
 }
 
-export function newPage(layout: Layout): Page {
-  return { id: uniqueId('seite', layout.pages.map((p) => p.id)), title: 'Neue Seite', columns: 4, groups: [newGroup()] };
+export function newPage(layout: Layout, title = 'Neue Seite', groupTitle = 'Neue Gruppe'): Page {
+  return { id: uniqueId('seite', layout.pages.map((p) => p.id)), title, columns: 4, groups: [newGroup(groupTitle)] };
 }
 
 /** Verschiebt ein Element um `delta` Plätze, innerhalb der Grenzen. */

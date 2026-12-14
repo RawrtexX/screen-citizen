@@ -1,10 +1,15 @@
 <script lang="ts">
   import { Api, Connection, resolveToken, themeVars, type ConnectionState } from './lib/api';
   import type { Button, Info, Layout, LayoutSummary } from './lib/types';
-  import PanelButton from './lib/PanelButton.svelte';
+  import GridGroup from './lib/GridGroup.svelte';
+  import PowerPanel from './lib/PowerPanel.svelte';
+  import PowerEditor from './lib/PowerEditor.svelte';
+  import { t } from './lib/i18n.svelte';
+  import { firstFree, placeAll } from './lib/grid';
+  import { powerTemplate } from './lib/power';
   import ConnectDialog from './lib/ConnectDialog.svelte';
   import ButtonEditor from './lib/ButtonEditor.svelte';
-  import { copyLayout, move, newButton, newGroup, newPage } from './lib/editor';
+  import { allIds, copyLayout, move, newButton, newGroup, newPage, uniqueId } from './lib/editor';
 
   const token = resolveToken(location.search, localStorage);
   // Schlüssel nicht sichtbar in der Adresszeile stehen lassen.
@@ -49,7 +54,7 @@
       const id = (summaries.find((s) => s.id === wanted) ?? summaries.find((s) => s.id === 'standard') ?? summaries[0])?.id;
       if (id) await selectLayout(id);
     } catch (e) {
-      notify(`Layouts konnten nicht geladen werden: ${e}`);
+      notify(`${t('layoutsFailed')}: ${e}`);
     }
   }
 
@@ -67,7 +72,7 @@
   function press(b: Button) {
     if (!layout || draft) return;
     if (!connection?.send('down', layout.id, b.id)) {
-      notify('Keine Verbindung zum PC');
+      notify(t('noConnection'));
       return;
     }
     if (b.toggle) {
@@ -82,7 +87,41 @@
   }
 
   function startEdit() {
-    if (layout) draft = structuredClone($state.snapshot(layout)) as Layout;
+    if (!layout) return;
+    const d = structuredClone($state.snapshot(layout)) as Layout;
+    // Alle Knöpfe bekommen feste Rasterplätze, damit man sie verschieben kann.
+    for (const p of d.pages) for (const g of p.groups) placeAll(g.buttons, p.columns);
+    draft = d;
+  }
+
+  /** Taste für einen Knopf ohne eigene Knopf-Oberfläche (z. B. Power + / −). */
+  function sendId(buttonId: string): boolean {
+    if (!layout || draft) return false;
+    if (!connection?.send('down', layout.id, buttonId)) {
+      notify(t('noConnection'));
+      return false;
+    }
+    return true;
+  }
+
+  function addPower() {
+    if (!draft || !page) return;
+    const m = powerTemplate();
+    const taken = allIds(draft);
+    m.id = uniqueId('power', taken);
+    for (const c of m.components) c.id = uniqueId(c.id, [...taken, ...m.components.filter((x) => x !== c).map((x) => x.id)]);
+    page.groups.push({ title: t('power'), buttons: [], power: m });
+  }
+
+  function addButtonAt(gi: number, col?: number, row?: number) {
+    if (!draft || !page) return;
+    const g = page.groups[gi];
+    const b = newButton(draft, t('newButton'));
+    const pos = col !== undefined && row !== undefined ? { col, row } : firstFree(g.buttons, page.columns);
+    b.col = pos.col;
+    b.row = pos.row;
+    g.buttons.push(b);
+    selected = { g: gi, b: g.buttons.length - 1 };
   }
 
   function cancelEdit() {
@@ -99,9 +138,9 @@
       await selectLayout(saved.id);
       draft = null;
       selected = null;
-      notify('Gespeichert');
+      notify(t('saved'));
     } catch (e) {
-      notify(`Nicht gespeichert: ${e instanceof Error ? e.message : e}`);
+      notify(`${t('notSaved')}: ${e instanceof Error ? e.message : e}`);
     } finally {
       saving = false;
     }
@@ -109,42 +148,36 @@
 
   function copyAsNewShip() {
     if (!draft) return;
-    const name = prompt('Name des neuen Schiffs-Layouts', `${draft.name} (Kopie)`);
+    const name = prompt(t('newShipName'), `${draft.name} (${t('copySuffix')})`);
     if (!name) return;
     draft = copyLayout($state.snapshot(draft) as Layout, name, summaries.map((s) => s.id));
   }
 
   async function deleteLayout() {
     if (!api || !draft || !summaries.some((s) => s.id === draft!.id)) return;
-    if (!confirm(`Layout „${draft.name}“ wirklich löschen?`)) return;
+    if (!confirm(t('confirmDeleteLayout', { name: draft.name }))) return;
     try {
       await api.deleteLayout(draft.id);
       draft = null;
       localStorage.removeItem('sc-layout');
       await loadLayouts();
     } catch (e) {
-      notify(`Nicht gelöscht: ${e instanceof Error ? e.message : e}`);
+      notify(`${t('notDeleted')}: ${e instanceof Error ? e.message : e}`);
     }
   }
 
   function addPage() {
     if (!draft) return;
-    const p = newPage(draft);
+    const p = newPage(draft, t('newPage'), t('newGroup'));
     draft.pages.push(p);
     selectPage(p.id);
   }
 
   function removePage() {
     if (!draft || !page || draft.pages.length <= 1) return;
-    if (!confirm(`Seite „${page.title}“ löschen?`)) return;
+    if (!confirm(t('confirmDeletePage', { name: page.title }))) return;
     draft.pages = draft.pages.filter((p) => p.id !== page!.id);
     selectPage(draft.pages[0].id);
-  }
-
-  function addButton(gi: number) {
-    if (!draft || !page) return;
-    page.groups[gi].buttons.push(newButton(draft));
-    selected = { g: gi, b: page.groups[gi].buttons.length - 1 };
   }
 
   function resetToggles() {
@@ -168,12 +201,12 @@
 {#if !token}
   <main class="empty">
     <h1>Screen Citizen</h1>
-    <p>Kein Zugangsschlüssel. Bitte den QR-Code aus der Screen-Citizen-App auf dem PC scannen.</p>
+    <p>{t('noToken')}</p>
   </main>
 {:else}
   <header>
     <select
-      aria-label="Schiff / Layout"
+      aria-label={t('shipLayout')}
       disabled={!!draft}
       value={layout?.id}
       onchange={(e) => selectLayout((e.currentTarget as HTMLSelectElement).value)}
@@ -186,15 +219,15 @@
       {#each shown?.pages ?? [] as p (p.id)}
         <button class="tab" class:current={p.id === page?.id} onclick={() => selectPage(p.id)}>{p.title}</button>
       {/each}
-      {#if draft}<button class="tab" onclick={addPage} title="Seite hinzufügen">＋</button>{/if}
+      {#if draft}<button class="tab" onclick={addPage} title={t('addPage')}>＋</button>{/if}
     </nav>
     <div class="tools">
       {#if !draft}
-        <button class="icon" title="Layout bearbeiten" onclick={startEdit}>✎</button>
-        <button class="icon" title="Anzeigen zurücksetzen" onclick={resetToggles}>⟲</button>
+        <button class="icon" title={t('editLayout')} onclick={startEdit}>✎</button>
+        <button class="icon" title={t('resetDisplay')} onclick={resetToggles}>⟲</button>
       {/if}
-      <button class="icon" title="Gerät verbinden" onclick={() => (showConnect = true)}>⧉</button>
-      <span class="dot {conn}" title={conn === 'online' ? 'Verbunden' : conn === 'connecting' ? 'Verbinde…' : 'Getrennt'}></span>
+      <button class="icon" title={t('connectDevice')} onclick={() => (showConnect = true)}>⧉</button>
+      <span class="dot {conn}" title={conn === 'online' ? t('connected') : conn === 'connecting' ? t('connecting') : t('disconnected')}></span>
     </div>
   </header>
 
@@ -209,28 +242,30 @@
   {#if draft}
     <div class="editbar">
       <div class="fields">
-        <label>Name <input bind:value={draft.name} maxlength="60" /></label>
-        <label>Hintergrund <input type="color" bind:value={draft.theme.background} /></label>
-        <label>Knöpfe <input type="color" bind:value={draft.theme.surface} /></label>
-        <label>Akzent <input type="color" bind:value={draft.theme.accent} /></label>
-        <label>Text <input type="color" bind:value={draft.theme.text} /></label>
-        <label>Ecken <input type="range" min="0" max="24" bind:value={draft.theme.radius} /></label>
+        <label>{t('name')} <input bind:value={draft.name} maxlength="60" /></label>
+        <label>{t('background')} <input type="color" bind:value={draft.theme.background} /></label>
+        <label>{t('buttons')} <input type="color" bind:value={draft.theme.surface} /></label>
+        <label>{t('accent')} <input type="color" bind:value={draft.theme.accent} /></label>
+        <label>{t('text')} <input type="color" bind:value={draft.theme.text} /></label>
+        <label>{t('corners')} <input type="range" min="0" max="24" bind:value={draft.theme.radius} /></label>
       </div>
       {#if page}
         <div class="fields">
-          <label>Seite <input bind:value={page.title} maxlength="30" /></label>
-          <label>Spalten <input type="number" min="1" max="12" bind:value={page.columns} /></label>
-          <button onclick={() => page!.groups.push(newGroup())}>＋ Gruppe</button>
-          <button onclick={removePage} disabled={draft.pages.length <= 1}>Seite löschen</button>
+          <label>{t('page')} <input bind:value={page.title} maxlength="30" /></label>
+          <label>{t('columns')} <input type="number" min="1" max="12" bind:value={page.columns} onchange={() => page!.groups.forEach((g) => placeAll(g.buttons, page!.columns))} /></label>
+          <button onclick={() => page!.groups.push(newGroup(t('newGroup')))}>{t('addGroup')}</button>
+          <button onclick={addPower}>{t('addPower')}</button>
+          <button onclick={removePage} disabled={draft.pages.length <= 1}>{t('deletePage')}</button>
         </div>
       {/if}
       <div class="fields">
-        <button onclick={copyAsNewShip}>Als neues Schiff kopieren</button>
-        <button class="danger" onclick={deleteLayout}>Layout löschen</button>
+        <button onclick={copyAsNewShip}>{t('copyAsShip')}</button>
+        <button class="danger" onclick={deleteLayout}>{t('deleteLayout')}</button>
         <span class="spacer"></span>
-        <button onclick={cancelEdit}>Verwerfen</button>
-        <button class="primary" onclick={saveDraft} disabled={saving}>{saving ? 'Speichere…' : 'Speichern'}</button>
+        <button onclick={cancelEdit}>{t('discard')}</button>
+        <button class="primary" onclick={saveDraft} disabled={saving}>{saving ? t('saving') : t('save')}</button>
       </div>
+      <p class="hint">{t('dragHint')}</p>
     </div>
   {/if}
 
@@ -240,23 +275,31 @@
         <section>
           {#if draft}
             <div class="grouphead">
-              <input class="grouptitle" bind:value={group.title} placeholder="Gruppenname (optional)" />
-              <button onclick={() => move(page!.groups, gi, -1)} title="Gruppe nach oben">▲</button>
-              <button onclick={() => move(page!.groups, gi, 1)} title="Gruppe nach unten">▼</button>
-              <button class="danger" onclick={() => page!.groups.splice(gi, 1)} title="Gruppe löschen">✕</button>
+              <input class="grouptitle" bind:value={group.title} placeholder={t('groupName')} />
+              <button onclick={() => move(page!.groups, gi, -1)} title={t('groupUp')}>▲</button>
+              <button onclick={() => move(page!.groups, gi, 1)} title={t('groupDown')}>▼</button>
+              <button class="danger" onclick={() => page!.groups.splice(gi, 1)} title={t('groupDelete')}>✕</button>
             </div>
           {:else if group.title}<h2>{group.title}</h2>{/if}
-          <div class="grid" style:grid-template-columns="repeat({page.columns}, minmax(0, 1fr))">
-            {#each group.buttons as b, bi (b.id)}
-              <PanelButton
-                button={b}
-                active={!draft && !!toggles[`${shown.id}/${b.id}`]}
-                onpress={() => (draft ? (selected = { g: gi, b: bi }) : press(b))}
-                onrelease={() => release(b)}
-              />
-            {/each}
-            {#if draft}<button class="addbtn" onclick={() => addButton(gi)}>＋ Knopf</button>{/if}
-          </div>
+          {#if group.power}
+            {#if draft}
+              <PowerEditor module={group.power} takenIds={() => allIds(draft!)} />
+            {:else}
+              <PowerPanel module={group.power} storageKey={`sc-power/${shown.id}/${group.power.id}`} send={sendId} />
+            {/if}
+          {/if}
+          {#if !group.power && (group.buttons.length || draft)}
+            <GridGroup
+              buttons={group.buttons}
+              columns={page.columns}
+              editing={!!draft}
+              isActive={(b) => !draft && !!toggles[`${shown.id}/${b.id}`]}
+              onpress={press}
+              onrelease={release}
+              onselect={(bi) => (selected = { g: gi, b: bi })}
+              onaddAt={(col, row) => addButtonAt(gi, col, row)}
+            />
+          {/if}
         </section>
       {/each}
     {/if}
@@ -267,7 +310,10 @@
     {@const list = page.groups[selected.g].buttons}
     <ButtonEditor
       button={list[selected.b]}
-      onclose={() => (selected = null)}
+      onclose={() => {
+        placeAll(list, page!.columns);
+        selected = null;
+      }}
       ondelete={() => {
         list.splice(selected!.b, 1);
         selected = null;
@@ -364,10 +410,6 @@
     color: var(--accent);
     opacity: 0.8;
   }
-  .grid {
-    display: grid;
-    gap: 10px;
-  }
   .editbar {
     display: flex;
     flex-direction: column;
@@ -428,15 +470,15 @@
     flex: 1;
     max-width: 24em;
   }
-  main.editing :global(.btn) {
-    border-style: dashed;
+  .editbar .hint {
+    margin: 0;
+    opacity: 0.65;
+    font-size: 0.78rem;
   }
-  .addbtn {
-    min-height: 84px;
-    border: 2px dashed color-mix(in srgb, var(--accent) 50%, transparent);
-    border-radius: var(--radius);
-    background: transparent;
-    opacity: 0.8;
+  section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
   }
   .empty {
     max-width: 480px;
