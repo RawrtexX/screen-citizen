@@ -73,10 +73,10 @@
 <div class="timer">
   <div class="presets">
     {#each presets as p}
+      {@const dur = p.minutes >= 60 ? `${+(p.minutes / 60).toFixed(1)} h` : `${p.minutes} min`}
       <button onclick={() => start(p.label, p.minutes)}>
         <Icon name="timer" size={18} />
         <span>{p.label}</span>
-        {@const dur = p.minutes >= 60 ? `${+(p.minutes / 60).toFixed(1)} h` : `${p.minutes} min`}
         {#if dur !== p.label}<small>{dur}</small>{/if}
       </button>
     {/each}
