@@ -69,7 +69,11 @@
     transition: transform 60ms, background 60ms, box-shadow 120ms;
   }
   .label {
-    font-size: 1.05rem;
+    font-size: clamp(0.85rem, 2.2vw, 1.05rem);
+    overflow-wrap: anywhere;
+    hyphens: auto;
+    line-height: 1.15;
+    max-width: 100%;
     font-weight: 600;
     text-align: center;
     letter-spacing: 0.02em;

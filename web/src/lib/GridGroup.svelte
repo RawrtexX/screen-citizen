@@ -27,6 +27,10 @@
   } = $props();
 
   let gridEl: HTMLDivElement;
+  let width = $state(typeof window === 'undefined' ? 1200 : window.innerWidth);
+  // Auf schmalen Bildschirmen (Handy hochkant) höchstens 2 Spalten, in Layout-Reihenfolge.
+  const compact = $derived(!editing && width < 640 && columns > 2);
+  const cols = $derived(compact ? 2 : columns);
   let drag = $state<{ index: number; kind: 'move' | 'resize'; x: number; y: number; dx: number; dy: number; active: boolean } | null>(null);
 
   const rows = $derived(editing ? rowsUsed(buttons) + 1 : 0);
@@ -77,17 +81,20 @@
   }
 
   function place(b: Button): string {
+    if (compact) return `grid-column:span ${Math.min(b.span, 2)};grid-row:span 1`;
     const col = b.col !== undefined ? `${b.col} / span ${b.span}` : `span ${b.span}`;
     const row = b.row !== undefined ? `${b.row} / span ${b.rows ?? 1}` : `span ${b.rows ?? 1}`;
     return `grid-column:${col};grid-row:${row}`;
   }
 </script>
 
+<svelte:window bind:innerWidth={width} />
+
 <div
   class="grid"
   class:editing
   bind:this={gridEl}
-  style:grid-template-columns="repeat({columns}, minmax(0, 1fr))"
+  style:grid-template-columns="repeat({cols}, minmax(0, 1fr))"
   style:grid-auto-rows="{ROW}px"
   style:gap="{GAP}px"
 >
@@ -126,6 +133,7 @@
 <style>
   .grid {
     display: grid;
+    grid-auto-flow: row dense;
   }
   .cell {
     position: relative;

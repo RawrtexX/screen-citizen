@@ -280,11 +280,11 @@
     </nav>
     <div class="tools">
       <span class="ship" class:none={!shipClass} title={shipClass ? t('shipDetected', { ship: shipLabel(shipClass) }) : t('noShip')}>
-        <Icon name="ship" size={14} /> {shipClass ? (detected?.name ?? shipClass) : '–'}
+        <Icon name="ship" size={14} /> <span class="shipname">{shipClass ? (detected?.name ?? shipClass) : '–'}</span>
       </span>
       {#if !draft}
         <button class="icon" title={t('editLayout')} aria-label={t('editLayout')} onclick={startEdit}><Icon name="edit" size={20} /></button>
-        <button class="icon" title={t('resetDisplay')} aria-label={t('resetDisplay')} onclick={resetToggles}><Icon name="reset" size={20} /></button>
+        <button class="icon optional" title={t('resetDisplay')} aria-label={t('resetDisplay')} onclick={resetToggles}><Icon name="reset" size={20} /></button>
         <button class="icon" title={t('importKeys')} aria-label={t('importKeys')} onclick={() => (showKeys = true)}><Icon name="keyboard" size={20} /></button>
       {/if}
       <button class="icon" title={t('connectDevice')} aria-label={t('connectDevice')} onclick={() => (showConnect = true)}><Icon name="connect" size={20} /></button>
@@ -443,6 +443,11 @@
     padding-top: max(10px, env(safe-area-inset-top));
     border-bottom: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
     background: color-mix(in srgb, var(--surface) 60%, var(--bg));
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    backdrop-filter: blur(8px);
   }
   select {
     font: inherit;
@@ -456,8 +461,40 @@
   nav {
     display: flex;
     gap: 6px;
-    flex: 1;
+    flex: 1 1 0;
+    min-width: 0;
     overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tools {
+    margin-left: auto;
+  }
+  @media (max-width: 1100px) {
+    nav {
+      order: 3;
+      flex-basis: 100%;
+    }
+  }
+  @media (max-width: 640px) {
+    header {
+      gap: 8px;
+      padding: 8px 10px;
+    }
+    select {
+      max-width: 46vw;
+      flex: 1;
+    }
+    .tools {
+      gap: 4px;
+    }
+    .tools .icon {
+      width: 36px;
+      height: 36px;
+    }
+    .tools .optional,
+    .ship .shipname {
+      display: none;
+    }
   }
   .tab {
     padding: 8px 16px;
