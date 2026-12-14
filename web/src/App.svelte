@@ -3,6 +3,8 @@
   import type { Button, Info, Layout, LayoutSummary } from './lib/types';
   import PanelButton from './lib/PanelButton.svelte';
   import ConnectDialog from './lib/ConnectDialog.svelte';
+  import ButtonEditor from './lib/ButtonEditor.svelte';
+  import { copyLayout, move, newButton, newGroup, newPage } from './lib/editor';
 
   const token = resolveToken(location.search, localStorage);
   // Schlüssel nicht sichtbar in der Adresszeile stehen lassen.
@@ -21,7 +23,12 @@
   /** Optischer An/Aus-Zustand der Toggle-Knöpfe, je Layout. Der echte Zustand im Spiel ist unbekannt. */
   let toggles = $state<Record<string, boolean>>(JSON.parse(localStorage.getItem('sc-toggles') ?? '{}'));
 
-  const page = $derived(layout?.pages.find((p) => p.id === pageId) ?? layout?.pages[0] ?? null);
+  /** Bearbeitungsmodus: Änderungen an einer Kopie, erst „Speichern“ schreibt sie auf den PC. */
+  let draft = $state<Layout | null>(null);
+  let selected = $state<{ g: number; b: number } | null>(null);
+  let saving = $state(false);
+  const shown = $derived(draft ?? layout);
+  const page = $derived(shown?.pages.find((p) => p.id === pageId) ?? shown?.pages[0] ?? null);
 
   let toastTimer: ReturnType<typeof setTimeout>;
   function notify(msg: string) {
@@ -58,7 +65,7 @@
   }
 
   function press(b: Button) {
-    if (!layout) return;
+    if (!layout || draft) return;
     if (!connection?.send('down', layout.id, b.id)) {
       notify('Keine Verbindung zum PC');
       return;
@@ -71,7 +78,73 @@
   }
 
   function release(b: Button) {
-    if (layout && b.mode === 'hold') connection?.send('up', layout.id, b.id);
+    if (layout && !draft && b.mode === 'hold') connection?.send('up', layout.id, b.id);
+  }
+
+  function startEdit() {
+    if (layout) draft = structuredClone($state.snapshot(layout)) as Layout;
+  }
+
+  function cancelEdit() {
+    draft = null;
+    selected = null;
+  }
+
+  async function saveDraft() {
+    if (!api || !draft) return;
+    saving = true;
+    try {
+      const saved = await api.saveLayout(draft.id, $state.snapshot(draft) as Layout);
+      await loadLayouts();
+      await selectLayout(saved.id);
+      draft = null;
+      selected = null;
+      notify('Gespeichert');
+    } catch (e) {
+      notify(`Nicht gespeichert: ${e instanceof Error ? e.message : e}`);
+    } finally {
+      saving = false;
+    }
+  }
+
+  function copyAsNewShip() {
+    if (!draft) return;
+    const name = prompt('Name des neuen Schiffs-Layouts', `${draft.name} (Kopie)`);
+    if (!name) return;
+    draft = copyLayout($state.snapshot(draft) as Layout, name, summaries.map((s) => s.id));
+  }
+
+  async function deleteLayout() {
+    if (!api || !draft || !summaries.some((s) => s.id === draft!.id)) return;
+    if (!confirm(`Layout „${draft.name}“ wirklich löschen?`)) return;
+    try {
+      await api.deleteLayout(draft.id);
+      draft = null;
+      localStorage.removeItem('sc-layout');
+      await loadLayouts();
+    } catch (e) {
+      notify(`Nicht gelöscht: ${e instanceof Error ? e.message : e}`);
+    }
+  }
+
+  function addPage() {
+    if (!draft) return;
+    const p = newPage(draft);
+    draft.pages.push(p);
+    selectPage(p.id);
+  }
+
+  function removePage() {
+    if (!draft || !page || draft.pages.length <= 1) return;
+    if (!confirm(`Seite „${page.title}“ löschen?`)) return;
+    draft.pages = draft.pages.filter((p) => p.id !== page!.id);
+    selectPage(draft.pages[0].id);
+  }
+
+  function addButton(gi: number) {
+    if (!draft || !page) return;
+    page.groups[gi].buttons.push(newButton(draft));
+    selected = { g: gi, b: page.groups[gi].buttons.length - 1 };
   }
 
   function resetToggles() {
@@ -101,6 +174,7 @@
   <header>
     <select
       aria-label="Schiff / Layout"
+      disabled={!!draft}
       value={layout?.id}
       onchange={(e) => selectLayout((e.currentTarget as HTMLSelectElement).value)}
     >
@@ -109,12 +183,16 @@
       {/each}
     </select>
     <nav>
-      {#each layout?.pages ?? [] as p (p.id)}
+      {#each shown?.pages ?? [] as p (p.id)}
         <button class="tab" class:current={p.id === page?.id} onclick={() => selectPage(p.id)}>{p.title}</button>
       {/each}
+      {#if draft}<button class="tab" onclick={addPage} title="Seite hinzufügen">＋</button>{/if}
     </nav>
     <div class="tools">
-      <button class="icon" title="Anzeigen zurücksetzen" onclick={resetToggles}>⟲</button>
+      {#if !draft}
+        <button class="icon" title="Layout bearbeiten" onclick={startEdit}>✎</button>
+        <button class="icon" title="Anzeigen zurücksetzen" onclick={resetToggles}>⟲</button>
+      {/if}
       <button class="icon" title="Gerät verbinden" onclick={() => (showConnect = true)}>⧉</button>
       <span class="dot {conn}" title={conn === 'online' ? 'Verbunden' : conn === 'connecting' ? 'Verbinde…' : 'Getrennt'}></span>
     </div>
@@ -128,20 +206,56 @@
     </div>
   {/if}
 
-  <main>
-    {#if page && layout}
+  {#if draft}
+    <div class="editbar">
+      <div class="fields">
+        <label>Name <input bind:value={draft.name} maxlength="60" /></label>
+        <label>Hintergrund <input type="color" bind:value={draft.theme.background} /></label>
+        <label>Knöpfe <input type="color" bind:value={draft.theme.surface} /></label>
+        <label>Akzent <input type="color" bind:value={draft.theme.accent} /></label>
+        <label>Text <input type="color" bind:value={draft.theme.text} /></label>
+        <label>Ecken <input type="range" min="0" max="24" bind:value={draft.theme.radius} /></label>
+      </div>
+      {#if page}
+        <div class="fields">
+          <label>Seite <input bind:value={page.title} maxlength="30" /></label>
+          <label>Spalten <input type="number" min="1" max="12" bind:value={page.columns} /></label>
+          <button onclick={() => page!.groups.push(newGroup())}>＋ Gruppe</button>
+          <button onclick={removePage} disabled={draft.pages.length <= 1}>Seite löschen</button>
+        </div>
+      {/if}
+      <div class="fields">
+        <button onclick={copyAsNewShip}>Als neues Schiff kopieren</button>
+        <button class="danger" onclick={deleteLayout}>Layout löschen</button>
+        <span class="spacer"></span>
+        <button onclick={cancelEdit}>Verwerfen</button>
+        <button class="primary" onclick={saveDraft} disabled={saving}>{saving ? 'Speichere…' : 'Speichern'}</button>
+      </div>
+    </div>
+  {/if}
+
+  <main class:editing={!!draft}>
+    {#if page && shown}
       {#each page.groups as group, gi (gi)}
         <section>
-          {#if group.title}<h2>{group.title}</h2>{/if}
+          {#if draft}
+            <div class="grouphead">
+              <input class="grouptitle" bind:value={group.title} placeholder="Gruppenname (optional)" />
+              <button onclick={() => move(page!.groups, gi, -1)} title="Gruppe nach oben">▲</button>
+              <button onclick={() => move(page!.groups, gi, 1)} title="Gruppe nach unten">▼</button>
+              <button class="danger" onclick={() => page!.groups.splice(gi, 1)} title="Gruppe löschen">✕</button>
+            </div>
+          {:else if group.title}<h2>{group.title}</h2>{/if}
           <div class="grid" style:grid-template-columns="repeat({page.columns}, minmax(0, 1fr))">
-            {#each group.buttons as b (b.id)}
+            {#each group.buttons as b, bi (b.id)}
               <PanelButton
                 button={b}
-                active={!!toggles[`${layout.id}/${b.id}`]}
-                onpress={() => press(b)}
+                active={!draft && !!toggles[`${shown.id}/${b.id}`]}
+                onpress={() => (draft ? (selected = { g: gi, b: bi }) : press(b))}
                 onrelease={() => release(b)}
               />
             {/each}
+            {#if draft}<button class="addbtn" onclick={() => addButton(gi)}>＋ Knopf</button>{/if}
           </div>
         </section>
       {/each}
@@ -149,6 +263,22 @@
   </main>
 
   {#if toast}<div class="toast" role="status">{toast}</div>{/if}
+  {#if draft && page && selected && page.groups[selected.g]?.buttons[selected.b]}
+    {@const list = page.groups[selected.g].buttons}
+    <ButtonEditor
+      button={list[selected.b]}
+      onclose={() => (selected = null)}
+      ondelete={() => {
+        list.splice(selected!.b, 1);
+        selected = null;
+      }}
+      onmove={(d) => {
+        const to = Math.max(0, Math.min(list.length - 1, selected!.b + d));
+        move(list, selected!.b, d);
+        selected = { g: selected!.g, b: to };
+      }}
+    />
+  {/if}
   {#if showConnect && api}<ConnectDialog {api} {info} onclose={() => (showConnect = false)} />{/if}
 {/if}
 
@@ -238,6 +368,76 @@
     display: grid;
     gap: 10px;
   }
+  .editbar {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 14px;
+    border-bottom: 1px dashed var(--accent);
+    background: color-mix(in srgb, var(--accent) 8%, var(--bg));
+    font-size: 0.85rem;
+  }
+  .fields {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .fields label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .editbar input:not([type='color']):not([type='range']),
+  .grouptitle {
+    font: inherit;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    border-radius: 6px;
+    padding: 6px 8px;
+    width: 12em;
+  }
+  .editbar input[type='number'] {
+    width: 4.5em;
+  }
+  .editbar button,
+  .grouphead button {
+    padding: 7px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--accent);
+    background: transparent;
+  }
+  .editbar .primary {
+    background: var(--accent);
+    color: var(--bg);
+  }
+  .danger {
+    border-color: #ff5b5b !important;
+    color: #ff8a80;
+  }
+  .spacer {
+    flex: 1;
+  }
+  .grouphead {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .grouptitle {
+    flex: 1;
+    max-width: 24em;
+  }
+  main.editing :global(.btn) {
+    border-style: dashed;
+  }
+  .addbtn {
+    min-height: 84px;
+    border: 2px dashed color-mix(in srgb, var(--accent) 50%, transparent);
+    border-radius: var(--radius);
+    background: transparent;
+    opacity: 0.8;
+  }
   .empty {
     max-width: 480px;
     margin: 15vh auto;
@@ -248,9 +448,10 @@
     bottom: 20px;
     left: 50%;
     transform: translateX(-50%);
-    background: #2b0f12;
-    border: 1px solid #ff5b5b;
+    background: var(--surface);
+    border: 1px solid var(--accent);
     padding: 10px 16px;
+    z-index: 20;
     border-radius: var(--radius);
   }
   .file-errors {

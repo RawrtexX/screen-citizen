@@ -22,6 +22,30 @@ pub fn default_dir() -> PathBuf {
     data_dir().join("layouts")
 }
 
+/// Erlaubte Layout-IDs (= Dateinamen): Kleinbuchstaben, Ziffern, `-` und `_`.
+pub fn valid_id(id: &str) -> bool {
+    !id.is_empty()
+        && id.len() <= 64
+        && id.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-' || b == b'_')
+}
+
+/// Speichert ein Layout als formatiertes JSON. Schreibt erst in eine Hilfsdatei und
+/// benennt sie dann um, damit bei einem Absturz keine halbe Datei übrig bleibt.
+pub fn save(dir: &Path, layout: &Layout) -> std::io::Result<()> {
+    let mut value = serde_json::to_value(layout).map_err(std::io::Error::other)?;
+    if let Some(obj) = value.as_object_mut() {
+        obj.remove("id"); // Die ID ist der Dateiname.
+    }
+    let json = serde_json::to_string_pretty(&value).map_err(std::io::Error::other)?;
+    let tmp = dir.join(format!(".{}.json.tmp", layout.id));
+    std::fs::write(&tmp, json + "\n")?;
+    std::fs::rename(tmp, dir.join(format!("{}.json", layout.id)))
+}
+
+pub fn delete(dir: &Path, id: &str) -> std::io::Result<()> {
+    std::fs::remove_file(dir.join(format!("{id}.json")))
+}
+
 /// Legt den Ordner an und kopiert die Beispiele hinein, wenn er noch leer ist.
 pub fn ensure_dir(dir: &Path) -> std::io::Result<()> {
     std::fs::create_dir_all(dir)?;
@@ -88,6 +112,31 @@ mod tests {
             let id = name.trim_end_matches(".json");
             Layout::from_json(id, json).unwrap_or_else(|e| panic!("{name}: {e}"));
         }
+    }
+
+    #[test]
+    fn ids_are_restricted_to_safe_file_names() {
+        assert!(valid_id("cutlass-black_2"));
+        assert!(!valid_id(""));
+        assert!(!valid_id("../etc"));
+        assert!(!valid_id("Cutlass"));
+        assert!(!valid_id("a b"));
+    }
+
+    #[test]
+    fn save_round_trips() {
+        let dir = std::env::temp_dir().join(format!("sc-save-{}", crate::security::random_token()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let mut layout = Layout::from_json("standard", BUNDLED[0].1).unwrap();
+        layout.id = "kopie".into();
+        layout.name = "Kopie".into();
+        save(&dir, &layout).unwrap();
+        let loaded = load_all(&dir);
+        assert!(loaded.errors.is_empty(), "{:?}", loaded.errors);
+        assert_eq!(loaded.layouts["kopie"].name, "Kopie");
+        delete(&dir, "kopie").unwrap();
+        assert!(load_all(&dir).layouts.is_empty());
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

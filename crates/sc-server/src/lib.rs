@@ -183,7 +183,7 @@ fn router(state: Arc<AppState>) -> Router {
     let api = Router::new()
         .route("/api/info", get(info))
         .route("/api/layouts", get(list_layouts))
-        .route("/api/layouts/{id}", get(get_layout))
+        .route("/api/layouts/{id}", get(get_layout).put(put_layout).delete(delete_layout))
         .route("/api/qr.svg", get(qr_svg))
         .route("/api/token/rotate", post(rotate_token))
         .route("/ws", get(ws::handler))
@@ -310,6 +310,41 @@ async fn get_layout(State(state): State<Arc<AppState>>, Path(id): Path<String>) 
         Some(layout) => Json(layout.clone()).into_response(),
         None => (StatusCode::NOT_FOUND, "Layout nicht gefunden").into_response(),
     }
+}
+
+/// Speichert ein Layout (neu oder geändert). Ungültige Layouts werden mit Fehlermeldung abgelehnt.
+async fn put_layout(State(state): State<Arc<AppState>>, Path(id): Path<String>, body: String) -> Response {
+    if !layouts::valid_id(&id) {
+        return (StatusCode::BAD_REQUEST, "Ungültige ID: nur a–z, 0–9, - und _ erlaubt").into_response();
+    }
+    if body.len() > 256 * 1024 {
+        return (StatusCode::PAYLOAD_TOO_LARGE, "Layout zu groß").into_response();
+    }
+    let layout = match Layout::from_json(&id, &body) {
+        Ok(l) => l,
+        Err(e) => return (StatusCode::BAD_REQUEST, e.to_string()).into_response(),
+    };
+    if let Err(e) = layouts::save(&state.layouts_dir, &layout) {
+        return (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response();
+    }
+    tracing::info!(%id, "Layout gespeichert");
+    state.layouts.write().unwrap().insert(id, layout.clone());
+    Json(layout).into_response()
+}
+
+async fn delete_layout(State(state): State<Arc<AppState>>, Path(id): Path<String>) -> Response {
+    if !layouts::valid_id(&id) || !state.layouts.read().unwrap().contains_key(&id) {
+        return (StatusCode::NOT_FOUND, "Layout nicht gefunden").into_response();
+    }
+    if state.layouts.read().unwrap().len() <= 1 {
+        return (StatusCode::CONFLICT, "Das letzte Layout kann nicht gelöscht werden").into_response();
+    }
+    if let Err(e) = layouts::delete(&state.layouts_dir, &id) {
+        return (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response();
+    }
+    tracing::info!(%id, "Layout gelöscht");
+    state.layouts.write().unwrap().remove(&id);
+    StatusCode::NO_CONTENT.into_response()
 }
 
 async fn qr_svg(State(state): State<Arc<AppState>>) -> Response {
