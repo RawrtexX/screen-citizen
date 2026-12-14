@@ -36,13 +36,20 @@ enum ServerMsg {
 }
 
 pub async fn handler(ws: WebSocketUpgrade, State(state): State<Arc<AppState>>) -> Response {
-    ws.on_upgrade(move |socket| session(socket, state))
+    // Der Schlüssel wurde vorher geprüft. Wir merken ihn uns, damit die Verbindung endet,
+    // sobald der Schlüssel erneuert wird.
+    let token = state.token.get();
+    ws.max_message_size(16 * 1024).on_upgrade(move |socket| session(socket, state, token))
 }
 
-async fn session(mut socket: WebSocket, state: Arc<AppState>) {
+async fn session(mut socket: WebSocket, state: Arc<AppState>, token: String) {
     // Knöpfe im Modus „hold“, die dieses Gerät gerade gedrückt hält.
     let mut held: HashMap<(String, String), Button> = HashMap::new();
     while let Some(Ok(msg)) = socket.recv().await {
+        if !state.token.matches(&token) {
+            let _ = socket.send(Message::Close(None)).await;
+            break;
+        }
         let Message::Text(text) = msg else { continue };
         let reply = match serde_json::from_str::<ClientMsg>(&text) {
             Ok(m) => handle(&state, m, &mut held).err(),

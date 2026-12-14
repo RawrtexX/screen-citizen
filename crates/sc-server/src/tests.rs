@@ -3,6 +3,7 @@ use futures_util::{SinkExt, StreamExt};
 use sc_core::Key;
 use std::sync::Mutex;
 use std::time::Duration;
+use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
 use tokio_tungstenite::tungstenite::Message as TMsg;
 
 #[derive(Default)]
@@ -18,42 +19,94 @@ impl InputBackend for Recorder {
     }
 }
 
-async fn start_test_server() -> (Running, Arc<Recorder>, String, PathBuf) {
-    let dir = std::env::temp_dir().join(format!("sc-srv-{}-{}", std::process::id(), random_token()));
-    let config = Config { port: 0, layouts_dir: dir.clone(), localhost_only: true, token: "geheim".into() };
-    let rec = Arc::new(Recorder::default());
-    let running = start(config, rec.clone()).await.unwrap();
-    let base = format!("127.0.0.1:{}", running.addr.port());
-    (running, rec, base, dir)
+const TOKEN: &str = "0123456789abcdef0123456789abcdef";
+
+struct TestServer {
+    running: Running,
+    rec: Arc<Recorder>,
+    base: String,
+    dir: PathBuf,
 }
 
-async fn http_get(base: &str, path: &str) -> (u16, String) {
-    use tokio::io::{AsyncReadExt, AsyncWriteExt};
-    let mut s = tokio::net::TcpStream::connect(base).await.unwrap();
-    let req = format!("GET {path} HTTP/1.1\r\nHost: {base}\r\nConnection: close\r\n\r\n");
+impl Drop for TestServer {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.dir);
+    }
+}
+
+async fn start_test_server(lan: bool) -> TestServer {
+    let dir = std::env::temp_dir().join(format!("sc-srv-{}", security::random_token()));
+    let config = Config { port: 0, local_port: 0, layouts_dir: dir.join("layouts"), data_dir: dir.clone(), lan };
+    let rec = Arc::new(Recorder::default());
+    let running = start_with_token(config, rec.clone(), TokenStore::fixed(TOKEN)).await.unwrap();
+    let base = format!("127.0.0.1:{}", running.local_addr.port());
+    TestServer { running, rec, base, dir }
+}
+
+async fn raw_get<S: AsyncRead + AsyncWrite + Unpin>(mut s: S, host: &str, path: &str, extra: &str) -> (u16, String, String) {
+    let req = format!("GET {path} HTTP/1.1\r\nHost: {host}\r\n{extra}Connection: close\r\n\r\n");
     s.write_all(req.as_bytes()).await.unwrap();
-    let mut buf = String::new();
-    s.read_to_string(&mut buf).await.unwrap();
+    let mut buf = Vec::new();
+    let _ = s.read_to_end(&mut buf).await; // TLS-Gegenstelle schließt evtl. ohne close_notify
+    let buf = String::from_utf8_lossy(&buf).to_string();
     let status = buf[9..12].parse().unwrap();
-    let body = buf.split_once("\r\n\r\n").map(|(_, b)| b.to_string()).unwrap_or_default();
-    (status, body)
+    let (head, body) = buf.split_once("\r\n\r\n").unwrap_or((&buf, ""));
+    (status, head.to_lowercase(), body.to_string())
+}
+
+async fn http_get(base: &str, path: &str) -> (u16, String, String) {
+    let s = tokio::net::TcpStream::connect(base).await.unwrap();
+    raw_get(s, base, path, "").await
 }
 
 #[tokio::test]
-async fn api_requires_token() {
-    let (_srv, _rec, base, dir) = start_test_server().await;
-    assert_eq!(http_get(&base, "/api/layouts").await.0, 401);
-    assert_eq!(http_get(&base, "/api/layouts?token=falsch").await.0, 401);
-    let (status, body) = http_get(&base, "/api/layouts?token=geheim").await;
+async fn api_requires_token_and_sends_security_headers() {
+    let srv = start_test_server(false).await;
+    assert_eq!(http_get(&srv.base, "/api/layouts").await.0, 401);
+    assert_eq!(http_get(&srv.base, "/api/layouts?token=falsch").await.0, 401);
+    let (status, head, body) = http_get(&srv.base, &format!("/api/layouts?token={TOKEN}")).await;
     assert_eq!(status, 200);
     assert!(body.contains("\"standard\""), "{body}");
-    std::fs::remove_dir_all(dir).unwrap();
+    assert!(head.contains("content-security-policy:"), "{head}");
+    assert!(head.contains("referrer-policy: no-referrer"), "{head}");
+    assert!(head.contains("cache-control: no-store"), "{head}");
+}
+
+#[tokio::test]
+async fn brute_force_is_throttled() {
+    let srv = start_test_server(false).await;
+    for _ in 0..security::MAX_FAILS {
+        assert_eq!(http_get(&srv.base, "/api/info?token=x").await.0, 401);
+    }
+    // Danach wird auch der richtige Schlüssel von dieser Adresse eine Minute lang abgewiesen.
+    assert_eq!(http_get(&srv.base, &format!("/api/info?token={TOKEN}")).await.0, 429);
+}
+
+#[tokio::test]
+async fn foreign_origin_is_rejected() {
+    let srv = start_test_server(false).await;
+    let s = tokio::net::TcpStream::connect(&srv.base).await.unwrap();
+    let (status, _, _) =
+        raw_get(s, &srv.base, &format!("/api/info?token={TOKEN}"), "Origin: https://evil.example\r\n").await;
+    assert_eq!(status, 403);
+}
+
+#[tokio::test]
+async fn rotating_token_locks_out_old_token() {
+    let srv = start_test_server(false).await;
+    srv.running.rotate_token().unwrap();
+    assert_eq!(http_get(&srv.base, &format!("/api/info?token={TOKEN}")).await.0, 401);
+    let url = srv.running.local_url();
+    let new = url.split("token=").nth(1).unwrap();
+    assert_eq!(http_get(&srv.base, &format!("/api/info?token={new}")).await.0, 200);
 }
 
 #[tokio::test]
 async fn websocket_presses_keys_from_layout() {
-    let (_srv, rec, base, dir) = start_test_server().await;
-    let (mut ws, _) = tokio_tungstenite::connect_async(format!("ws://{base}/ws?token=geheim")).await.unwrap();
+    let srv = start_test_server(false).await;
+    let rec = &srv.rec;
+    let (mut ws, _) =
+        tokio_tungstenite::connect_async(format!("ws://{}/ws?token={TOKEN}", srv.base)).await.unwrap();
 
     // Tap: Fahrwerk (N = 0x31) wird gedrückt und wieder losgelassen.
     ws.send(TMsg::text(r#"{"t":"down","layout":"standard","button":"landing_gear"}"#)).await.unwrap();
@@ -76,5 +129,104 @@ async fn websocket_presses_keys_from_layout() {
     let events = rec.0.lock().unwrap().clone();
     assert_eq!(events.len(), 2);
     assert!(events[0].1 && !events[1].1, "{events:?}");
-    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[tokio::test]
+async fn websocket_closes_after_token_rotation() {
+    let srv = start_test_server(false).await;
+    let (mut ws, _) =
+        tokio_tungstenite::connect_async(format!("ws://{}/ws?token={TOKEN}", srv.base)).await.unwrap();
+    srv.running.rotate_token().unwrap();
+    ws.send(TMsg::text(r#"{"t":"down","layout":"standard","button":"landing_gear"}"#)).await.unwrap();
+    let msg = ws.next().await;
+    assert!(matches!(msg, Some(Ok(TMsg::Close(_))) | None | Some(Err(_))), "{msg:?}");
+    tokio::time::sleep(Duration::from_millis(100)).await;
+    assert!(srv.rec.0.lock().unwrap().is_empty(), "nach Erneuerung keine Tasten mehr");
+}
+
+/// Prüft das Zertifikat nur über den Fingerabdruck (wie ein Nutzer, der ihn vergleicht).
+#[derive(Debug)]
+struct PinnedCert {
+    fingerprint: String,
+    provider: Arc<rustls::crypto::CryptoProvider>,
+}
+
+impl rustls::client::danger::ServerCertVerifier for PinnedCert {
+    fn verify_server_cert(
+        &self,
+        end_entity: &rustls::pki_types::CertificateDer<'_>,
+        _: &[rustls::pki_types::CertificateDer<'_>],
+        _: &rustls::pki_types::ServerName<'_>,
+        _: &[u8],
+        _: rustls::pki_types::UnixTime,
+    ) -> Result<rustls::client::danger::ServerCertVerified, rustls::Error> {
+        if tls::fingerprint(end_entity) == self.fingerprint {
+            Ok(rustls::client::danger::ServerCertVerified::assertion())
+        } else {
+            Err(rustls::Error::General("Fingerabdruck passt nicht".into()))
+        }
+    }
+    fn verify_tls12_signature(
+        &self,
+        _: &[u8],
+        _: &rustls::pki_types::CertificateDer<'_>,
+        _: &rustls::DigitallySignedStruct,
+    ) -> Result<rustls::client::danger::HandshakeSignatureValid, rustls::Error> {
+        Err(rustls::Error::General("TLS 1.2 nicht erlaubt".into()))
+    }
+    fn verify_tls13_signature(
+        &self,
+        message: &[u8],
+        cert: &rustls::pki_types::CertificateDer<'_>,
+        dss: &rustls::DigitallySignedStruct,
+    ) -> Result<rustls::client::danger::HandshakeSignatureValid, rustls::Error> {
+        rustls::crypto::verify_tls13_signature(message, cert, dss, &self.provider.signature_verification_algorithms)
+    }
+    fn supported_verify_schemes(&self) -> Vec<rustls::SignatureScheme> {
+        self.provider.signature_verification_algorithms.supported_schemes()
+    }
+}
+
+fn tls_client(fingerprint: &str, versions: &[&'static rustls::SupportedProtocolVersion]) -> tokio_rustls::TlsConnector {
+    let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
+    let config = rustls::ClientConfig::builder_with_provider(provider.clone())
+        .with_protocol_versions(versions)
+        .unwrap()
+        .dangerous()
+        .with_custom_certificate_verifier(Arc::new(PinnedCert { fingerprint: fingerprint.into(), provider }))
+        .with_no_client_auth();
+    tokio_rustls::TlsConnector::from(Arc::new(config))
+}
+
+#[tokio::test]
+async fn lan_access_is_tls13_only() {
+    let srv = start_test_server(true).await;
+    let port = srv.running.lan_addr.unwrap().port();
+    let fp = srv.running.fingerprint.clone().unwrap();
+    let host = format!("127.0.0.1:{port}");
+    let name = rustls::pki_types::ServerName::try_from("localhost").unwrap();
+
+    // TLS 1.3 mit passendem Zertifikat: funktioniert, Schlüssel wird weiterhin verlangt.
+    let tcp = tokio::net::TcpStream::connect(&host).await.unwrap();
+    let tls = tls_client(&fp, &[&rustls::version::TLS13]).connect(name.clone(), tcp).await.unwrap();
+    assert_eq!(tls.get_ref().1.protocol_version(), Some(rustls::ProtocolVersion::TLSv1_3));
+    let group = tls.get_ref().1.negotiated_key_exchange_group().unwrap().name();
+    assert_eq!(group, rustls::NamedGroup::X25519MLKEM768, "hybrider, post-quanten-sicherer Schlüsselaustausch");
+    assert_eq!(raw_get(tls, &host, "/api/info", "").await.0, 401);
+    let tcp = tokio::net::TcpStream::connect(&host).await.unwrap();
+    let tls = tls_client(&fp, &[&rustls::version::TLS13]).connect(name.clone(), tcp).await.unwrap();
+    let (status, head, _) = raw_get(tls, &host, &format!("/api/info?token={TOKEN}"), "").await;
+    assert_eq!(status, 200, "{head}");
+
+    // TLS 1.2 wird abgelehnt.
+    let tcp = tokio::net::TcpStream::connect(&host).await.unwrap();
+    assert!(tls_client(&fp, &[&rustls::version::TLS12]).connect(name.clone(), tcp).await.is_err());
+
+    // Unverschlüsseltes HTTP auf dem WLAN-Port bekommt keine Antwort vom Panel.
+    let tcp = tokio::net::TcpStream::connect(&host).await.unwrap();
+    let mut tcp = tcp;
+    tcp.write_all(format!("GET /api/info?token={TOKEN} HTTP/1.1\r\nHost: x\r\n\r\n").as_bytes()).await.unwrap();
+    let mut buf = Vec::new();
+    let _ = tokio::time::timeout(Duration::from_secs(2), tcp.read_to_end(&mut buf)).await;
+    assert!(!String::from_utf8_lossy(&buf).contains("\"version\""));
 }

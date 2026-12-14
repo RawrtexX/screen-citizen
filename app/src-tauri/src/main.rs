@@ -6,9 +6,7 @@
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-use tauri::{WebviewUrl, WebviewWindowBuilder};
-
-const PORT: u16 = 7878;
+use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
 
 fn main() {
     tracing_subscriber::fmt()
@@ -19,14 +17,16 @@ fn main() {
 
     tauri::Builder::default()
         .setup(|app| {
-            let config = sc_server::Config::new(PORT);
+            let config = sc_server::Config::new();
+            let ports = (config.port, config.local_port);
             let running = tauri::async_runtime::block_on(sc_server::start(config, sc_core::default_backend()))
-                .map_err(|e| format!("Server konnte nicht starten (Port {PORT} belegt?): {e}"))?;
-            if let Some(lan) = &running.lan_url {
-                tracing::info!("Tablet/Handy: {lan}");
+                .map_err(|e| format!("Server konnte nicht starten (Port {} oder {} belegt?): {e}", ports.0, ports.1))?;
+            if let Some(fp) = &running.fingerprint {
+                tracing::info!("TLS-Zertifikat (SHA-256): {fp}");
             }
 
-            let url: tauri::Url = running.local_url.parse()?;
+            // Das Fenster nutzt den lokalen Zugang (127.0.0.1), der den PC nie verlässt.
+            let url: tauri::Url = running.local_url().parse()?;
             let window = WebviewWindowBuilder::new(app, "panel", WebviewUrl::External(url))
                 .title("Screen Citizen")
                 .inner_size(1024.0, 640.0)
@@ -37,6 +37,7 @@ fn main() {
             no_activate::apply(&window)?;
             #[cfg(not(windows))]
             let _ = window;
+            app.manage(running);
             Ok(())
         })
         .run(tauri::generate_context!())

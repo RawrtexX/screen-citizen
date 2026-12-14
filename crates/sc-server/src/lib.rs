@@ -1,21 +1,31 @@
 //! Lokaler Server: liefert die Panel-Web-App aus, stellt die Layouts bereit und
 //! nimmt über WebSocket Knopfdrücke entgegen, die als Tastendrücke ans System gehen.
+//!
+//! Zwei Zugänge:
+//! - **WLAN** (Tablet/Handy): HTTPS mit TLS 1.3 auf `Config::port` (Standard 7878).
+//! - **Dieser PC** (Panel-Fenster der Desktop-App): HTTP nur auf 127.0.0.1, `Config::local_port`
+//!   (Standard 7877). Verlässt den Rechner nicht und braucht daher kein TLS.
+//!
+//! Beide verlangen den Zugangsschlüssel. Details: SECURITY.md.
 
 mod layouts;
+pub mod security;
+pub mod tls;
 mod ws;
 
 pub use layouts::{default_dir as default_layouts_dir, ensure_dir as ensure_layouts_dir};
 
-use axum::extract::{Path, Query, State};
-use axum::http::{header, StatusCode, Uri};
+use axum::extract::{ConnectInfo, Path, Query, State};
+use axum::http::{header, HeaderValue, StatusCode, Uri};
 use axum::response::{IntoResponse, Response};
-use axum::routing::get;
+use axum::routing::{get, post};
 use axum::{Json, Router};
 use rust_embed::RustEmbed;
 use sc_core::{InputBackend, Layout};
+use security::{FailLimiter, TokenStore};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
-use std::net::{IpAddr, Ipv4Addr, SocketAddr};
+use std::net::{Ipv4Addr, SocketAddr};
 use std::path::PathBuf;
 use std::sync::{Arc, RwLock};
 
@@ -26,78 +36,147 @@ struct WebAssets;
 
 #[derive(Debug, Clone)]
 pub struct Config {
+    /// HTTPS-Port für Geräte im WLAN.
     pub port: u16,
+    /// HTTP-Port nur für diesen PC (127.0.0.1).
+    pub local_port: u16,
+    /// Ordner für Schlüssel und Zertifikat.
+    pub data_dir: PathBuf,
     pub layouts_dir: PathBuf,
-    /// Nur vom eigenen PC erreichbar (kein Tablet/Handy im WLAN).
-    pub localhost_only: bool,
-    /// Zugangsschlüssel. Ohne Schlüssel kann niemand im WLAN Tasten auslösen.
-    pub token: String,
+    /// Geräte im WLAN zulassen. Aus: nur dieser PC.
+    pub lan: bool,
 }
 
 impl Config {
-    pub fn new(port: u16) -> Self {
-        Config {
-            port,
-            layouts_dir: layouts::default_dir(),
-            localhost_only: false,
-            token: random_token(),
-        }
+    pub fn new() -> Self {
+        let data_dir = layouts::data_dir();
+        Config { port: 7878, local_port: 7877, layouts_dir: data_dir.join("layouts"), data_dir, lan: true }
     }
 }
 
-pub fn random_token() -> String {
-    let mut bytes = [0u8; 12];
-    getrandom::fill(&mut bytes).expect("Zufallszahlen nicht verfügbar");
-    bytes.iter().map(|b| format!("{b:02x}")).collect()
+impl Default for Config {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 pub(crate) struct AppState {
-    pub config: Config,
     pub backend: Arc<dyn InputBackend>,
+    pub layouts_dir: PathBuf,
     pub layouts: RwLock<BTreeMap<String, Layout>>,
-    pub lan_url: Option<String>,
+    pub token: TokenStore,
+    pub limiter: FailLimiter,
+    /// WLAN-Adresse ohne Schlüssel, z. B. `https://192.168.1.5:7878`.
+    pub lan_base: Option<String>,
+    pub local_base: String,
+    pub fingerprint: Option<String>,
 }
 
 impl AppState {
     fn reload(&self) -> Vec<(String, String)> {
-        let result = layouts::load_all(&self.config.layouts_dir);
+        let result = layouts::load_all(&self.layouts_dir);
         *self.layouts.write().unwrap() = result.layouts;
         result.errors
+    }
+
+    fn with_token(base: &str, token: &str) -> String {
+        format!("{base}/?token={token}")
+    }
+
+    fn lan_url(&self) -> Option<String> {
+        self.lan_base.as_deref().map(|b| Self::with_token(b, &self.token.get()))
+    }
+
+    fn local_url(&self) -> String {
+        Self::with_token(&self.local_base, &self.token.get())
     }
 }
 
 /// Ein laufender Server.
 pub struct Running {
-    pub local_url: String,
-    pub lan_url: Option<String>,
-    pub addr: SocketAddr,
-    pub task: tokio::task::JoinHandle<std::io::Result<()>>,
+    state: Arc<AppState>,
+    pub local_addr: SocketAddr,
+    pub lan_addr: Option<SocketAddr>,
+    /// SHA-256-Fingerabdruck des TLS-Zertifikats.
+    pub fingerprint: Option<String>,
+    pub tasks: Vec<tokio::task::JoinHandle<std::io::Result<()>>>,
+}
+
+impl Running {
+    /// Adresse für diesen PC, mit Schlüssel.
+    pub fn local_url(&self) -> String {
+        self.state.local_url()
+    }
+    /// Adresse für Geräte im WLAN, mit Schlüssel.
+    pub fn lan_url(&self) -> Option<String> {
+        self.state.lan_url()
+    }
+    /// Neuen Schlüssel erzeugen. Alle verbundenen Geräte müssen neu scannen.
+    pub fn rotate_token(&self) -> std::io::Result<()> {
+        self.state.token.rotate().map(|_| ())
+    }
 }
 
 /// Startet den Server im aktuellen Tokio-Runtime und kehrt sofort zurück.
 pub async fn start(config: Config, backend: Arc<dyn InputBackend>) -> anyhow::Result<Running> {
+    let token = TokenStore::load_or_create(&config.data_dir.join("token.txt"))?;
+    start_with_token(config, backend, token).await
+}
+
+pub async fn start_with_token(
+    config: Config,
+    backend: Arc<dyn InputBackend>,
+    token: TokenStore,
+) -> anyhow::Result<Running> {
     layouts::ensure_dir(&config.layouts_dir)?;
-    let ip = if config.localhost_only { IpAddr::V4(Ipv4Addr::LOCALHOST) } else { IpAddr::V4(Ipv4Addr::UNSPECIFIED) };
-    let listener = tokio::net::TcpListener::bind((ip, config.port)).await?;
-    let addr = listener.local_addr()?;
-    let local_url = format!("http://127.0.0.1:{}/?token={}", addr.port(), config.token);
-    let lan_url = if config.localhost_only {
-        None
-    } else {
-        local_ip_address::local_ip()
-            .ok()
-            .map(|ip| format!("http://{ip}:{}/?token={}", addr.port(), config.token))
-    };
+
+    let local_listener = tokio::net::TcpListener::bind((Ipv4Addr::LOCALHOST, config.local_port)).await?;
+    let local_addr = local_listener.local_addr()?;
+
+    let mut lan = None;
+    if config.lan {
+        let listener = std::net::TcpListener::bind((Ipv4Addr::UNSPECIFIED, config.port))?;
+        listener.set_nonblocking(true)?;
+        let addr = listener.local_addr()?;
+        let ip = local_ip_address::local_ip().ok();
+        let mut hosts = vec!["localhost".to_string(), "127.0.0.1".to_string()];
+        if let Some(ip) = ip {
+            hosts.push(ip.to_string());
+        }
+        let material = tls::load_or_create(&config.data_dir.join("tls"), &hosts)?;
+        let base = ip.map(|ip| format!("https://{ip}:{}", addr.port()));
+        lan = Some((listener, addr, material, base));
+    }
+
     let state = Arc::new(AppState {
         backend,
+        layouts_dir: config.layouts_dir.clone(),
         layouts: RwLock::new(BTreeMap::new()),
-        lan_url: lan_url.clone(),
-        config,
+        token,
+        limiter: FailLimiter::default(),
+        lan_base: lan.as_ref().and_then(|l| l.3.clone()),
+        local_base: format!("http://127.0.0.1:{}", local_addr.port()),
+        fingerprint: lan.as_ref().map(|l| l.2.fingerprint.clone()),
     });
     state.reload();
-    let app = router(state);
-    let task = tokio::spawn(async move { axum::serve(listener, app).await });
-    Ok(Running { local_url, lan_url, addr, task })
+    let app = router(state.clone());
+
+    let mut tasks = Vec::new();
+    let local_app = app.clone().into_make_service_with_connect_info::<SocketAddr>();
+    tasks.push(tokio::spawn(async move { axum::serve(local_listener, local_app).await }));
+
+    let mut lan_addr = None;
+    let mut fingerprint = None;
+    if let Some((listener, addr, material, _)) = lan {
+        let rustls = axum_server::tls_rustls::RustlsConfig::from_config(tls::server_config(&material)?);
+        let server = axum_server::from_tcp_rustls(listener, rustls)?;
+        let service = app.into_make_service_with_connect_info::<SocketAddr>();
+        tasks.push(tokio::spawn(async move { server.serve(service).await }));
+        lan_addr = Some(addr);
+        fingerprint = Some(material.fingerprint);
+    }
+
+    Ok(Running { state, local_addr, lan_addr, fingerprint, tasks })
 }
 
 fn router(state: Arc<AppState>) -> Router {
@@ -106,9 +185,15 @@ fn router(state: Arc<AppState>) -> Router {
         .route("/api/layouts", get(list_layouts))
         .route("/api/layouts/{id}", get(get_layout))
         .route("/api/qr.svg", get(qr_svg))
+        .route("/api/token/rotate", post(rotate_token))
         .route("/ws", get(ws::handler))
         .route_layer(axum::middleware::from_fn_with_state(state.clone(), require_token));
-    api.fallback(static_file).with_state(state)
+    api.fallback(static_file)
+        .layer(axum::middleware::map_response(|mut res: Response| async move {
+            security::add_security_headers(res.headers_mut());
+            res
+        }))
+        .with_state(state)
 }
 
 #[derive(Deserialize)]
@@ -118,22 +203,34 @@ struct TokenQuery {
 
 async fn require_token(
     State(state): State<Arc<AppState>>,
+    ConnectInfo(peer): ConnectInfo<SocketAddr>,
     Query(q): Query<TokenQuery>,
     req: axum::extract::Request,
     next: axum::middleware::Next,
 ) -> Response {
+    let ip = peer.ip();
+    if state.limiter.blocked(ip) {
+        return (StatusCode::TOO_MANY_REQUESTS, "Zu viele falsche Versuche. Bitte eine Minute warten.")
+            .into_response();
+    }
+    if !security::same_origin(req.headers()) {
+        return (StatusCode::FORBIDDEN, "Fremde Herkunft").into_response();
+    }
     let header_token = req
         .headers()
         .get("x-screen-citizen-token")
         .and_then(|v| v.to_str().ok())
         .map(str::to_string);
-    let given = q.token.or(header_token);
-    if given.as_deref() == Some(state.config.token.as_str()) {
-        next.run(req).await
-    } else {
-        (StatusCode::UNAUTHORIZED, "Zugangsschlüssel fehlt oder ist falsch. Bitte den QR-Code neu scannen.")
-            .into_response()
+    let given = q.token.or(header_token).unwrap_or_default();
+    if !state.token.matches(&given) {
+        state.limiter.record_fail(ip);
+        tracing::warn!(%ip, "Falscher Zugangsschlüssel");
+        return (StatusCode::UNAUTHORIZED, "Zugangsschlüssel fehlt oder ist falsch. Bitte den QR-Code neu scannen.")
+            .into_response();
     }
+    let mut res = next.run(req).await;
+    res.headers_mut().insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+    res
 }
 
 #[derive(Serialize)]
@@ -142,6 +239,7 @@ struct Info {
     version: &'static str,
     backend: &'static str,
     lan_url: Option<String>,
+    tls_fingerprint: Option<String>,
     layouts_dir: String,
 }
 
@@ -149,9 +247,26 @@ async fn info(State(state): State<Arc<AppState>>) -> Json<Info> {
     Json(Info {
         version: env!("CARGO_PKG_VERSION"),
         backend: state.backend.name(),
-        lan_url: state.lan_url.clone(),
-        layouts_dir: state.config.layouts_dir.display().to_string(),
+        lan_url: state.lan_url(),
+        tls_fingerprint: state.fingerprint.clone(),
+        layouts_dir: state.layouts_dir.display().to_string(),
     })
+}
+
+#[derive(Serialize)]
+struct Rotated {
+    token: String,
+}
+
+/// Neuer Schlüssel: alle anderen Geräte verlieren den Zugang, bis sie neu scannen.
+async fn rotate_token(State(state): State<Arc<AppState>>) -> Response {
+    match state.token.rotate() {
+        Ok(token) => {
+            tracing::info!("Zugangsschlüssel erneuert");
+            Json(Rotated { token }).into_response()
+        }
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response(),
+    }
 }
 
 #[derive(Serialize)]
@@ -198,7 +313,7 @@ async fn get_layout(State(state): State<Arc<AppState>>, Path(id): Path<String>) 
 }
 
 async fn qr_svg(State(state): State<Arc<AppState>>) -> Response {
-    let Some(url) = &state.lan_url else {
+    let Some(url) = state.lan_url() else {
         return (StatusCode::NOT_FOUND, "Kein Netzwerkzugriff aktiviert").into_response();
     };
     match qrcode::QrCode::new(url.as_bytes()) {

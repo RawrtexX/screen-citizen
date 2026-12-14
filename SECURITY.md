@@ -1,0 +1,58 @@
+# Sicherheit
+
+Screen Citizen löst auf dem Spiele-PC Tastendrücke aus. Wer Zugriff auf das Panel hat, kann also
+auf diesem PC Tasten drücken. Diese Seite beschreibt, wie das abgesichert ist und wo die Grenzen liegen.
+
+## Zugänge
+
+| Zugang | Adresse | Verschlüsselung | Wer kommt hin |
+|---|---|---|---|
+| Geräte im WLAN | `https://<PC-IP>:7878` | TLS 1.3 | Geräte im selben Netz **mit** Zugangsschlüssel |
+| Panel-Fenster am PC | `http://127.0.0.1:7877` | keine nötig, verlässt den PC nicht | nur Programme auf diesem PC **mit** Zugangsschlüssel |
+
+Mit `--localhost-only` gibt es nur den zweiten Zugang.
+
+## Maßnahmen
+
+- **TLS 1.3 only** (rustls mit aws-lc-rs). TLS 1.2 und älter werden abgelehnt.
+  Schlüsselaustausch bevorzugt **X25519MLKEM768** (hybrid, post-quanten-sicher), sonst X25519.
+  Unverschlüsseltes HTTP auf dem WLAN-Port wird nicht beantwortet.
+- **Eigenes Zertifikat pro Installation** (ECDSA P-256), wird neu erzeugt, wenn sich die IP ändert.
+  Der private Schlüssel verlässt den PC nie. Der Browser warnt beim ersten Verbinden, weil das
+  Zertifikat nicht von einer öffentlichen Stelle signiert ist. Panel und Konsole zeigen den
+  **SHA-256-Fingerabdruck**, den man mit den Zertifikatsdetails im Browser vergleichen kann.
+- **Zugangsschlüssel** mit 128 Bit Zufall (Betriebssystem-Zufallsquelle), steckt im QR-Code.
+  Ohne ihn antwortet jede Schnittstelle mit 401. Vergleich in konstanter Zeit.
+- **Bremse gegen Durchprobieren**: nach 10 falschen Schlüsseln pro Minute wird die IP eine Minute gesperrt.
+- **Schlüssel erneuern** im Panel (⧉ → „Neuen Zugangsschlüssel erzeugen“) oder mit `--new-token`.
+  Alle anderen Geräte verlieren sofort den Zugang, auch bestehende WebSocket-Verbindungen.
+- **Nur Knöpfe aus dem Layout**: Das Panel schickt Knopf-IDs, keine Tasten. Ein Gerät kann nur
+  auslösen, was in einer Layout-Datei auf dem PC steht.
+- **Schutz vor fremden Webseiten**: Anfragen mit fremdem `Origin` werden abgewiesen (403), die
+  Seite darf nicht eingebettet werden, strenge Content-Security-Policy, `Referrer-Policy: no-referrer`
+  (der Schlüssel in der Adresse wird nie weitergegeben), Antworten der Schnittstelle werden nicht zwischengespeichert.
+- **Keine Verbindung ins Internet**, keine Telemetrie, kein Konto. Es werden keine persönlichen Daten erhoben.
+- **Kein Eingriff ins Spiel**: kein Lesen des Spielspeichers, keine Injektion.
+
+## Dateien
+
+Im Datenordner (Windows: `%APPDATA%\Screen Citizen\config`):
+
+| Datei | Inhalt |
+|---|---|
+| `token.txt` | Zugangsschlüssel |
+| `tls/key.der` | privater TLS-Schlüssel |
+| `tls/cert.der`, `tls/hosts.txt` | Zertifikat und Adressen, für die es gilt |
+| `layouts/*.json` | Layouts |
+
+Der Ordner liegt im Benutzerprofil und ist nur für den eigenen Windows-Benutzer lesbar.
+
+## Grenzen
+
+- Wer im WLAN ist **und** den QR-Code sieht (z. B. Foto vom Bildschirm), hat Zugang. Dann Schlüssel erneuern.
+- Wer den Spiele-PC selbst kontrolliert (Schadsoftware), kann ohnehin Tasten drücken; davor schützt Screen Citizen nicht.
+- Öffentliche WLANs sind nicht vorgesehen.
+
+## Fehler melden
+
+Sicherheitsprobleme bitte nicht öffentlich als Issue, sondern privat an die Betreuer des Repositories melden.

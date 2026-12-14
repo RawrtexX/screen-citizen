@@ -1,6 +1,6 @@
 import type { Info, Layout, LayoutList, Theme } from './types';
 
-const TOKEN_KEY = 'screen-citizen-token';
+export const TOKEN_KEY = 'screen-citizen-token';
 
 /**
  * Liest den Zugangsschlüssel aus der Adresse (vom QR-Code) und merkt ihn sich,
@@ -44,6 +44,15 @@ export class Api {
   }
   layout(id: string) {
     return this.get<Layout>(`/api/layouts/${encodeURIComponent(id)}`);
+  }
+  /** Neuer Zugangsschlüssel; alle anderen Geräte verlieren den Zugang. */
+  async rotateToken(): Promise<string> {
+    const res = await fetch('/api/token/rotate', {
+      method: 'POST',
+      headers: { 'x-screen-citizen-token': this.token },
+    });
+    if (!res.ok) throw new Error(await res.text());
+    return ((await res.json()) as { token: string }).token;
   }
   qrUrl() {
     return `/api/qr.svg?token=${encodeURIComponent(this.token)}`;
