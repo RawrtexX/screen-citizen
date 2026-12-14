@@ -9,6 +9,9 @@
   import { powerTemplate } from './lib/power';
   import ConnectDialog from './lib/ConnectDialog.svelte';
   import ButtonEditor from './lib/ButtonEditor.svelte';
+  import ShipPicker from './lib/ShipPicker.svelte';
+  import { applyShip, findShip, sameShip, shipLabel } from './lib/ships';
+  import type { PowerModule } from './lib/types';
   import { allIds, copyLayout, move, newButton, newGroup, newPage, uniqueId } from './lib/editor';
 
   const token = resolveToken(location.search, localStorage);
@@ -42,7 +45,34 @@
     toastTimer = setTimeout(() => (toast = null), 4000);
   }
 
-  const connection = token ? new Connection(token, (s) => (conn = s), notify) : null;
+  // Schiff aus der Game.log (Klassenname) und die passenden Energiewerte.
+  let shipClass = $state<string | null>(null);
+  const detected = $derived(findShip(shipClass));
+
+  function onShip(cls: string | null) {
+    const changed = cls !== shipClass;
+    shipClass = cls;
+    if (!cls || !changed) return;
+    notify(t('shipDetected', { ship: shipLabel(cls) }));
+    // Passendes Layout öffnen, aber nicht mitten im Bearbeiten.
+    const match = summaries.find((s) => s.ships?.some((c) => sameShip(cls, c)));
+    if (match && !draft && match.id !== layout?.id) selectLayout(match.id);
+  }
+
+  /** Power-Modul mit den Werten des erkannten (oder im Layout eingetragenen) Schiffs. */
+  function effectivePower(m: PowerModule): PowerModule {
+    if (!m.auto) return m;
+    const ship = detected ?? findShip(shown?.ships?.[0]);
+    return ship ? applyShip(m, ship) : m;
+  }
+
+  function addLayoutShip(cls: string) {
+    if (!draft) return;
+    draft.ships ??= [];
+    if (!draft.ships.includes(cls)) draft.ships.push(cls);
+  }
+
+  const connection = token ? new Connection(token, (s) => (conn = s), notify, onShip) : null;
 
   async function loadLayouts() {
     if (!api) return;
@@ -226,6 +256,9 @@
         <button class="icon" title={t('editLayout')} onclick={startEdit}>✎</button>
         <button class="icon" title={t('resetDisplay')} onclick={resetToggles}>⟲</button>
       {/if}
+      <span class="ship" class:none={!shipClass} title={shipClass ? t('shipDetected', { ship: shipLabel(shipClass) }) : t('noShip')}>
+        🚀 {shipClass ? (detected?.name ?? shipClass) : '–'}
+      </span>
       <button class="icon" title={t('connectDevice')} onclick={() => (showConnect = true)}>⧉</button>
       <span class="dot {conn}" title={conn === 'online' ? t('connected') : conn === 'connecting' ? t('connecting') : t('disconnected')}></span>
     </div>
@@ -249,6 +282,14 @@
         <label>{t('text')} <input type="color" bind:value={draft.theme.text} /></label>
         <label>{t('corners')} <input type="range" min="0" max="24" bind:value={draft.theme.radius} /></label>
       </div>
+      <div class="fields">
+        <span>{t('layoutShips')}:</span>
+        {#each draft.ships ?? [] as cls, i (cls)}
+          <span class="chip">{findShip(cls)?.name ?? cls} <button onclick={() => draft!.ships!.splice(i, 1)} title="✕">✕</button></span>
+        {/each}
+        <ShipPicker onpick={(s) => addLayoutShip(s.class)} current={detected ?? null} label={t('shipAdd')} />
+      </div>
+      <p class="hint">{t('layoutShipsHint')}</p>
       {#if page}
         <div class="fields">
           <label>{t('page')} <input bind:value={page.title} maxlength="30" /></label>
@@ -283,9 +324,13 @@
           {:else if group.title}<h2>{group.title}</h2>{/if}
           {#if group.power}
             {#if draft}
-              <PowerEditor module={group.power} takenIds={() => allIds(draft!)} />
+              <PowerEditor module={group.power} takenIds={() => allIds(draft!)} ship={detected ?? findShip(draft.ships?.[0]) ?? null} />
             {:else}
-              <PowerPanel module={group.power} storageKey={`sc-power/${shown.id}/${group.power.id}`} send={sendId} />
+              {#if group.power.auto}
+                {@const src = detected ?? findShip(shown.ships?.[0])}
+                <p class="autohint">{src ? t('powerAutoActive', { ship: src.name }) : t('noShip')}</p>
+              {/if}
+              <PowerPanel module={effectivePower(group.power)} storageKey={`sc-power/${shown.id}/${group.power.id}`} send={sendId} />
             {/if}
           {/if}
           {#if !group.power && (group.buttons.length || draft)}
@@ -502,5 +547,32 @@
     border: 1px solid #ff5b5b;
     border-radius: var(--radius);
     font-size: 0.85rem;
+  }
+  .ship {
+    font-size: 0.8rem;
+    padding: 3px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--accent);
+    white-space: nowrap;
+  }
+  .ship.none {
+    opacity: 0.45;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 4px 2px 10px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+  .chip button {
+    padding: 0 6px;
+    border: none;
+  }
+  .autohint {
+    margin: 0 0 6px;
+    font-size: 0.75rem;
+    opacity: 0.65;
   }
 </style>

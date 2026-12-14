@@ -2,9 +2,21 @@
   import Icon from './Icon.svelte';
   import { t, type Key } from './i18n.svelte';
   import { uniqueId } from './editor';
+  import ShipPicker from './ShipPicker.svelte';
+  import { componentsForShip, shipData, type ShipPower } from './ships';
   import type { PowerModule } from './types';
 
-  let { module, takenIds }: { module: PowerModule; takenIds: () => string[] } = $props();
+  let {
+    module,
+    takenIds,
+    ship = null,
+  }: { module: PowerModule; takenIds: () => string[]; ship?: ShipPower | null } = $props();
+
+  function fromShip(s: ShipPower) {
+    const next = componentsForShip($state.snapshot(module) as PowerModule, s);
+    module.total = next.total;
+    module.components = next.components;
+  }
 
   const icons = ['weapons', 'shields', 'thrusters', 'quantum', 'coolers', 'lifesupport', 'radar', 'tractor', 'other'];
 
@@ -24,6 +36,11 @@
   <div class="top">
     <label>{t('powerTotal')} <input type="number" min="1" max="64" bind:value={module.total} /></label>
     <label>{t('powerResetKey')} <input value={module.reset ?? ''} oninput={(e) => (module.reset = keyInput(e))} placeholder="F8" /></label>
+    <label><input type="checkbox" class="cb" checked={!!module.auto} onchange={(e) => (module.auto = (e.currentTarget as HTMLInputElement).checked || undefined)} /> {t('powerAuto')}</label>
+  </div>
+  <div class="top">
+    <span>{t('powerFromShip')}:</span>
+    <ShipPicker onpick={fromShip} current={ship} label={t('powerApply')} />
   </div>
   <table>
     <thead>
@@ -58,6 +75,7 @@
   </table>
   <button onclick={add} disabled={module.components.length >= 12}>{t('powerAdd')}</button>
   <p class="hint">{t('powerFittingHint')}</p>
+  <p class="hint">{t('shipDataCredit', { version: shipData.gameVersion })}</p>
 </div>
 
 <style>
@@ -104,6 +122,10 @@
     padding: 5px 6px;
     width: 100%;
     min-width: 3.5em;
+  }
+  input.cb {
+    width: auto;
+    min-width: 0;
   }
   input[type='number'] {
     width: 4.5em;

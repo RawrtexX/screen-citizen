@@ -78,6 +78,7 @@
           "title": "Energieverteilung",
           "power": {
             "total": 12,
+            "auto": true,
             "reset": "F8",
             "components": [
               {

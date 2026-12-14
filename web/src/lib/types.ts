@@ -39,6 +39,8 @@ export interface PowerModule {
   id: string;
   total: number;
   reset?: string;
+  /** Gesamt und Maxima vom erkannten Schiff übernehmen. */
+  auto?: boolean;
   components: PowerComponent[];
 }
 
@@ -60,6 +62,8 @@ export interface Layout {
   name: string;
   description: string;
   theme: Theme;
+  /** Schiffe (Klassennamen), bei denen das Panel automatisch zu diesem Layout wechselt. */
+  ships?: string[];
   pages: Page[];
 }
 
@@ -67,6 +71,7 @@ export interface LayoutSummary {
   id: string;
   name: string;
   description: string;
+  ships: string[];
 }
 
 export interface LayoutList {

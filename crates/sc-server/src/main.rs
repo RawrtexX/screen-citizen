@@ -11,6 +11,8 @@ const HELP: &str = "screen-citizen-server [OPTIONEN]
   --data ORDNER      Ordner für Schlüssel, Zertifikat und Layouts
   --layouts ORDNER   Ordner mit Layout-Dateien (Standard: <data>/layouts)
   --localhost-only   Nur vom eigenen PC erreichbar, kein Tablet/Handy
+  --game-log DATEI    Pfad zur Game.log, falls sie nicht automatisch gefunden wird
+  --no-game-log      Keine Schiffserkennung
   --new-token        Neuen Zugangsschlüssel erzeugen (alle Geräte müssen neu scannen)
   --log-only         Keine echten Tastendrücke, nur protokollieren (zum Testen)";
 
@@ -37,6 +39,11 @@ async fn main() -> anyhow::Result<()> {
                 layouts_set = true;
             }
             "--localhost-only" => config.lan = false,
+            "--game-log" => {
+                let p = args.next().context("--game-log braucht eine Datei")?;
+                config.game_log = sc_server::GameLog::Path(PathBuf::from(p));
+            }
+            "--no-game-log" => config.game_log = sc_server::GameLog::Off,
             "--new-token" => new_token = true,
             "--log-only" => log_only = true,
             "-h" | "--help" => {

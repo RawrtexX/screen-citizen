@@ -87,6 +87,7 @@ export class Connection {
     private token: string,
     private onState: (s: ConnectionState) => void,
     private onError: (msg: string) => void,
+    private onShip: (cls: string | null) => void = () => {},
   ) {
     this.open();
   }
@@ -103,6 +104,7 @@ export class Connection {
       try {
         const msg = JSON.parse(ev.data);
         if (msg.t === 'error') this.onError(msg.message);
+        else if (msg.t === 'ship') this.onShip(typeof msg.class === 'string' ? msg.class : null);
       } catch {
         /* ignorieren */
       }

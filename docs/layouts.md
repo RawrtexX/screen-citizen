@@ -93,6 +93,36 @@ anders (Maus im Spiel, Schaden), mit „Zurücksetzen“ wieder angleichen. Welc
 für die Energieverteilung kennt, steht im Spiel unter Optionen → Tastenbelegung; nicht belegte
 Aktionen dort eine Taste geben und dieselbe hier eintragen.
 
+## Schiffe und automatische Werte
+
+Ein Layout kann Schiffen zugeordnet werden (im Editor unter „Schiffe“ oder in der Datei):
+
+```json
+"ships": ["MISC_Prospector", "DRAK_Cutlass_Black"]
+```
+
+Setzt du dich im Spiel auf den Pilotensitz eines dieser Schiffe, wechselt das Panel
+automatisch zu diesem Layout. Lackierungen und Sondermodelle mit gleichem Namen zählen mit.
+
+Ein Power-Modul mit `"auto": true` übernimmt Gesamtsegmente und Maxima vom erkannten
+Schiff (oder, wenn keins erkannt ist, vom ersten Schiff in `ships`). Komponenten werden
+über ihre `id` oder ihr `icon` zugeordnet (`weapons`, `shields`, `thrusters`, `coolers`,
+`radar`, `lifesupport`, `tractor`, `mining`, `salvage`). Für Quantum liefern die Daten
+keinen Wert, der bleibt wie eingetragen. Im Editor kannst du die Werte eines Schiffs auch
+fest übernehmen („Werte von Schiff übernehmen“).
+
+Die Werte stammen aus der [Star Citizen Wiki API](https://api.star-citizen.wiki) und gelten
+für das Standard-Fitting. Sie liegen dem Programm bei (`web/src/data/ships.json`), es braucht
+also kein Internet. Aktualisieren: `node scripts/update-ships.mjs`.
+
+### Erkennung über die Game.log
+
+Der Server liest nur die Textdatei `Game.log`, die Star Citizen selbst schreibt (kein Zugriff
+auf den Spielspeicher, keine Änderung an Spieldateien). Gesucht wird in den üblichen Ordnern
+(`…\Roberts Space Industries\StarCitizen\LIVE`, `PTU`, `EPTU` auf den Laufwerken C bis F).
+Liegt das Spiel woanders: `--game-log "X:\Pfad\StarCitizen\LIVE\Game.log"`.
+Abschalten: `--no-game-log`.
+
 ## Sprache
 
 Die Oberfläche gibt es auf Deutsch und Englisch (⧉ → Sprache). Beschriftungen in den Layouts
