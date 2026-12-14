@@ -21,6 +21,10 @@ pub struct Layout {
     /// Erkennt der Server eines davon in der Game.log, wechselt das Panel hierher.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub ships: Vec<String>,
+    /// Sprache der Beschriftungen (`de`, `en`). Das Panel zeigt in der Auswahl nur Layouts
+    /// ohne Sprache oder in der eingestellten Sprache.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub lang: Option<String>,
     pub pages: Vec<Page>,
 }
 
@@ -93,6 +97,9 @@ pub struct PowerModule {
     /// Gesamt und Maxima automatisch aus den Schiffsdaten des erkannten Schiffs nehmen.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub auto: bool,
+    /// Aktion im Spiel für „Zurücksetzen“ (z. B. `v_engineering_assignment_reset`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reset_action: Option<String>,
     pub components: Vec<PowerComponent>,
 }
 
@@ -119,6 +126,13 @@ pub struct PowerComponent {
     /// Taste für „weniger Energie“.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub down: Option<KeyCombo>,
+    /// Aktion im Spiel für „mehr“ (z. B. `v_engineering_assignment_weapons_increase`).
+    /// Beim Import der Tastenbelegung wird daraus `up`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub up_action: Option<String>,
+    /// Aktion im Spiel für „weniger“.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub down_action: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -150,6 +164,10 @@ pub struct Button {
     pub col: Option<u32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub row: Option<u32>,
+    /// Aktion im Spiel (z. B. `v_toggle_landing_system`). Beim Import der Tastenbelegung
+    /// wird daraus `key` (und bei Bedarf `mode`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub action: Option<String>,
 }
 
 fn default_hold_ms() -> u64 {
@@ -253,6 +271,71 @@ impl Layout {
     }
 }
 
+/// Ergebnis von [`Layout::apply_bindings`].
+#[derive(Debug, Default, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BindingReport {
+    /// Knöpfe, deren Taste sich geändert hat: (Knopf-ID, neue Taste).
+    pub changed: Vec<(String, String)>,
+    /// Knöpfe, deren Aktion bekannt ist, die Taste aber schon stimmte.
+    pub unchanged: usize,
+    /// Knöpfe, deren Aktion im Spiel keine (sendbare) Taste hat.
+    pub unbound: Vec<String>,
+    /// Knöpfe mit einer Aktion, die wir nicht kennen.
+    pub unknown: Vec<String>,
+}
+
+impl Layout {
+    /// Tasten aller Knöpfe mit `action` an die Belegung im Spiel anpassen.
+    pub fn apply_bindings(&mut self, actions: &std::collections::BTreeMap<String, crate::bindings::ResolvedAction>) -> BindingReport {
+        let mut report = BindingReport::default();
+        let mut resolve = |id: String, action: &Option<String>, current: Option<&KeyCombo>| -> Option<Option<KeyCombo>> {
+            let action = action.as_ref()?;
+            let Some(a) = actions.get(action) else {
+                report.unknown.push(id);
+                return None;
+            };
+            let Some(combo) = a.key.as_deref().and_then(|k| k.parse::<KeyCombo>().ok()) else {
+                report.unbound.push(id);
+                return None;
+            };
+            if current.map(|c| c.to_string()) == Some(combo.to_string()) {
+                report.unchanged += 1;
+                return None;
+            }
+            report.changed.push((id, combo.to_string()));
+            Some(Some(combo))
+        };
+        for group in self.pages.iter_mut().flat_map(|p| p.groups.iter_mut()) {
+            for b in &mut group.buttons {
+                if let Some(Some(k)) = resolve(b.id.clone(), &b.action, Some(&b.key)) {
+                    b.key = k;
+                    if let Some((mode, ms)) = b.action.as_deref().and_then(|a| actions.get(a)).and_then(|a| crate::bindings::press_mode_for(&a.mode)) {
+                        b.mode = mode;
+                        if ms > 0 {
+                            b.hold_ms = ms;
+                        }
+                    }
+                }
+            }
+            if let Some(power) = &mut group.power {
+                if let Some(k) = resolve(format!("{}.reset", power.id), &power.reset_action, power.reset.as_ref()) {
+                    power.reset = k;
+                }
+                for c in &mut power.components {
+                    if let Some(k) = resolve(format!("{}.up", c.id), &c.up_action, c.up.as_ref()) {
+                        c.up = k;
+                    }
+                    if let Some(k) = resolve(format!("{}.down", c.id), &c.down_action, c.down.as_ref()) {
+                        c.down = k;
+                    }
+                }
+            }
+        }
+        report
+    }
+}
+
 fn power_ids(power: &PowerModule) -> Vec<String> {
     let mut ids = vec![format!("{}.reset", power.id)];
     for c in &power.components {
@@ -295,6 +378,7 @@ impl PowerModule {
             rows: 1,
             col: None,
             row: None,
+            action: None,
         };
         if id == format!("{}.reset", self.id) {
             return self.reset.as_ref().map(synth);

@@ -1,12 +1,13 @@
 {
+  "lang": "de",
   "name": "Standard (alle Schiffe)",
-  "description": "Beispiel-Layout mit den Standard-Tasten. Prüfe die Tasten gegen deine eigene Belegung im Spiel.",
+  "description": "Alle wichtigen Schiffsfunktionen. Tasten = Standardbelegung, mit „Tastenbelegung importieren“ an deine anpassen.",
   "theme": {
     "background": "#071019",
     "surface": "#10212e",
     "accent": "#36c6f4",
     "text": "#d7f2ff",
-    "radius": 10,
+    "radius": 12,
     "font": "system-ui, sans-serif"
   },
   "pages": [
@@ -21,48 +22,105 @@
             {
               "id": "flight_ready",
               "label": "Flight Ready",
-              "key": "R",
-              "span": 2
+              "key": "RAlt+R",
+              "action": "v_flightready",
+              "span": 2,
+              "color": "#3ddc84"
             },
             {
               "id": "landing_gear",
               "label": "Fahrwerk",
               "key": "N",
+              "action": "v_toggle_landing_system",
               "toggle": true
             },
             {
               "id": "request_landing",
               "label": "Landeerlaubnis",
-              "key": "LAlt+N"
+              "key": "LAlt+N",
+              "action": "v_atc_request"
+            },
+            {
+              "id": "vtol",
+              "label": "VTOL",
+              "key": "K",
+              "action": "v_vtol_toggle",
+              "toggle": true
+            },
+            {
+              "id": "autoland",
+              "label": "Autoland (halten)",
+              "key": "N",
+              "mode": "long",
+              "holdMs": 800,
+              "action": "v_autoland"
+            },
+            {
+              "id": "docking",
+              "label": "Andocken",
+              "key": "RAlt+N",
+              "action": "v_toggle_docking_request"
+            },
+            {
+              "id": "cargo_request",
+              "label": "Ladezone",
+              "key": "RAlt+N",
+              "action": "v_atc_loading_area_request"
             }
           ]
         },
         {
-          "title": "Flugmodi",
+          "title": "Flugmodus",
           "buttons": [
             {
-              "id": "quantum_mode",
-              "label": "Quantum",
+              "id": "master_mode",
+              "label": "NAV / SCM",
               "key": "B",
-              "toggle": true,
-              "color": "#b18cff"
+              "mode": "long",
+              "holdMs": 800,
+              "action": "v_master_mode_cycle_long",
+              "span": 2
             },
             {
               "id": "decoupled",
               "label": "Entkoppelt",
               "key": "C",
+              "action": "v_ifcs_vector_decoupling_toggle",
+              "toggle": true
+            },
+            {
+              "id": "cruise",
+              "label": "Tempomat",
+              "key": "LAlt+C",
+              "action": "v_ifcs_throttle_swap_mode",
               "toggle": true
             },
             {
               "id": "free_look",
-              "label": "Freie Sicht (halten)",
+              "label": "Freie Sicht",
               "key": "Z",
-              "mode": "hold"
+              "mode": "hold",
+              "action": "v_view_freelook_mode"
+            },
+            {
+              "id": "look_ahead",
+              "label": "Vorausschau",
+              "key": "LAlt+L",
+              "action": "v_look_ahead_enable",
+              "toggle": true
             },
             {
               "id": "headlights",
               "label": "Licht",
               "key": "L",
+              "action": "v_lights",
+              "toggle": true
+            },
+            {
+              "id": "light_amp",
+              "label": "Restlicht",
+              "key": "RAlt+L",
+              "action": "v_light_amplification_toggle",
               "toggle": true
             }
           ]
@@ -72,7 +130,7 @@
     {
       "id": "systems",
       "title": "Systeme",
-      "columns": 3,
+      "columns": 4,
       "groups": [
         {
           "title": "Energieverteilung",
@@ -80,6 +138,7 @@
             "total": 12,
             "auto": true,
             "reset": "F8",
+            "resetAction": "v_engineering_assignment_reset",
             "components": [
               {
                 "id": "pw_weapons",
@@ -87,7 +146,10 @@
                 "icon": "weapons",
                 "max": 6,
                 "start": 3,
-                "up": "F5"
+                "up": "F5",
+                "upAction": "v_engineering_assignment_weapons_increase",
+                "down": "LAlt+F5",
+                "downAction": "v_engineering_assignment_weapons_decrease"
               },
               {
                 "id": "pw_thrusters",
@@ -95,7 +157,10 @@
                 "icon": "thrusters",
                 "max": 6,
                 "start": 3,
-                "up": "F6"
+                "up": "F6",
+                "upAction": "v_engineering_assignment_engine_increase",
+                "down": "LAlt+F6",
+                "downAction": "v_engineering_assignment_engine_decrease"
               },
               {
                 "id": "pw_shields",
@@ -103,73 +168,240 @@
                 "icon": "shields",
                 "max": 6,
                 "start": 3,
-                "up": "F7"
-              },
-              {
-                "id": "pw_quantum",
-                "label": "",
-                "icon": "quantum",
-                "max": 4,
-                "start": 0
+                "up": "F7",
+                "upAction": "v_engineering_assignment_shields_increase",
+                "down": "LAlt+F7",
+                "downAction": "v_engineering_assignment_shields_decrease"
               },
               {
                 "id": "pw_coolers",
                 "label": "",
                 "icon": "coolers",
-                "max": 4,
+                "max": 6,
                 "start": 2
               }
             ]
-          },
-          "buttons": []
+          }
         },
         {
-          "title": "Energie",
+          "title": "Systeme",
           "buttons": [
             {
               "id": "power",
               "label": "Energie",
               "key": "U",
+              "action": "v_power_toggle",
               "toggle": true,
-              "color": "#7cf29c"
+              "color": "#ffb547"
             },
             {
               "id": "engines",
               "label": "Triebwerke",
               "key": "I",
+              "action": "v_power_toggle_thrusters",
               "toggle": true
             },
             {
               "id": "shields",
               "label": "Schilde",
               "key": "O",
+              "action": "v_power_toggle_shields",
               "toggle": true
             },
             {
               "id": "weapons",
               "label": "Waffen",
               "key": "P",
-              "toggle": true,
-              "color": "#ff6b5b"
+              "action": "v_power_toggle_weapons",
+              "toggle": true
             }
           ]
         },
         {
-          "title": "Sonstiges",
+          "title": "Sitz",
           "buttons": [
             {
               "id": "scan_mode",
               "label": "Scan-Modus",
               "key": "V",
-              "toggle": true
+              "action": "v_toggle_scan_mode"
+            },
+            {
+              "id": "ping",
+              "label": "Ping (halten)",
+              "key": "Tab",
+              "mode": "hold",
+              "action": "v_invoke_ping"
             },
             {
               "id": "exit_seat",
               "label": "Aussteigen",
               "key": "Y",
+              "action": "pl_exit",
+              "mode": "long",
+              "holdMs": 1000
+            },
+            {
+              "id": "emergency_exit",
+              "label": "Notausstieg",
+              "key": "LShift+U",
+              "action": "v_emergency_exit",
+              "color": "#ff6b5b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "combat",
+      "title": "Kampf",
+      "columns": 4,
+      "groups": [
+        {
+          "title": "Abwehr",
+          "buttons": [
+            {
+              "id": "decoy",
+              "label": "Täuschkörper",
+              "key": "H",
+              "action": "v_weapon_countermeasure_decoy_launch",
+              "span": 2,
+              "rows": 2,
+              "color": "#ff9f43"
+            },
+            {
+              "id": "noise",
+              "label": "Störsender",
+              "key": "J",
+              "action": "v_weapon_countermeasure_noise_launch",
+              "span": 2,
+              "rows": 2,
+              "color": "#a29bfe"
+            },
+            {
+              "id": "decoy_more",
+              "label": "Salve +",
+              "key": "RAlt+H",
+              "action": "v_weapon_countermeasure_decoy_burst_increase"
+            },
+            {
+              "id": "decoy_less",
+              "label": "Salve −",
+              "key": "LAlt+H",
+              "action": "v_weapon_countermeasure_decoy_burst_decrease"
+            }
+          ]
+        },
+        {
+          "title": "Waffen & Ziele",
+          "buttons": [
+            {
+              "id": "gimbal",
+              "label": "Gimbal",
+              "key": "G",
+              "action": "v_weapon_gimbals_state_toggle",
+              "toggle": true
+            },
+            {
+              "id": "aim_mode",
+              "label": "Zielmodus",
+              "key": "RAlt+G",
+              "action": "v_weapon_aim_type_cycle"
+            },
+            {
+              "id": "missiles_more",
+              "label": "Raketen +",
+              "key": "G",
+              "action": "v_weapon_increase_max_missiles"
+            },
+            {
+              "id": "missiles_reset",
+              "label": "Raketen ⟲",
+              "key": "LAlt+G",
+              "action": "v_weapon_reset_max_missiles"
+            },
+            {
+              "id": "auto_target",
+              "label": "Auto-Ziel",
+              "key": "T",
+              "mode": "long",
+              "holdMs": 800,
+              "action": "v_auto_targeting_toggle_long",
+              "toggle": true
+            },
+            {
+              "id": "target_unlock",
+              "label": "Ziel lösen",
+              "key": "LAlt+T",
+              "action": "v_target_unlock"
+            },
+            {
+              "id": "hail",
+              "label": "Anfunken",
+              "key": "9",
+              "action": "v_target_hail"
+            },
+            {
+              "id": "self_destruct",
+              "label": "Selbstzerstörung",
+              "key": "Backspace",
               "mode": "long",
               "holdMs": 1500,
-              "color": "#ffb347"
+              "action": "v_self_destruct",
+              "color": "#ff3b30"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nav",
+      "title": "Navigation",
+      "columns": 4,
+      "groups": [
+        {
+          "title": "Karten",
+          "buttons": [
+            {
+              "id": "mobiglas",
+              "label": "mobiGlas",
+              "key": "F1",
+              "action": "mobiglas",
+              "span": 2
+            },
+            {
+              "id": "starmap",
+              "label": "Sternkarte",
+              "key": "F2",
+              "action": "v_starmap",
+              "span": 2
+            }
+          ]
+        },
+        {
+          "title": "Kommunikation",
+          "buttons": [
+            {
+              "id": "accept",
+              "label": "Annehmen",
+              "key": "LBracket",
+              "action": "notification_accept",
+              "span": 2,
+              "color": "#3ddc84"
+            },
+            {
+              "id": "portlocks",
+              "label": "Ports sperren",
+              "key": "RAlt+K",
+              "action": "v_toggle_all_portlocks",
+              "toggle": true
+            },
+            {
+              "id": "eject",
+              "label": "Schleudersitz",
+              "key": "RAlt+Y",
+              "action": "v_eject",
+              "color": "#ff3b30"
             }
           ]
         }

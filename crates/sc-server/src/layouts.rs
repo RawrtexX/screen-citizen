@@ -8,7 +8,11 @@ use std::path::{Path, PathBuf};
 /// danach gehören die Dateien dem Nutzer.
 pub const BUNDLED: &[(&str, &str)] = &[
     ("standard.json", include_str!("../../../layouts/standard.json")),
+    ("standard-en.json", include_str!("../../../layouts/standard-en.json")),
     ("mining.json", include_str!("../../../layouts/mining.json")),
+    ("mining-en.json", include_str!("../../../layouts/mining-en.json")),
+    ("salvage.json", include_str!("../../../layouts/salvage.json")),
+    ("salvage-en.json", include_str!("../../../layouts/salvage-en.json")),
 ];
 
 /// Ordner für Schlüssel, Zertifikat und Layouts.

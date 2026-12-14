@@ -68,24 +68,31 @@ impl ShipTracker {
     }
 }
 
-/// Übliche Installationsorte. Die neueste vorhandene `Game.log` gewinnt.
-pub fn default_candidates() -> Vec<PathBuf> {
+/// Übliche Spielordner je Kanal (`…\\StarCitizen\\LIVE` usw.).
+pub fn channel_dirs() -> Vec<PathBuf> {
     let mut roots = Vec::new();
-    for drive in ["C", "D", "E", "F"] {
+    for drive in ["C", "D", "E", "F", "G"] {
         roots.push(PathBuf::from(format!("{drive}:\\Program Files\\Roberts Space Industries\\StarCitizen")));
         roots.push(PathBuf::from(format!("{drive}:\\Roberts Space Industries\\StarCitizen")));
+        roots.push(PathBuf::from(format!("{drive}:\\Games\\Roberts Space Industries\\StarCitizen")));
         roots.push(PathBuf::from(format!("{drive}:\\StarCitizen")));
     }
     let mut out = Vec::new();
     for root in roots {
         for channel in ["LIVE", "PTU", "EPTU", "HOTFIX", "TECH-PREVIEW"] {
-            out.push(root.join(channel).join("Game.log"));
+            out.push(root.join(channel));
         }
     }
     out
 }
 
-fn newest(candidates: &[PathBuf]) -> Option<PathBuf> {
+/// Übliche Installationsorte. Die neueste vorhandene `Game.log` gewinnt.
+pub fn default_candidates() -> Vec<PathBuf> {
+    channel_dirs().into_iter().map(|d| d.join("Game.log")).collect()
+}
+
+/// Die zuletzt geänderte vorhandene Datei.
+pub fn newest(candidates: &[PathBuf]) -> Option<PathBuf> {
     candidates
         .iter()
         .filter_map(|p| std::fs::metadata(p).ok().and_then(|m| m.modified().ok()).map(|t| (t, p)))

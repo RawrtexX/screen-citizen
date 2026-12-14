@@ -1,5 +1,6 @@
 //! Kern von Screen Citizen: Layout-Format, Tastennamen und Eingabe-Backends.
 
+pub mod bindings;
 pub mod input;
 pub mod keys;
 pub mod layout;

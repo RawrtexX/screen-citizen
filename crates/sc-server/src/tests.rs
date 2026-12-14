@@ -36,7 +36,7 @@ impl Drop for TestServer {
 
 async fn start_test_server(lan: bool) -> TestServer {
     let dir = std::env::temp_dir().join(format!("sc-srv-{}", security::random_token()));
-    let config = Config { port: 0, local_port: 0, layouts_dir: dir.join("layouts"), data_dir: dir.clone(), lan, game_log: crate::GameLog::Off };
+    let config = Config { port: 0, local_port: 0, layouts_dir: dir.join("layouts"), data_dir: dir.clone(), lan, game_log: crate::GameLog::Off, actionmaps: Some(dir.join("actionmaps.xml")) };
     let rec = Arc::new(Recorder::default());
     let running = start_with_token(config, rec.clone(), TokenStore::fixed(TOKEN)).await.unwrap();
     let base = format!("127.0.0.1:{}", running.local_addr.port());
@@ -277,4 +277,43 @@ async fn layouts_can_be_saved_and_deleted() {
     assert_eq!(http_send(&srv.base, "DELETE", &format!("/api/layouts/cutlass{t}"), "").await.0, 204);
     assert!(!srv.dir.join("layouts/cutlass.json").exists());
     assert_eq!(http_send(&srv.base, "DELETE", &format!("/api/layouts/cutlass{t}"), "").await.0, 404);
+}
+
+#[tokio::test]
+async fn keybinds_import_from_local_file_and_upload() {
+    let srv = start_test_server(false).await;
+    // Ohne Datei: Standardbelegung, Beispiel-Layouts stimmen schon.
+    let (status, body) = http_send(&srv.base, "POST", &format!("/api/keybinds/import?token={TOKEN}"), "").await;
+    assert_eq!(status, 200, "{body}");
+    assert!(body.contains(r#""source":null"#), "{body}");
+    assert!(body.contains(r#""changed":0"#), "{body}");
+
+    // Spieler hat Fahrwerk auf LAlt+G und Waffen-Energie auf Num8 gelegt.
+    let xml = r#"<ActionMaps><ActionProfiles profileName="default"><actionmap name="spaceship_movement">
+        <action name="v_toggle_landing_system"><rebind input="kb1_lalt+g"/></action>
+        <action name="v_engineering_assignment_weapons_increase"><rebind input="kb1_np_8"/></action>
+        </actionmap></ActionProfiles></ActionMaps>"#;
+    std::fs::write(srv.dir.join("actionmaps.xml"), xml).unwrap();
+    let (status, body) = http_send(&srv.base, "POST", &format!("/api/keybinds/import?token={TOKEN}"), "").await;
+    assert_eq!(status, 200, "{body}");
+    assert!(body.contains("actionmaps.xml"), "{body}");
+    let (_, _, layout) = http_get(&srv.base, &format!("/api/layouts/standard?token={TOKEN}")).await;
+    assert!(layout.contains(r#""key":"LAlt+G""#), "{layout}");
+    assert!(layout.contains(r#""up":"Num8""#), "{layout}");
+
+    // Hochgeladene Datei, nur für ein Layout.
+    let upload = serde_json::json!({ "xml": xml.replace("kb1_lalt+g", "kb1_j"), "layout": "mining" }).to_string();
+    let (status, body) = http_send(&srv.base, "POST", &format!("/api/keybinds/import?token={TOKEN}"), &upload).await;
+    assert_eq!(status, 200, "{body}");
+    assert!(body.contains(r#""source":"upload""#) && !body.contains(r#""id":"standard""#), "{body}");
+
+    // Kaputtes XML wird abgelehnt, nichts geändert.
+    let bad = serde_json::json!({ "xml": "<nope" }).to_string();
+    let (status, _) = http_send(&srv.base, "POST", &format!("/api/keybinds/import?token={TOKEN}"), &bad).await;
+    assert_eq!(status, 422);
+
+    // Liste aller Aktionen mit aufgelöster Taste.
+    let (status, _, list) = http_get(&srv.base, &format!("/api/keybinds?token={TOKEN}")).await;
+    assert_eq!(status, 200);
+    assert!(list.contains(r#""action":"v_toggle_landing_system""#));
 }

@@ -10,6 +10,7 @@
 
 mod layouts;
 pub mod gamelog;
+pub mod keybinds;
 pub mod security;
 pub mod tls;
 mod ws;
@@ -48,6 +49,8 @@ pub struct Config {
     pub lan: bool,
     /// Wo die `Game.log` für die Schiffserkennung gesucht wird.
     pub game_log: GameLog,
+    /// Feste `actionmaps.xml` für den Import der Tastenbelegung. Ohne: übliche Orte.
+    pub actionmaps: Option<PathBuf>,
 }
 
 /// Quelle für die Schiffserkennung.
@@ -64,7 +67,7 @@ pub enum GameLog {
 impl Config {
     pub fn new() -> Self {
         let data_dir = layouts::data_dir();
-        Config { port: 7878, local_port: 7877, layouts_dir: data_dir.join("layouts"), data_dir, lan: true, game_log: GameLog::Auto }
+        Config { port: 7878, local_port: 7877, layouts_dir: data_dir.join("layouts"), data_dir, lan: true, game_log: GameLog::Auto, actionmaps: None }
     }
 }
 
@@ -86,6 +89,8 @@ pub(crate) struct AppState {
     pub fingerprint: Option<String>,
     /// Aktuelles Schiff aus der Game.log (Klassenname, z. B. `AEGS_Gladius`).
     pub ship: tokio::sync::watch::Receiver<Option<String>>,
+    /// Orte, an denen die actionmaps.xml gesucht wird.
+    pub actionmaps: Vec<PathBuf>,
 }
 
 impl AppState {
@@ -175,6 +180,7 @@ pub async fn start_with_token(
         local_base: format!("http://127.0.0.1:{}", local_addr.port()),
         fingerprint: lan.as_ref().map(|l| l.2.fingerprint.clone()),
         ship: ship_rx,
+        actionmaps: keybinds::candidates(config.actionmaps.as_deref(), &config.game_log),
     });
     state.reload();
     let app = router(state.clone());
@@ -216,6 +222,8 @@ fn router(state: Arc<AppState>) -> Router {
         .route("/api/layouts/{id}", get(get_layout).put(put_layout).delete(delete_layout))
         .route("/api/qr.svg", get(qr_svg))
         .route("/api/token/rotate", post(rotate_token))
+        .route("/api/keybinds", get(keybinds::list))
+        .route("/api/keybinds/import", post(keybinds::import))
         .route("/ws", get(ws::handler))
         .route_layer(axum::middleware::from_fn_with_state(state.clone(), require_token));
     api.fallback(static_file)
@@ -306,6 +314,7 @@ struct LayoutSummary {
     name: String,
     description: String,
     ships: Vec<String>,
+    lang: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -328,7 +337,7 @@ async fn list_layouts(State(state): State<Arc<AppState>>) -> Json<LayoutList> {
         .read()
         .unwrap()
         .values()
-        .map(|l| LayoutSummary { id: l.id.clone(), name: l.name.clone(), description: l.description.clone(), ships: l.ships.clone() })
+        .map(|l| LayoutSummary { id: l.id.clone(), name: l.name.clone(), description: l.description.clone(), ships: l.ships.clone(), lang: l.lang.clone() })
         .collect();
     Json(LayoutList {
         layouts,

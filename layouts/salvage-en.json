@@ -1,0 +1,194 @@
+{
+  "lang": "en",
+  "name": "Salvage (Vulture, Reclaimer)",
+  "description": "Salvage heads, gimbal and focus.",
+  "ships": [
+    "DRAK_Vulture",
+    "AEGS_Reclaimer"
+  ],
+  "theme": {
+    "background": "#0c0f0a",
+    "surface": "#1b2416",
+    "accent": "#8bd450",
+    "text": "#eaffdd",
+    "radius": 12,
+    "font": "system-ui, sans-serif"
+  },
+  "pages": [
+    {
+      "id": "salvage",
+      "title": "Salvage",
+      "columns": 4,
+      "groups": [
+        {
+          "title": "Fire",
+          "buttons": [
+            {
+              "id": "fire_left",
+              "label": "Left head",
+              "key": "RAlt+A",
+              "action": "v_salvage_toggle_fire_left",
+              "toggle": true
+            },
+            {
+              "id": "fire_right",
+              "label": "Right head",
+              "key": "RAlt+D",
+              "action": "v_salvage_toggle_fire_right",
+              "toggle": true
+            },
+            {
+              "id": "fire_fracture",
+              "label": "Fracture",
+              "key": "RAlt+W",
+              "action": "v_salvage_toggle_fire_fracture",
+              "toggle": true
+            },
+            {
+              "id": "fire_disintegrate",
+              "label": "Disintegrate",
+              "key": "RAlt+S",
+              "action": "v_salvage_toggle_fire_disintegrate",
+              "toggle": true
+            }
+          ]
+        },
+        {
+          "title": "Focus",
+          "buttons": [
+            {
+              "id": "focus_all",
+              "label": "All",
+              "key": "LAlt+S",
+              "action": "v_salvage_focus_all_heads"
+            },
+            {
+              "id": "focus_left",
+              "label": "Left",
+              "key": "LAlt+A",
+              "action": "v_salvage_focus_left"
+            },
+            {
+              "id": "focus_right",
+              "label": "Right",
+              "key": "LAlt+D",
+              "action": "v_salvage_focus_right"
+            },
+            {
+              "id": "focus_fracture",
+              "label": "Fracture",
+              "key": "LAlt+W",
+              "action": "v_salvage_focus_fracture"
+            },
+            {
+              "id": "gimbal",
+              "label": "Gimbal",
+              "key": "G",
+              "action": "v_salvage_toggle_gimbal_mode",
+              "toggle": true
+            },
+            {
+              "id": "gimbal_reset",
+              "label": "Gimbal ⟲",
+              "key": "LAlt+G",
+              "action": "v_salvage_reset_gimbal"
+            },
+            {
+              "id": "industrial_mode",
+              "label": "Salvage mode",
+              "key": "M",
+              "action": "v_cycle_industrial_mode",
+              "span": 2,
+              "color": "#8bd450"
+            }
+          ]
+        },
+        {
+          "title": "Power distribution",
+          "power": {
+            "total": 12,
+            "auto": true,
+            "reset": "F8",
+            "resetAction": "v_engineering_assignment_reset",
+            "components": [
+              {
+                "id": "pw_weapons",
+                "label": "",
+                "icon": "weapons",
+                "max": 6,
+                "start": 3,
+                "up": "F5",
+                "upAction": "v_engineering_assignment_weapons_increase",
+                "down": "LAlt+F5",
+                "downAction": "v_engineering_assignment_weapons_decrease"
+              },
+              {
+                "id": "pw_thrusters",
+                "label": "",
+                "icon": "thrusters",
+                "max": 6,
+                "start": 3,
+                "up": "F6",
+                "upAction": "v_engineering_assignment_engine_increase",
+                "down": "LAlt+F6",
+                "downAction": "v_engineering_assignment_engine_decrease"
+              },
+              {
+                "id": "pw_shields",
+                "label": "",
+                "icon": "shields",
+                "max": 6,
+                "start": 3,
+                "up": "F7",
+                "upAction": "v_engineering_assignment_shields_increase",
+                "down": "LAlt+F7",
+                "downAction": "v_engineering_assignment_shields_decrease"
+              },
+              {
+                "id": "pw_coolers",
+                "label": "",
+                "icon": "coolers",
+                "max": 6,
+                "start": 2
+              }
+            ]
+          }
+        },
+        {
+          "title": "Ship",
+          "buttons": [
+            {
+              "id": "flight_ready",
+              "label": "Flight Ready",
+              "key": "RAlt+R",
+              "action": "v_flightready",
+              "color": "#3ddc84"
+            },
+            {
+              "id": "landing_gear",
+              "label": "Landing gear",
+              "key": "N",
+              "action": "v_toggle_landing_system",
+              "toggle": true
+            },
+            {
+              "id": "headlights",
+              "label": "Lights",
+              "key": "L",
+              "action": "v_lights",
+              "toggle": true
+            },
+            {
+              "id": "exit_seat",
+              "label": "Exit seat",
+              "key": "Y",
+              "action": "pl_exit",
+              "mode": "long",
+              "holdMs": 1000
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
