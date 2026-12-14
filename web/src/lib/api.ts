@@ -31,7 +31,8 @@ export class Api {
   constructor(private token: string) {}
 
   private async get<T>(path: string): Promise<T> {
-    const res = await fetch(`${path}${path.includes('?') ? '&' : '?'}token=${encodeURIComponent(this.token)}`);
+    // Schlüssel im Header, nicht in der Adresse (taucht so in keinem Verlauf auf).
+    const res = await fetch(path, { headers: { 'x-screen-citizen-token': this.token } });
     if (!res.ok) throw new Error(await res.text());
     return res.json() as Promise<T>;
   }

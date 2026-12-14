@@ -247,6 +247,10 @@ async fn require_token(
     next: axum::middleware::Next,
 ) -> Response {
     let ip = peer.ip();
+    if !security::is_local_network(ip) {
+        tracing::warn!(%ip, "Zugriff von außerhalb des eigenen Netzes abgelehnt");
+        return (StatusCode::FORBIDDEN, "Nur aus dem eigenen Netzwerk erreichbar").into_response();
+    }
     if state.limiter.blocked(ip) {
         return (StatusCode::TOO_MANY_REQUESTS, "Zu viele falsche Versuche. Bitte eine Minute warten.")
             .into_response();
@@ -359,6 +363,12 @@ async fn put_layout(State(state): State<Arc<AppState>>, Path(id): Path<String>, 
     }
     if body.len() > 256 * 1024 {
         return (StatusCode::PAYLOAD_TOO_LARGE, "Layout zu groß").into_response();
+    }
+    {
+        let store = state.layouts.read().unwrap();
+        if !store.contains_key(&id) && store.len() >= 200 {
+            return (StatusCode::CONFLICT, "Höchstens 200 Layouts").into_response();
+        }
     }
     let layout = match Layout::from_json(&id, &body) {
         Ok(l) => l,

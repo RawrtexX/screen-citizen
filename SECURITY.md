@@ -31,6 +31,15 @@ Mit `--localhost-only` gibt es nur den zweiten Zugang.
 - **Schutz vor fremden Webseiten**: Anfragen mit fremdem `Origin` werden abgewiesen (403), die
   Seite darf nicht eingebettet werden, strenge Content-Security-Policy, `Referrer-Policy: no-referrer`
   (der Schlüssel in der Adresse wird nie weitergegeben), Antworten der Schnittstelle werden nicht zwischengespeichert.
+- **Nur eigenes Netz**: Verbindungen von öffentlichen IP-Adressen werden abgewiesen (403), auch wenn
+  der Port versehentlich im Router freigegeben ist. Erlaubt: privat (192.168.x, 10.x, 172.16–31.x),
+  Loopback, Link-Local, 100.64/10 (z. B. Tailscale) und IPv6 ULA/Link-Local.
+- **Bremse gegen Überflutung**: höchstens 40 Nachrichten am Stück und 20 pro Sekunde je Verbindung.
+- **Schlüssel im Header**: Das Panel sendet den Schlüssel bei API-Aufrufen im Header
+  `x-screen-citizen-token`, nicht in der Adresse.
+- **Tasten-Import sicher**: Die `actionmaps.xml` wird nur gelesen, ohne DTD/Entitäten (kein XXE),
+  höchstens 4 MiB. Die `Game.log` wird nur gelesen.
+- **Grenzen für Layouts**: höchstens 200 Layouts zu je 256 KiB, Dateinamen nur `a–z 0–9 - _`.
 - **Keine Verbindung ins Internet**, keine Telemetrie, kein Konto. Es werden keine persönlichen Daten erhoben.
 - **Kein Eingriff ins Spiel**: kein Lesen des Spielspeichers, keine Injektion.
 

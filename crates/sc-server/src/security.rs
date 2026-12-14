@@ -145,6 +145,55 @@ pub fn same_origin(headers: &HeaderMap) -> bool {
     origin_host.eq_ignore_ascii_case(host)
 }
 
+/// Nur Geräte aus dem eigenen Netz zulassen (privat, Loopback, Link-Local).
+/// Schützt, falls der Port versehentlich im Router freigegeben wurde.
+pub fn is_local_network(ip: IpAddr) -> bool {
+    match ip {
+        IpAddr::V4(v4) => v4.is_loopback() || v4.is_private() || v4.is_link_local() || is_cgnat(v4),
+        IpAddr::V6(v6) => {
+            if let Some(v4) = v6.to_ipv4_mapped() {
+                return is_local_network(IpAddr::V4(v4));
+            }
+            let seg0 = v6.segments()[0];
+            v6.is_loopback()
+                || (seg0 & 0xfe00) == 0xfc00 // Unique Local fc00::/7
+                || (seg0 & 0xffc0) == 0xfe80 // Link-Local fe80::/10
+        }
+    }
+}
+
+/// 100.64.0.0/10 (z. B. Tailscale). Zählt als eigenes Netz.
+fn is_cgnat(ip: std::net::Ipv4Addr) -> bool {
+    let o = ip.octets();
+    o[0] == 100 && (64..128).contains(&o[1])
+}
+
+/// Begrenzt Nachrichten pro Verbindung (Schutz vor Überflutung mit Tastendrücken).
+pub struct RateLimit {
+    capacity: f64,
+    per_sec: f64,
+    tokens: f64,
+    last: Instant,
+}
+
+impl RateLimit {
+    pub fn new(capacity: u32, per_sec: u32) -> Self {
+        RateLimit { capacity: capacity as f64, per_sec: per_sec as f64, tokens: capacity as f64, last: Instant::now() }
+    }
+
+    pub fn allow(&mut self) -> bool {
+        let now = Instant::now();
+        self.tokens = (self.tokens + now.duration_since(self.last).as_secs_f64() * self.per_sec).min(self.capacity);
+        self.last = now;
+        if self.tokens >= 1.0 {
+            self.tokens -= 1.0;
+            true
+        } else {
+            false
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -194,5 +243,22 @@ mod tests {
         assert!(same_origin(&h));
         h.insert(header::ORIGIN, HeaderValue::from_static("https://evil.example"));
         assert!(!same_origin(&h));
+    }
+
+    #[test]
+    fn local_network_only() {
+        for ok in ["127.0.0.1", "192.168.1.20", "10.0.0.5", "172.16.3.4", "169.254.1.1", "100.100.1.1", "::1", "fe80::1", "fd12::1", "::ffff:192.168.0.2"] {
+            assert!(is_local_network(ok.parse().unwrap()), "{ok}");
+        }
+        for bad in ["8.8.8.8", "203.0.113.5", "2001:db8::1", "::ffff:1.1.1.1"] {
+            assert!(!is_local_network(bad.parse().unwrap()), "{bad}");
+        }
+    }
+
+    #[test]
+    fn rate_limit_blocks_bursts() {
+        let mut r = RateLimit::new(5, 1);
+        assert!((0..5).all(|_| r.allow()));
+        assert!(!r.allow());
     }
 }
