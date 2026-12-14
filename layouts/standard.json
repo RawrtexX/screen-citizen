@@ -1,0 +1,61 @@
+{
+  "name": "Standard (alle Schiffe)",
+  "description": "Beispiel-Layout mit den Standard-Tasten. Prüfe die Tasten gegen deine eigene Belegung im Spiel.",
+  "theme": {
+    "background": "#071019",
+    "surface": "#10212e",
+    "accent": "#36c6f4",
+    "text": "#d7f2ff",
+    "radius": 10,
+    "font": "system-ui, sans-serif"
+  },
+  "pages": [
+    {
+      "id": "flight",
+      "title": "Flug",
+      "columns": 4,
+      "groups": [
+        {
+          "title": "Start & Landung",
+          "buttons": [
+            { "id": "flight_ready", "label": "Flight Ready", "key": "R", "span": 2 },
+            { "id": "landing_gear", "label": "Fahrwerk", "key": "N", "toggle": true },
+            { "id": "request_landing", "label": "Landeerlaubnis", "key": "LAlt+N" }
+          ]
+        },
+        {
+          "title": "Flugmodi",
+          "buttons": [
+            { "id": "quantum_mode", "label": "Quantum", "key": "B", "toggle": true, "color": "#b18cff" },
+            { "id": "decoupled", "label": "Entkoppelt", "key": "C", "toggle": true },
+            { "id": "free_look", "label": "Freie Sicht (halten)", "key": "Z", "mode": "hold" },
+            { "id": "headlights", "label": "Licht", "key": "L", "toggle": true }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "systems",
+      "title": "Systeme",
+      "columns": 3,
+      "groups": [
+        {
+          "title": "Energie",
+          "buttons": [
+            { "id": "power", "label": "Energie", "key": "U", "toggle": true, "color": "#7cf29c" },
+            { "id": "engines", "label": "Triebwerke", "key": "I", "toggle": true },
+            { "id": "shields", "label": "Schilde", "key": "O", "toggle": true },
+            { "id": "weapons", "label": "Waffen", "key": "P", "toggle": true, "color": "#ff6b5b" }
+          ]
+        },
+        {
+          "title": "Sonstiges",
+          "buttons": [
+            { "id": "scan_mode", "label": "Scan-Modus", "key": "V", "toggle": true },
+            { "id": "exit_seat", "label": "Aussteigen", "key": "Y", "mode": "long", "holdMs": 1500, "color": "#ffb347" }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+<script lang="ts">
+  import type { Button } from './types';
+
+  let {
+    button,
+    active = false,
+    onpress,
+    onrelease,
+  }: {
+    button: Button;
+    active?: boolean;
+    onpress: () => void;
+    onrelease: () => void;
+  } = $props();
+
+  let pressed = $state(false);
+
+  function down(e: PointerEvent) {
+    e.preventDefault();
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    pressed = true;
+    navigator.vibrate?.(12);
+    onpress();
+  }
+
+  function up() {
+    if (!pressed) return;
+    pressed = false;
+    onrelease();
+  }
+</script>
+
+<button
+  class="btn"
+  class:pressed
+  class:active
+  class:hold={button.mode !== 'tap'}
+  style:grid-column="span {button.span}"
+  style:--btn-accent={button.color ?? 'var(--accent)'}
+  onpointerdown={down}
+  onpointerup={up}
+  onpointercancel={up}
+  oncontextmenu={(e) => e.preventDefault()}
+  title={button.key}
+>
+  <span class="label">{button.label}</span>
+  <span class="key">{button.key}{button.mode === 'hold' ? ' · halten' : ''}{button.mode === 'long' ? ' · lang' : ''}</span>
+</button>
+
+<style>
+  .btn {
+    position: relative;
+    min-height: 84px;
+    padding: 10px;
+    border: 2px solid color-mix(in srgb, var(--btn-accent) 45%, transparent);
+    border-radius: var(--radius);
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    touch-action: none;
+    cursor: pointer;
+    transition: transform 60ms, background 60ms, box-shadow 120ms;
+  }
+  .label {
+    font-size: 1.05rem;
+    font-weight: 600;
+    text-align: center;
+    letter-spacing: 0.02em;
+  }
+  .key {
+    font-size: 0.72rem;
+    opacity: 0.55;
+  }
+  .btn.active {
+    border-color: var(--btn-accent);
+    box-shadow: 0 0 14px color-mix(in srgb, var(--btn-accent) 45%, transparent),
+      inset 0 0 18px color-mix(in srgb, var(--btn-accent) 22%, transparent);
+  }
+  .btn.active .label {
+    color: var(--btn-accent);
+  }
+  .btn.pressed {
+    transform: scale(0.96);
+    background: color-mix(in srgb, var(--btn-accent) 30%, var(--surface));
+  }
+</style>

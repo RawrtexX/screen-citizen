@@ -1,0 +1,29 @@
+[package]
+name = "sc-server"
+description = "Lokaler Web- und WebSocket-Server für das Screen-Citizen-Panel"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "screen-citizen-server"
+path = "src/main.rs"
+
+[dependencies]
+sc-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+axum = { version = "0.8", features = ["ws"] }
+rust-embed = { version = "8", features = ["mime-guess"] }
+qrcode = { version = "0.14", default-features = false, features = ["svg"] }
+local-ip-address = "0.6"
+directories = "6"
+getrandom = "0.3"
+anyhow = "1"
+
+[dev-dependencies]
+tokio-tungstenite = "0.26"
+futures-util = "0.3"

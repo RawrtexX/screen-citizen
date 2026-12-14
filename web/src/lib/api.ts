@@ -1,0 +1,106 @@
+import type { Info, Layout, LayoutList, Theme } from './types';
+
+const TOKEN_KEY = 'screen-citizen-token';
+
+/**
+ * Liest den Zugangsschlüssel aus der Adresse (vom QR-Code) und merkt ihn sich,
+ * damit das Panel auch als Homescreen-App ohne Schlüssel in der Adresse startet.
+ */
+export function resolveToken(search: string, storage: Pick<Storage, 'getItem' | 'setItem'>): string | null {
+  const fromUrl = new URLSearchParams(search).get('token');
+  if (fromUrl) {
+    storage.setItem(TOKEN_KEY, fromUrl);
+    return fromUrl;
+  }
+  return storage.getItem(TOKEN_KEY);
+}
+
+/** CSS-Variablen für ein Farbschema. */
+export function themeVars(theme: Theme): string {
+  return [
+    `--bg:${theme.background}`,
+    `--surface:${theme.surface}`,
+    `--accent:${theme.accent}`,
+    `--text:${theme.text}`,
+    `--radius:${theme.radius}px`,
+    `--font:${theme.font}`,
+  ].join(';');
+}
+
+export class Api {
+  constructor(private token: string) {}
+
+  private async get<T>(path: string): Promise<T> {
+    const res = await fetch(`${path}${path.includes('?') ? '&' : '?'}token=${encodeURIComponent(this.token)}`);
+    if (!res.ok) throw new Error(await res.text());
+    return res.json() as Promise<T>;
+  }
+
+  info() {
+    return this.get<Info>('/api/info');
+  }
+  layouts() {
+    return this.get<LayoutList>('/api/layouts');
+  }
+  layout(id: string) {
+    return this.get<Layout>(`/api/layouts/${encodeURIComponent(id)}`);
+  }
+  qrUrl() {
+    return `/api/qr.svg?token=${encodeURIComponent(this.token)}`;
+  }
+}
+
+export type ConnectionState = 'connecting' | 'online' | 'offline';
+
+/** WebSocket mit automatischem Neuverbinden. */
+export class Connection {
+  private ws: WebSocket | null = null;
+  private retry = 0;
+  private closed = false;
+
+  constructor(
+    private token: string,
+    private onState: (s: ConnectionState) => void,
+    private onError: (msg: string) => void,
+  ) {
+    this.open();
+  }
+
+  private open() {
+    const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+    this.onState('connecting');
+    const ws = new WebSocket(`${proto}://${location.host}/ws?token=${encodeURIComponent(this.token)}`);
+    ws.onopen = () => {
+      this.retry = 0;
+      this.onState('online');
+    };
+    ws.onmessage = (ev) => {
+      try {
+        const msg = JSON.parse(ev.data);
+        if (msg.t === 'error') this.onError(msg.message);
+      } catch {
+        /* ignorieren */
+      }
+    };
+    ws.onclose = () => {
+      this.ws = null;
+      this.onState('offline');
+      if (!this.closed) {
+        const delay = Math.min(5000, 500 * 2 ** this.retry++);
+        setTimeout(() => this.open(), delay);
+      }
+    };
+    this.ws = ws;
+  }
+
+  send(t: 'down' | 'up', layout: string, button: string): boolean {
+    if (this.ws?.readyState !== WebSocket.OPEN) return false;
+    this.ws.send(JSON.stringify({ t, layout, button }));
+    return true;
+  }
+
+  close() {
+    this.closed = true;
+    this.ws?.close();
+  }
+}

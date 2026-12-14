@@ -1,0 +1,21 @@
+[workspace]
+resolver = "2"
+members = ["crates/sc-core", "crates/sc-server", "app/src-tauri"]
+# Die Tauri-App braucht unter Linux WebKitGTK; standardmäßig nur Kern + Server bauen.
+default-members = ["crates/sc-core", "crates/sc-server"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/RawrtexX/screen-citizen"
+
+[workspace.dependencies]
+sc-core = { path = "crates/sc-core" }
+sc-server = { path = "crates/sc-server" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "sync", "time", "signal"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }

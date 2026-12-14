@@ -1,0 +1,38 @@
+{
+  "name": "Mining (z. B. Prospector)",
+  "description": "Beispiel für ein eigenes Schiffsprofil mit eigenem Farbschema. Prüfe die Tasten gegen deine eigene Belegung im Spiel.",
+  "theme": {
+    "background": "#140d05",
+    "surface": "#2a1a0b",
+    "accent": "#ff9d2e",
+    "text": "#ffe9cf",
+    "radius": 4,
+    "font": "system-ui, sans-serif"
+  },
+  "pages": [
+    {
+      "id": "mining",
+      "title": "Mining",
+      "columns": 3,
+      "groups": [
+        {
+          "title": "Modus",
+          "buttons": [
+            { "id": "mining_mode", "label": "Mining-Modus", "key": "M", "toggle": true, "span": 2 },
+            { "id": "scan_mode", "label": "Scan-Modus", "key": "V", "toggle": true },
+            { "id": "scan_ping", "label": "Ping", "key": "Tab", "color": "#5be0ff" }
+          ]
+        },
+        {
+          "title": "Schiff",
+          "buttons": [
+            { "id": "flight_ready", "label": "Flight Ready", "key": "R" },
+            { "id": "landing_gear", "label": "Fahrwerk", "key": "N", "toggle": true },
+            { "id": "headlights", "label": "Licht", "key": "L", "toggle": true },
+            { "id": "exit_seat", "label": "Aussteigen", "key": "Y", "mode": "long", "holdMs": 1500 }
+          ]
+        }
+      ]
+    }
+  ]
+}

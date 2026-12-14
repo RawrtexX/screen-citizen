@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Web-Oberfläche prüfen und bauen
+        working-directory: web
+        run: |
+          npm ci
+          npm run check
+          npm test
+          npm run build
+      - name: Rust-Tests (Kern + Server)
+        run: cargo test
+
+  windows:
+    runs-on: windows-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Web-Oberfläche bauen
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+      - name: Server (ohne Fenster) bauen
+        run: cargo build --release -p sc-server
+      - name: Desktop-App bauen (Tauri, NSIS-Installer)
+        working-directory: app/src-tauri
+        run: npx --yes @tauri-apps/cli@2 build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screen-citizen-windows
+          path: |
+            target/release/screen-citizen-server.exe
+            target/release/screen-citizen.exe
+            target/release/bundle/nsis/*.exe

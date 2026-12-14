@@ -1,0 +1,10 @@
+{
+  "name": "Screen Citizen",
+  "short_name": "Screen Citizen",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#071019",
+  "theme_color": "#071019",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

@@ -1,0 +1,75 @@
+# Layout-Format
+
+Jede `.json`-Datei im Layout-Ordner ist ein Layout, meist eines pro Schiff. Der Dateiname
+(ohne `.json`) ist die ID. Änderungen wirken, sobald man im Panel das Layout neu wählt oder die
+Seite neu lädt. Fehlerhafte Dateien werden im Panel rot mit Fehlermeldung angezeigt.
+
+Wo liegt der Ordner? Im Panel auf ⧉ tippen, dort steht der Pfad. Unter Windows meist
+`%APPDATA%\Screen Citizen\config\layouts`.
+
+```jsonc
+{
+  "name": "Drake Cutlass Black",          // Anzeigename im Auswahlmenü
+  "description": "Optional",
+  "theme": {                              // optional, sonst Standardfarben
+    "background": "#071019",
+    "surface": "#10212e",                 // Knopf-Hintergrund
+    "accent": "#36c6f4",                  // Rahmen, aktive Knöpfe, Überschriften
+    "text": "#d7f2ff",
+    "radius": 10,                         // Eckenradius in Pixeln
+    "font": "system-ui, sans-serif"
+  },
+  "pages": [
+    {
+      "id": "flight",                     // eindeutig im Layout
+      "title": "Flug",                    // Reiter oben
+      "columns": 4,                       // Spalten im Raster (1–12)
+      "groups": [
+        {
+          "title": "Start & Landung",     // optional
+          "buttons": [
+            {
+              "id": "landing_gear",       // eindeutig im Layout
+              "label": "Fahrwerk",
+              "key": "N",                 // Taste oder Kombination, z. B. "LAlt+N"
+              "mode": "tap",              // tap | hold | long
+              "holdMs": 1000,             // nur bei "long": Haltedauer
+              "toggle": true,             // Knopf leuchtet abwechselnd an/aus
+              "color": "#ff6b5b",         // eigene Akzentfarbe
+              "span": 2                   // Breite in Spalten
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+## Modi
+
+| `mode` | Verhalten |
+|---|---|
+| `tap` | Kurzer Tastendruck (Standard) |
+| `hold` | Taste bleibt gedrückt, solange der Finger auf dem Knopf liegt |
+| `long` | Taste wird für `holdMs` Millisekunden gehalten (z. B. Aussteigen) |
+
+## Tastennamen
+
+Buchstaben `A`–`Z`, Ziffern `0`–`9`, `F1`–`F12`, `Esc`, `Tab`, `Enter`, `Space`, `Backspace`,
+`LShift`/`RShift`, `LCtrl`/`RCtrl`, `LAlt`/`RAlt`, `Up`/`Down`/`Left`/`Right`, `Insert`, `Delete`,
+`Home`, `End`, `PageUp`, `PageDown`, Ziffernblock `Num0`–`Num9`, `NumPlus`, `NumMinus`,
+`NumMultiply`, `NumDivide`, `NumPeriod`, `NumEnter`, sowie `Minus`, `Equals`, `LBracket`,
+`RBracket`, `Semicolon`, `Apostrophe`, `Grave`, `Backslash`, `Comma`, `Period`, `Slash`.
+Die Schreibweisen aus Star Citizens Keybind-Dateien (`lalt`, `np_1`, …) gehen auch.
+
+Die Buchstaben meinen die **Position auf einer US-Tastatur** (Scancode), so wie Star Citizen sie
+intern benennt. Auf einer deutschen Tastatur liegen `Y` und `Z` also vertauscht. Ob Star Citizen
+das bei dir genauso sieht, gehört zu den ersten Tests: Am besten einen Knopf mit `Y` und einen mit
+`Z` ausprobieren.
+
+## Wichtig: Zustand im Spiel
+
+Star Citizen hat keine Schnittstelle, über die das Panel den echten Zustand (Fahrwerk draußen,
+Schilde an …) lesen kann. Toggle-Knöpfe zeigen nur, wie oft man sie gedrückt hat. Mit ⟲ setzt
+man die Anzeige zurück, wenn sie nicht mehr zum Spiel passt.
