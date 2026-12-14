@@ -125,8 +125,31 @@ Abschalten: `--no-game-log`.
 
 ## Sprache
 
-Die Oberfläche gibt es auf Deutsch und Englisch (⧉ → Sprache). Beschriftungen in den Layouts
-sind eigene Texte und werden nicht übersetzt.
+Die Oberfläche gibt es auf Deutsch und Englisch. Beschriftungen in den Layouts sind eigene Texte
+und werden nicht übersetzt. Ein Layout kann `"lang": "de"` oder `"lang": "en"` tragen: dann zeigt
+das Panel es nur in dieser Sprache an. Layouts ohne `lang` erscheinen immer.
+
+## Aktionen und Tastenimport
+
+Ein Knopf kann statt nur einer Taste eine **Aktion aus dem Spiel** tragen, z. B.
+`"action": "v_toggle_landing_system"`. Beim Import der Tastenbelegung (Tastatur-Symbol im Panel,
+`POST /api/keybinds/import`) setzt Screen Citizen `key` und `mode` aller Knöpfe mit Aktion auf die
+Belegung aus der `actionmaps.xml` des Spielers. Fehlt eine eigene Belegung, gilt die
+Standardbelegung des Spiels. Aktionen, die nur auf Maus oder Joystick liegen, bleiben unverändert.
+
+Im Power-Modul heißen die Felder `upAction`/`downAction` pro Komponente und `resetAction`.
+
+## Werkzeuge (Widgets)
+
+Eine Gruppe kann statt Knöpfen ein Werkzeug zeigen:
+
+```json
+{ "title": "Timer", "widget": { "type": "timer", "presets": [{ "label": "Raffinerie", "minutes": 180 }] } }
+{ "title": "Checkliste", "widget": { "type": "checklist", "items": ["Treibstoff", "Munition"] } }
+{ "title": "Notizen", "widget": { "type": "notes" } }
+```
+
+Laufende Timer, Häkchen und Notizen speichert jedes Gerät selbst (im Browser).
 
 ## Modi
 
