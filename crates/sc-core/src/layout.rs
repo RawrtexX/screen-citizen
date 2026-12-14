@@ -78,6 +78,57 @@ pub struct Group {
     /// Optionales Power-Modul (Energieverteilung) in dieser Gruppe.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub power: Option<PowerModule>,
+    /// Optionales Hilfsmittel ohne Tasten (Timer, Notizen, Checkliste).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub widget: Option<Widget>,
+}
+
+/// Hilfsmittel im Panel. Sie senden keine Tasten; ihr Zustand bleibt auf dem Gerät.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(tag = "type", rename_all = "camelCase", deny_unknown_fields)]
+pub enum Widget {
+    /// Countdown-Timer mit Schnellwahl in Minuten.
+    Timer {
+        #[serde(default)]
+        presets: Vec<TimerPreset>,
+    },
+    /// Freies Notizfeld.
+    Notes {},
+    /// Abhakliste, z. B. für den Start.
+    Checklist {
+        #[serde(default)]
+        items: Vec<String>,
+    },
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct TimerPreset {
+    pub label: String,
+    pub minutes: u32,
+}
+
+impl Widget {
+    fn validate(&self) -> Result<(), LayoutError> {
+        let err = |m: &str| Err(LayoutError::Widget(m.to_string()));
+        match self {
+            Widget::Timer { presets } => {
+                if presets.len() > 12 {
+                    return err("höchstens 12 Timer-Vorlagen");
+                }
+                if presets.iter().any(|p| p.minutes == 0 || p.minutes > 7 * 24 * 60 || p.label.len() > 40) {
+                    return err("Timer: 1 Minute bis 7 Tage, Name bis 40 Zeichen");
+                }
+            }
+            Widget::Notes {} => {}
+            Widget::Checklist { items } => {
+                if items.len() > 40 || items.iter().any(|i| i.len() > 120) {
+                    return err("Checkliste: höchstens 40 Punkte mit je 120 Zeichen");
+                }
+            }
+        }
+        Ok(())
+    }
 }
 
 /// Energieverteilung: eine Säule pro Komponente mit + und −.
@@ -205,6 +256,8 @@ pub enum LayoutError {
     Power(String, String),
     #[error("ungültiger Schiffsname: {0}")]
     Ship(String),
+    #[error("Hilfsmittel: {0}")]
+    Widget(String),
 }
 
 impl Layout {
@@ -247,6 +300,9 @@ impl Layout {
                 }
                 if let Some(power) = &group.power {
                     power.validate()?;
+                }
+                if let Some(widget) = &group.widget {
+                    widget.validate()?;
                 }
             }
         }
@@ -476,5 +532,19 @@ mod tests {
         assert!(out.contains("\"auto\":true") && out.contains("AEGS_Gladius"));
         let bad = json.replace("AEGS_Gladius", "../x");
         assert!(matches!(Layout::from_json("g", &bad), Err(LayoutError::Ship(_))));
+    }
+
+    #[test]
+    fn widgets_roundtrip_and_validate() {
+        let json = r#"{"name":"W","pages":[{"id":"p","title":"P","groups":[
+            {"title":"T","widget":{"type":"timer","presets":[{"label":"Raffinerie","minutes":90}]}},
+            {"title":"N","widget":{"type":"notes"}},
+            {"title":"C","widget":{"type":"checklist","items":["Tür zu","Flight Ready"]}}]}]}"#;
+        let l = Layout::from_json("w", json).unwrap();
+        let out = serde_json::to_string(&l).unwrap();
+        assert!(out.contains(r#""type":"timer""#) && out.contains(r#""type":"notes""#));
+        let bad = json.replace("\"minutes\":90", "\"minutes\":0");
+        assert!(matches!(Layout::from_json("w", &bad), Err(LayoutError::Widget(_))));
+        assert!(Layout::from_json("w", &json.replace("notes", "spiel")).is_err());
     }
 }

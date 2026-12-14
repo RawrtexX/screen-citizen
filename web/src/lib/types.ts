@@ -23,6 +23,8 @@ export interface Button {
   rows: number;
   col?: number;
   row?: number;
+  /** Aktion im Spiel, z. B. v_toggle_landing_system. */
+  action?: string;
 }
 
 export interface PowerComponent {
@@ -33,6 +35,8 @@ export interface PowerComponent {
   start: number;
   up?: string;
   down?: string;
+  upAction?: string;
+  downAction?: string;
 }
 
 export interface PowerModule {
@@ -41,13 +45,25 @@ export interface PowerModule {
   reset?: string;
   /** Gesamt und Maxima vom erkannten Schiff übernehmen. */
   auto?: boolean;
+  resetAction?: string;
   components: PowerComponent[];
 }
+
+export interface TimerPreset {
+  label: string;
+  minutes: number;
+}
+
+export type Widget =
+  | { type: 'timer'; presets: TimerPreset[] }
+  | { type: 'notes' }
+  | { type: 'checklist'; items: string[] };
 
 export interface Group {
   title: string;
   buttons: Button[];
   power?: PowerModule;
+  widget?: Widget;
 }
 
 export interface Page {
@@ -64,6 +80,7 @@ export interface Layout {
   theme: Theme;
   /** Schiffe (Klassennamen), bei denen das Panel automatisch zu diesem Layout wechselt. */
   ships?: string[];
+  lang?: string;
   pages: Page[];
 }
 
@@ -72,6 +89,7 @@ export interface LayoutSummary {
   name: string;
   description: string;
   ships: string[];
+  lang?: string | null;
 }
 
 export interface LayoutList {
@@ -85,4 +103,33 @@ export interface Info {
   lanUrl: string | null;
   tlsFingerprint: string | null;
   layoutsDir: string;
+}
+
+export interface KeybindAction {
+  action: string;
+  label: string;
+  category: string;
+  key: string | null;
+  input: string | null;
+  mode: string;
+  custom: boolean;
+}
+
+export interface KeybindList {
+  source: string | null;
+  defaultsVersion: string;
+  actions: KeybindAction[];
+}
+
+export interface BindingReport {
+  changed: [string, string][];
+  unchanged: number;
+  unbound: string[];
+  unknown: string[];
+}
+
+export interface ImportResult {
+  source: string | null;
+  changed: number;
+  layouts: { id: string; name: string; report: BindingReport }[];
 }

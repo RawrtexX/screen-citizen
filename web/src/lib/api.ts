@@ -1,4 +1,4 @@
-import type { Info, Layout, LayoutList, Theme } from './types';
+import type { ImportResult, Info, KeybindList, Layout, LayoutList, Theme } from './types';
 
 export const TOKEN_KEY = 'screen-citizen-token';
 
@@ -44,6 +44,19 @@ export class Api {
   }
   layout(id: string) {
     return this.get<Layout>(`/api/layouts/${encodeURIComponent(id)}`);
+  }
+  keybinds() {
+    return this.get<KeybindList>('/api/keybinds');
+  }
+  /** Tasten aller Layouts an die Belegung im Spiel anpassen. Ohne xml: Datei auf dem PC suchen. */
+  async importKeybinds(xml?: string, layout?: string): Promise<ImportResult> {
+    const res = await fetch('/api/keybinds/import', {
+      method: 'POST',
+      headers: { 'x-screen-citizen-token': this.token, 'content-type': 'application/json' },
+      body: JSON.stringify({ xml, layout }),
+    });
+    if (!res.ok) throw new Error(await res.text());
+    return res.json() as Promise<ImportResult>;
   }
   /** Neuer Zugangsschlüssel; alle anderen Geräte verlieren den Zugang. */
   async rotateToken(): Promise<string> {

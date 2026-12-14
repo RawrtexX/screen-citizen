@@ -152,8 +152,27 @@ def standard(lang):
                     B("eject", "Schleudersitz", "Eject", "v_eject", color="#ff3b30"),
                 ]),
             ]},
+            tools(lang),
         ],
     }
+
+
+def tools(lang):
+    de = lang == "de"
+    return {"id": "tools", "title": "Werkzeuge" if de else "Tools", "columns": 4, "groups": [
+        {"title": "Timer" if de else "Timers", "widget": {"type": "timer", "presets": [
+            {"label": "5 min", "minutes": 5},
+            {"label": "15 min", "minutes": 15},
+            {"label": "30 min", "minutes": 30},
+            {"label": "1 h", "minutes": 60},
+            {"label": "Raffinerie" if de else "Refinery", "minutes": 180},
+        ]}},
+        {"title": "Startcheckliste" if de else "Pre-flight checklist", "widget": {"type": "checklist", "items": (
+            ["Helm auf", "Türen und Rampe zu", "Flight Ready", "Quantum-Treibstoff geprüft", "Ziel in der Sternkarte gesetzt", "Abflug angefragt"]
+            if de else
+            ["Helmet on", "Doors and ramp closed", "Flight Ready", "Quantum fuel checked", "Destination set in star map", "Departure requested"])}},
+        {"title": "Notizen" if de else "Notes", "widget": {"type": "notes"}},
+    ]}
 
 
 def mining(lang):

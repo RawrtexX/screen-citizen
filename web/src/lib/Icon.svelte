@@ -20,6 +20,26 @@
     <circle cx="12" cy="12" r="1.5" /><path d="M12 12l6-6" /><path d="M5.6 18.4a9 9 0 1 1 12.8 0" /><path d="M8.5 15.5a5 5 0 1 1 7 0" />
   {:else if name === 'tractor'}
     <path d="M7 3v8a5 5 0 0 0 10 0V3" /><path d="M7 7h3M14 7h3" /><path d="M12 19v3M9 21l3 1 3-1" />
+  {:else if name === 'edit'}
+    <path d="M4 20h4L19 9l-4-4L4 16z" /><path d="M13.5 6.5l4 4" />
+  {:else if name === 'reset'}
+    <path d="M4 4v6h6" /><path d="M5.5 15a7 7 0 1 0 1.6-7.3L4 10" />
+  {:else if name === 'keyboard'}
+    <rect x="2.5" y="6" width="19" height="12" rx="2" /><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M6 14h.01M18 14h.01M9 14h6" />
+  {:else if name === 'connect'}
+    <rect x="6" y="2.5" width="12" height="19" rx="2.5" /><path d="M10.5 18.5h3" /><path d="M9 7h2v2H9zM13 7h2v2h-2zM9 11h2v2H9zM13 11h2v2h-2z" />
+  {:else if name === 'help'}
+    <circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6" /><path d="M12 17h.01" />
+  {:else if name === 'ship'}
+    <path d="M12 2l3 7 6 4-6 1-3 8-3-8-6-1 6-4z" />
+  {:else if name === 'timer'}
+    <circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 2.5" /><path d="M9 2h6" />
+  {:else if name === 'notes'}
+    <path d="M6 3h9l4 4v14H6z" /><path d="M14 3v5h5" /><path d="M9 12h7M9 16h5" />
+  {:else if name === 'check'}
+    <rect x="3.5" y="3.5" width="17" height="17" rx="3" /><path d="M8 12l3 3 5-6" />
+  {:else if name === 'close'}
+    <path d="M6 6l12 12M18 6L6 18" />
   {:else}
     <path d="M13 2L4 14h7l-1 8 9-12h-7z" />
   {/if}
