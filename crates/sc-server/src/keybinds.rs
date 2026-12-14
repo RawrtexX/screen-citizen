@@ -90,6 +90,7 @@ pub struct ImportRequest {
 struct LayoutResult {
     id: String,
     name: String,
+    lang: Option<String>,
     report: BindingReport,
 }
 
@@ -136,7 +137,9 @@ pub(crate) async fn import(State(state): State<Arc<AppState>>, body: String) -> 
         let mut next = layout.clone();
         let report = next.apply_bindings(&actions);
         if !report.changed.is_empty() {
-            if next.validate().is_err() {
+            if let Err(e) = next.validate() {
+                // z. B. dieselbe Taste doppelt ist erlaubt; ein ungültiges Ergebnis wird nicht gespeichert.
+                tracing::warn!(%id, error = %e, "Import ergibt ungültiges Layout, übersprungen");
                 continue;
             }
             if let Err(e) = layouts::save(&state.layouts_dir, &next) {
@@ -145,7 +148,7 @@ pub(crate) async fn import(State(state): State<Arc<AppState>>, body: String) -> 
             changed += report.changed.len();
             *layout = next;
         }
-        results.push(LayoutResult { id: id.clone(), name: layout.name.clone(), report });
+        results.push(LayoutResult { id: id.clone(), name: layout.name.clone(), lang: layout.lang.clone(), report });
     }
     tracing::info!(?source, changed, "Tastenbelegung importiert");
     Json(ImportResult { source, layouts: results, changed }).into_response()

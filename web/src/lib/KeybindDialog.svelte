@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Api } from './api';
-  import { t } from './i18n.svelte';
+  import { lang, t } from './i18n.svelte';
   import type { ImportResult } from './types';
 
   let { api, onclose, ondone }: { api: Api; onclose: () => void; ondone: () => void } = $props();
@@ -51,8 +51,8 @@
         </div>
         {#if result.changed > 0}
           <ul>
-            {#each result.layouts.filter((l) => l.report.changed.length) as l}
-              <li><b>{l.name}</b>: {l.report.changed.map(([id, key]) => `${id} → ${key}`).join(', ')}</li>
+            {#each result.layouts.filter((l) => l.report.changed.length && (!l.lang || l.lang === lang())) as l}
+              <li><b>{l.name}</b>: {t('importKeysCount', { n: String(l.report.changed.length) })}</li>
             {/each}
           </ul>
         {/if}

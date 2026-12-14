@@ -131,5 +131,5 @@ export interface BindingReport {
 export interface ImportResult {
   source: string | null;
   changed: number;
-  layouts: { id: string; name: string; report: BindingReport }[];
+  layouts: { id: string; name: string; lang?: string | null; report: BindingReport }[];
 }
