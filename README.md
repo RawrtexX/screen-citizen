@@ -48,7 +48,9 @@ Fertige Dateien gibt es bei jedem Lauf unter **Actions → CI → Artefakt `scre
 1. `screen-citizen-server.exe` starten. Windows fragt nach der Firewall: **Private Netzwerke** erlauben.
 2. QR-Code aus der Konsole mit dem Handy scannen (gleiches WLAN).
 3. Der Browser warnt einmalig vor dem Zertifikat („nicht privat“), weil es vom eigenen PC stammt.
-   Fingerabdruck mit der Konsole vergleichen, dann „Erweitert → Weiter“.
+   Fingerabdruck mit der Konsole vergleichen, dann „Erweitert → Weiter“. Damit die Warnung für
+   immer verschwindet (und das Panel als App installierbar wird): im Panel **Einstellungen →
+   Sicherheitswarnung dauerhaft entfernen** folgen.
 4. Star Citizen starten, ins Schiff setzen, auf dem Handy „Fahrwerk“ oder „Licht“ tippen.
 
 ### Test 2: Touch-Monitor am selben PC
@@ -113,3 +115,14 @@ Standard-Tastenbelegung von Star Citizen (`crates/sc-core/data/sc-default-bindin
 ## Lizenz
 
 GPL-3.0-or-later, siehe [LICENSE](LICENSE).
+
+## Windows-Warnung beim Installer
+
+Der Installer ist (noch) nicht digital signiert. Windows SmartScreen zeigt deshalb „Der Computer
+wurde durch Windows geschützt“: **Weitere Informationen → Trotzdem ausführen**. Kostenlose Wege zu
+einer Signatur, sobald das Repository öffentlich ist:
+
+- **SignPath Foundation**: kostenlose Code-Signatur für Open-Source-Projekte (öffentliches Repo,
+  OSI-Lizenz wie GPL-3.0, Build über GitHub Actions).
+- **Microsoft Store**: Registrierung für Einzelentwickler ist seit 2025 kostenlos; als MSIX-Paket
+  signiert der Store die App selbst.

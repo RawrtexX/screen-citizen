@@ -127,6 +127,7 @@ export interface Info {
   backend: string;
   lanUrl: string | null;
   tlsFingerprint: string | null;
+  caFingerprint: string | null;
   layoutsDir: string;
   /** Adresse für ein Stream-Overlay (nur auf dem PC, nur lesen). */
   overlayUrl: string;

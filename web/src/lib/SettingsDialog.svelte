@@ -1,4 +1,5 @@
 <script lang="ts">
+  import CertGuide from './CertGuide.svelte';
   // Einstellungen: Spielordner (für den ganzen PC), Bedienung und Anzeige (für dieses Gerät),
   // Sprache und Stream-Overlay.
   import type { Api } from './api';
@@ -80,6 +81,13 @@
       <h2>{t('settings')}</h2>
       <button class="icon" onclick={onclose} aria-label={t('close')}><Icon name="close" size={18} /></button>
     </div>
+
+    {#if location.protocol === 'https:'}
+      <section>
+        <h3>{t('certTitle')}</h3>
+        <CertGuide fingerprint={info?.caFingerprint ?? null} />
+      </section>
+    {/if}
 
     <section>
       <h3>{t('setGame')}</h3>

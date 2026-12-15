@@ -21,10 +21,15 @@ Layouts und alle anderen Schnittstellen bleiben gesperrt. Erneuern in den Einste
 - **TLS 1.3 only** (rustls mit aws-lc-rs). TLS 1.2 und älter werden abgelehnt.
   Schlüsselaustausch bevorzugt **X25519MLKEM768** (hybrid, post-quanten-sicher), sonst X25519.
   Unverschlüsseltes HTTP auf dem WLAN-Port wird nicht beantwortet.
-- **Eigenes Zertifikat pro Installation** (ECDSA P-256), wird neu erzeugt, wenn sich die IP ändert.
-  Der private Schlüssel verlässt den PC nie. Der Browser warnt beim ersten Verbinden, weil das
-  Zertifikat nicht von einer öffentlichen Stelle signiert ist. Panel und Konsole zeigen den
-  **SHA-256-Fingerabdruck**, den man mit den Zertifikatsdetails im Browser vergleichen kann.
+- **Eigene Mini-Zertifizierungsstelle pro Installation** (ECDSA P-256). Sie stellt das
+  Server-Zertifikat aus (365 Tage, wird bei neuer IP oder 30 Tage vor Ablauf erneuert).
+  Ohne Installation warnt der Browser beim ersten Verbinden. Wer das Zertifikat der Stelle
+  (`/ca.crt`, öffentlich, ohne Schlüssel) einmal auf dem Handy installiert, bekommt keine
+  Warnung mehr und kann das Panel als App installieren. Die Stelle ist per **Name Constraints**
+  auf private Adressen (10/8, 172.16/12, 192.168/16, 100.64/10, 127/8, 169.254/16, fc00::/7,
+  fe80::/10, ::1) und `localhost`/`*.local` beschränkt: Für öffentliche Webseiten ausgestellte
+  Zertifikate wären ungültig (getestet). Beide privaten Schlüssel verlassen den PC nie.
+  Panel und Konsole zeigen den **SHA-256-Fingerabdruck** zum Vergleichen.
 - **Zugangsschlüssel** mit 128 Bit Zufall (Betriebssystem-Zufallsquelle), steckt im QR-Code.
   Ohne ihn antwortet jede Schnittstelle mit 401. Vergleich in konstanter Zeit.
 - **Bremse gegen Durchprobieren**: nach 10 falschen Schlüsseln pro Minute wird die IP eine Minute gesperrt.
@@ -60,6 +65,8 @@ Im Datenordner (Windows: `%APPDATA%\Screen Citizen\config`):
 |---|---|
 | `token.txt` | Zugangsschlüssel |
 | `tls/key.der` | privater TLS-Schlüssel |
+| `tls/ca-key.der` | privater Schlüssel der eigenen Zertifizierungsstelle |
+| `tls/ca.der`, `tls/ca-name.txt` | Zertifikat und Name der Zertifizierungsstelle |
 | `tls/cert.der`, `tls/hosts.txt` | Zertifikat und Adressen, für die es gilt |
 | `layouts/*.json` | Layouts |
 | `overlay-token.txt` | Nur-Lesen-Schlüssel für das Stream-Overlay |

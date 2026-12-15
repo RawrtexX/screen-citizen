@@ -30,7 +30,7 @@
       <div class="sec">
         <strong>{t('encrypted')}</strong>
         <p>{t('certWarning')}</p>
-        {#if info.tlsFingerprint}<code class="fp">{info.tlsFingerprint}</code>{/if}
+        {#if info.caFingerprint ?? info.tlsFingerprint}<code class="fp">{info.caFingerprint ?? info.tlsFingerprint}</code>{/if}
       </div>
       <p class="hint">{t('homescreenTip')}</p>
     {:else}

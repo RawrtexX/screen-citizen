@@ -88,6 +88,9 @@ pub(crate) struct AppState {
     pub lan_base: Option<String>,
     pub local_base: String,
     pub fingerprint: Option<String>,
+    /// Eigene Zertifizierungsstelle (DER), zum Installieren auf Handy/Tablet.
+    pub ca_der: Option<Vec<u8>>,
+    pub ca_fingerprint: Option<String>,
     /// Spielgeschehen aus der Game.log (Schiff, Ereignisse, Statistik).
     pub game_state: tokio::sync::watch::Receiver<gamelog::GameState>,
     /// Wo das Spiel liegt.
@@ -192,6 +195,8 @@ pub async fn start_with_token(
         lan_base: lan.as_ref().and_then(|l| l.3.clone()),
         local_base: format!("http://127.0.0.1:{}", local_addr.port()),
         fingerprint: lan.as_ref().map(|l| l.2.fingerprint.clone()),
+        ca_der: lan.as_ref().map(|l| l.2.ca_der.clone()),
+        ca_fingerprint: lan.as_ref().map(|l| l.2.ca_fingerprint.clone()),
         game_state: game_rx,
         game: game::GameDirs::load(&config.data_dir, config.game_log.clone()),
         actionmaps: config.actionmaps.clone(),
@@ -255,6 +260,8 @@ fn router(state: Arc<AppState>) -> Router {
         .route("/api/overlay/rotate", post(rotate_overlay))
         .route("/ws", get(ws::handler))
         .route_layer(axum::middleware::from_fn_with_state(state.clone(), require_token));
+    // Nach route_layer angehängt: ohne Zugangsschlüssel erreichbar.
+    let api = api.route("/ca.crt", get(ca_cert));
     api.fallback(static_file)
         .layer(axum::middleware::map_response(|mut res: Response| async move {
             security::add_security_headers(res.headers_mut());
@@ -317,6 +324,8 @@ struct Info {
     backend: &'static str,
     lan_url: Option<String>,
     tls_fingerprint: Option<String>,
+    /// Fingerabdruck der eigenen Zertifizierungsstelle (zum Vergleichen beim Installieren).
+    ca_fingerprint: Option<String>,
     layouts_dir: String,
     /// Adresse für ein Stream-Overlay in OBS (nur auf diesem PC, nur lesen).
     overlay_url: String,
@@ -328,6 +337,7 @@ async fn info(State(state): State<Arc<AppState>>) -> Json<Info> {
         backend: state.backend.name(),
         lan_url: state.lan_url(),
         tls_fingerprint: state.fingerprint.clone(),
+        ca_fingerprint: state.ca_fingerprint.clone(),
         layouts_dir: state.layouts_dir.display().to_string(),
         overlay_url: state.overlay_url(),
     })
@@ -476,6 +486,23 @@ async fn qr_svg(State(state): State<Arc<AppState>>) -> Response {
             ([(header::CONTENT_TYPE, "image/svg+xml")], svg).into_response()
         }
         Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response(),
+    }
+}
+
+/// Zertifikat der eigenen Zertifizierungsstelle. Öffentlich (enthält keinen Schlüssel), damit
+/// ein Handy es vor dem ersten Scannen laden kann.
+async fn ca_cert(State(state): State<Arc<AppState>>) -> Response {
+    match &state.ca_der {
+        Some(der) => (
+            [
+                (header::CONTENT_TYPE, "application/x-x509-ca-cert"),
+                (header::CONTENT_DISPOSITION, "attachment; filename=\"screen-citizen.crt\""),
+                (header::CACHE_CONTROL, "no-cache"),
+            ],
+            der.clone(),
+        )
+            .into_response(),
+        None => (StatusCode::NOT_FOUND, "Nur im WLAN-Modus").into_response(),
     }
 }
 
