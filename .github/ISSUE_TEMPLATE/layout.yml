@@ -1,0 +1,39 @@
+name: Layout einreichen / Submit a layout
+description: Teile dein Layout in der Galerie / Share your layout in the gallery
+title: "Layout: "
+labels: [layout]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Im Editor auf **Teilen** tippen und den Code (beginnt mit `SC1:`) hier einfügen.
+        In the editor tap **Share** and paste the code (starts with `SC1:`) here.
+  - type: input
+    id: name
+    attributes:
+      label: Name des Layouts / Layout name
+    validations:
+      required: true
+  - type: input
+    id: author
+    attributes:
+      label: Wie sollen wir dich nennen? / How should we credit you?
+      description: Name im Spiel oder auf GitHub / In-game or GitHub name
+  - type: input
+    id: ships
+    attributes:
+      label: Für welche Schiffe? / For which ships?
+  - type: textarea
+    id: code
+    attributes:
+      label: Code
+      render: text
+    validations:
+      required: true
+  - type: checkboxes
+    id: license
+    attributes:
+      label: Lizenz / License
+      options:
+        - label: Ich habe das Layout selbst erstellt und es darf unter GPL-3.0-or-later geteilt werden. / I made this layout and it may be shared under GPL-3.0-or-later.
+          required: true

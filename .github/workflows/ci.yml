@@ -25,6 +25,7 @@ jobs:
           npm run check
           npm test
           npm run build
+          npm run build:gallery
       - name: Rust-Tests (Kern + Server)
         run: cargo test
 

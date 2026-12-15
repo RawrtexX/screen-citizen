@@ -391,3 +391,24 @@ async fn templates_are_listed_and_valid() {
     assert_eq!(list.len(), layouts::BUNDLED.len(), "alle Vorlagen gültig");
     assert!(list.iter().any(|l| l["onFoot"] == true));
 }
+
+/// Community-Layouts der Galerie (`gallery/layouts/*.json`) müssen gültige Layouts sein.
+#[test]
+fn gallery_layouts_are_valid() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../gallery/layouts");
+    let Ok(entries) = std::fs::read_dir(&dir) else { return };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if path.extension().and_then(|e| e.to_str()) != Some("json") {
+            continue;
+        }
+        let text = std::fs::read_to_string(&path).unwrap();
+        let file: serde_json::Value = serde_json::from_str(&text).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+        let obj = file.as_object().unwrap_or_else(|| panic!("{}: kein Objekt", path.display()));
+        for key in obj.keys() {
+            assert!(key == "author" || key == "layout", "{}: unbekanntes Feld {key}", path.display());
+        }
+        let id = path.file_stem().unwrap().to_string_lossy();
+        sc_core::Layout::from_json(&id, &obj["layout"].to_string()).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+    }
+}

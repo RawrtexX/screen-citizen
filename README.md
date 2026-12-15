@@ -71,6 +71,11 @@ Layouts sind JSON-Dateien, eine pro Schiff. Beim ersten Start werden die Beispie
 Die Beispiel-Tasten sind Standard-Belegungen. Mit dem Tastatur-Symbol im Panel übernimmt man die eigene
 Belegung aus dem Spiel mit einem Klick (`…\StarCitizen\LIVE\user\client\0\Profiles\default\actionmaps.xml`).
 
+## Layout-Galerie
+
+Fertige Layouts zum Kopieren gibt es in der Galerie (`gallery/`, gebaut mit `npm run build:gallery`).
+Eigene Layouts lassen sich über ein Issue „Layout einreichen“ teilen, siehe [gallery/README.md](gallery/README.md).
+
 ## Entwickeln
 
 Voraussetzungen: Rust (stable), Node.js 22.
