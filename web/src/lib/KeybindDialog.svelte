@@ -79,18 +79,7 @@
 </div>
 
 <style>
-  .backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgb(0 0 0 / 0.6);
-    display: grid;
-    place-items: center;
-    z-index: 10;
-  }
   .dialog {
-    background: var(--surface);
-    border: 1px solid var(--accent);
-    border-radius: var(--radius);
     padding: 20px 24px;
     width: min(520px, 94vw);
     max-height: 90vh;
@@ -109,17 +98,9 @@
     line-height: 1.4;
   }
   button {
-    font: inherit;
-    color: var(--text);
     padding: 8px 14px;
-    border-radius: 8px;
-    border: 1px solid var(--accent);
-    background: transparent;
-    cursor: pointer;
   }
   .primary {
-    background: var(--accent);
-    color: var(--bg);
     font-weight: 600;
   }
   .big {
@@ -132,12 +113,12 @@
     font-size: 0.9rem;
   }
   .ok {
-    background: color-mix(in srgb, #3ddc84 14%, transparent);
-    border: 1px solid color-mix(in srgb, #3ddc84 50%, transparent);
+    background: color-mix(in srgb, var(--green) 14%, transparent);
+    border: none;
   }
   .err {
-    background: color-mix(in srgb, #ff5b5b 14%, transparent);
-    border: 1px solid #ff5b5b;
+    background: color-mix(in srgb, var(--red) 14%, transparent);
+    border: none;
   }
   .src {
     opacity: 0.7;

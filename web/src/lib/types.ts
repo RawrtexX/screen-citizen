@@ -9,6 +9,8 @@ export interface Theme {
   text: string;
   radius: number;
   font: string;
+  /** MFD-Farbthema: `auto` (nach Schiff), ein Hersteller (z. B. `drake`) oder leer für eigene Farben. */
+  mfd?: string;
 }
 
 export interface Button {

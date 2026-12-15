@@ -34,9 +34,9 @@
     flex-direction: column;
     gap: 8px;
     padding: 12px;
-    border: 2px dashed color-mix(in srgb, var(--accent) 50%, transparent);
-    border-radius: var(--radius);
-    background: var(--surface);
+    border: 1px dashed color-mix(in srgb, var(--accent) 45%, transparent);
+    border-radius: var(--r-lg);
+    background: var(--card);
   }
   .row {
     display: flex;
@@ -45,11 +45,6 @@
   }
   input,
   textarea {
-    font: inherit;
-    color: var(--text);
-    background: var(--bg);
-    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
-    border-radius: 6px;
     padding: 6px 8px;
     flex: 1;
   }
@@ -60,17 +55,10 @@
     flex: 0 0 6em;
   }
   button {
-    font: inherit;
-    color: var(--text);
     padding: 6px 12px;
-    border-radius: 6px;
-    border: 1px solid var(--accent);
-    background: transparent;
     align-self: flex-start;
   }
   .danger {
-    border-color: #ff5b5b;
-    color: #ff8a80;
     align-self: auto;
   }
   .hint {

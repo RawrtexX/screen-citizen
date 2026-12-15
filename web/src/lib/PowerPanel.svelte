@@ -110,46 +110,61 @@
 
 <style>
   .power {
-    background: var(--surface);
-    border: 2px solid color-mix(in srgb, var(--accent) 45%, transparent);
-    border-radius: var(--radius);
-    padding: 12px;
     position: relative;
+    padding: 16px 18px 14px;
+    border-radius: var(--r-lg);
+    background:
+      radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 70%),
+      var(--card);
+    box-shadow: var(--shadow), inset 0 0.5px 0 color-mix(in srgb, var(--text) 14%, transparent), inset 0 0 0 0.5px var(--separator);
   }
   .summary {
     display: flex;
     align-items: center;
-    gap: 12px;
-    margin-bottom: 12px;
+    gap: 14px;
+    margin-bottom: 18px;
   }
   .title {
+    font-size: 0.74rem;
     font-weight: 700;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--accent);
+    text-shadow: var(--glow);
   }
   .totalbar {
     flex: 1;
     display: flex;
     gap: 3px;
-    height: 16px;
+    height: 10px;
   }
   .totalbar .seg {
     flex: 1;
+    border-radius: 3px;
+  }
+  .totalbar .seg:first-child {
+    border-radius: 6px 3px 3px 6px;
+  }
+  .totalbar .seg:last-child {
+    border-radius: 3px 6px 6px 3px;
   }
   .count {
     font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    font-size: 1.05rem;
     min-width: 4.5em;
     text-align: right;
+    letter-spacing: -0.01em;
   }
   .seg {
     display: block;
-    border-radius: 2px;
-    background: color-mix(in srgb, var(--text) 12%, transparent);
+    border-radius: 4px;
+    background: var(--fill);
+    transition: background-color 240ms var(--ease), box-shadow 240ms var(--ease);
   }
   .seg.on {
-    background: var(--accent);
-    box-shadow: 0 0 6px color-mix(in srgb, var(--accent) 60%, transparent);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 80%, white), var(--accent));
+    box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 55%, transparent);
   }
   .cols {
     display: flex;
@@ -161,67 +176,87 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 6px;
-    min-width: 72px;
+    gap: 7px;
+    min-width: 76px;
     flex: 1;
+    color: var(--label-2);
   }
   .bar {
     display: flex;
     flex-direction: column;
     gap: 3px;
-    width: 34px;
+    width: 38px;
     height: 180px;
+    padding: 3px;
+    border-radius: 10px;
+    background: rgb(0 0 0 / 0.25);
+    box-shadow: inset 0 0 0 0.5px var(--separator);
   }
   .bar .seg {
     flex: 1;
   }
-  .bar.blink .seg {
-    outline: 1px solid #ff5b5b;
+  .bar.blink {
+    animation: shake 360ms var(--ease);
+    box-shadow: inset 0 0 0 1px var(--red);
+  }
+  @keyframes shake {
+    25% {
+      transform: translateX(-3px);
+    }
+    75% {
+      transform: translateX(3px);
+    }
   }
   .lvl {
-    font-size: 0.8rem;
-    opacity: 0.7;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text);
     font-variant-numeric: tabular-nums;
   }
   .name {
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     text-align: center;
   }
   .pm {
-    width: 100%;
-    max-width: 90px;
-    height: 52px;
+    width: 54px;
+    height: 54px;
+    padding: 0;
+    border-radius: 50%;
     font-size: 1.6rem;
-    border-radius: var(--radius);
-    border: 2px solid color-mix(in srgb, var(--accent) 50%, transparent);
-    background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+    font-weight: 400;
+    line-height: 1;
+    background: var(--fill-2);
+    color: var(--text);
     touch-action: none;
+    box-shadow: inset 0 0.5px 0 color-mix(in srgb, var(--text) 15%, transparent);
   }
-  .pm:active {
-    background: color-mix(in srgb, var(--accent) 35%, var(--surface));
-  }
-  .pm:disabled {
-    opacity: 0.3;
+  .pm:active:not(:disabled) {
+    background: var(--tint-2);
+    color: var(--accent);
+    transform: scale(0.92);
   }
   .reset {
-    padding: 8px 14px;
-    border-radius: var(--radius);
-    border: 1px solid var(--accent);
-    background: transparent;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 0.85rem;
   }
   .hint {
     font-size: 0.72rem;
-    opacity: 0.55;
-    margin: 10px 0 0;
+    color: var(--label-3);
+    margin: 14px 0 0;
   }
   .flash {
     position: absolute;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    background: var(--bg);
-    border: 1px solid #ff5b5b;
-    padding: 8px 14px;
-    border-radius: var(--radius);
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--surface) 85%, transparent);
+    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
+    box-shadow: var(--shadow-sheet), inset 0 0 0 1px color-mix(in srgb, var(--red) 60%, transparent);
+    font-weight: 500;
+    animation: sheet-in 260ms var(--spring);
   }
 </style>

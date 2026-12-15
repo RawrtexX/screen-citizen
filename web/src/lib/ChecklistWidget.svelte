@@ -38,7 +38,7 @@
     {#each items as item, i}
       <li>
         <button class:on={checked[i]} onclick={() => toggle(i)}>
-          <span class="box">{#if checked[i]}<Icon name="check" size={22} />{/if}</span>
+          <span class="box">{#if checked[i]}<Icon name="check" size={17} />{/if}</span>
           <span>{item}</span>
         </button>
       </li>
@@ -61,15 +61,13 @@
     font-weight: 700;
     color: var(--accent);
   }
+  .count {
+    font-variant-numeric: tabular-nums;
+  }
   .count.all {
-    color: #3ddc84;
+    color: var(--green);
   }
   .head button {
-    font: inherit;
-    color: var(--text);
-    background: transparent;
-    border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent);
-    border-radius: 8px;
     padding: 6px 12px;
   }
   ul {
@@ -88,18 +86,16 @@
     padding: 12px;
     min-height: 56px;
     text-align: left;
-    font: inherit;
     color: var(--text);
-    background: var(--surface);
-    border: 2px solid color-mix(in srgb, var(--accent) 30%, transparent);
     border-radius: var(--radius);
+    background: var(--card);
+    box-shadow: inset 0 0.5px 0 color-mix(in srgb, var(--text) 15%, transparent), inset 0 0 0 0.5px var(--separator), 0 1px 2px rgb(0 0 0 / 0.35);
   }
   li button.on {
-    border-color: #3ddc84;
-    background: color-mix(in srgb, #3ddc84 12%, var(--surface));
+    background: color-mix(in srgb, var(--green) 10%, var(--card));
   }
   li button.on span:last-child {
-    opacity: 0.6;
+    color: var(--label-3);
     text-decoration: line-through;
   }
   .box {
@@ -108,11 +104,15 @@
     flex: none;
     display: grid;
     place-items: center;
-    border-radius: 6px;
-    border: 2px solid color-mix(in srgb, var(--accent) 60%, transparent);
-    color: #3ddc84;
+    border-radius: 50%;
+    border: 1.5px solid var(--label-3);
+    color: var(--on-accent);
+    transition: background-color 220ms var(--ease), border-color 220ms var(--ease), transform 300ms var(--spring);
   }
   li button.on .box {
-    border-color: #3ddc84;
+    border-color: var(--green);
+    background: var(--green);
+    color: #04140a;
+    transform: scale(1.06);
   }
 </style>

@@ -84,7 +84,7 @@
   <form class="custom" onsubmit={(e) => { e.preventDefault(); startCustom(); }}>
     <input bind:value={customLabel} placeholder={t('timerName')} maxlength="40" />
     <input bind:value={custom} placeholder={t('timerDuration')} inputmode="text" class="dur" />
-    <button type="submit" class="go">{t('timerStart')}</button>
+    <button type="submit" class="go primary">{t('timerStart')}</button>
   </form>
   {#if timers.length}
     <ul>
@@ -123,18 +123,20 @@
     padding: 12px 8px;
     min-height: 74px;
     border-radius: var(--radius);
-    border: 2px solid color-mix(in srgb, var(--accent) 40%, transparent);
-    background: var(--surface);
+    background: var(--card);
+    box-shadow: inset 0 0.5px 0 color-mix(in srgb, var(--text) 15%, transparent), inset 0 0 0 0.5px var(--separator), 0 1px 2px rgb(0 0 0 / 0.35);
     color: var(--text);
-    font: inherit;
     font-weight: 600;
   }
+  .presets button :global(svg) {
+    color: var(--accent);
+  }
   .presets button:active {
-    transform: scale(0.97);
-    background: color-mix(in srgb, var(--accent) 25%, var(--surface));
+    transform: scale(0.96);
+    background: color-mix(in srgb, var(--accent) 22%, var(--card));
   }
   small {
-    opacity: 0.6;
+    color: var(--label-3);
     font-weight: 400;
   }
   .custom {
@@ -143,11 +145,6 @@
     flex-wrap: wrap;
   }
   input {
-    font: inherit;
-    color: var(--text);
-    background: var(--surface);
-    border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
-    border-radius: 8px;
     padding: 8px 10px;
     flex: 1;
     min-width: 8em;
@@ -156,12 +153,7 @@
     flex: 0 1 9em;
   }
   .go {
-    font: inherit;
     padding: 8px 16px;
-    border-radius: 8px;
-    border: none;
-    background: var(--accent);
-    color: var(--bg);
     font-weight: 600;
   }
   ul {
@@ -179,13 +171,14 @@
     gap: 10px;
     padding: 10px 12px;
     border-radius: var(--radius);
-    background: var(--surface);
+    background: var(--card);
+    box-shadow: inset 0 0.5px 0 color-mix(in srgb, var(--text) 15%, transparent), inset 0 0 0 0.5px var(--separator), 0 1px 2px rgb(0 0 0 / 0.35);
     overflow: hidden;
   }
   .bar {
     position: absolute;
     inset: 0 auto 0 0;
-    background: color-mix(in srgb, var(--accent) 18%, transparent);
+    background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 10%, transparent), color-mix(in srgb, var(--accent) 24%, transparent));
     transition: width 1s linear;
   }
   .name,
@@ -202,24 +195,27 @@
     font-size: 1.25rem;
     font-weight: 700;
     color: var(--accent);
+    text-shadow: var(--glow);
+    letter-spacing: -0.01em;
   }
   li.done {
     animation: blink 1s infinite;
   }
   li.done .left {
-    color: #3ddc84;
+    color: var(--green);
+    text-shadow: none;
   }
   @keyframes blink {
     50% {
-      background: color-mix(in srgb, #3ddc84 25%, var(--surface));
+      background: color-mix(in srgb, var(--green) 22%, var(--card));
     }
   }
   .x {
-    background: none;
-    border: none;
-    color: var(--text);
-    opacity: 0.6;
-    padding: 4px;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border-radius: 50%;
+    color: var(--label-2);
   }
   .empty {
     margin: 0;

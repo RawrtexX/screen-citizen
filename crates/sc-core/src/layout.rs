@@ -38,17 +38,22 @@ pub struct Theme {
     /// Eckenradius der Knöpfe in Pixeln.
     pub radius: u32,
     pub font: String,
+    /// MFD-Farbthema: `auto` (folgt dem erkannten Schiff), ein Hersteller wie `drake`,
+    /// oder leer für die eigenen Farben oben.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mfd: Option<String>,
 }
 
 impl Default for Theme {
     fn default() -> Self {
         Theme {
-            background: "#071019".into(),
-            surface: "#10212e".into(),
-            accent: "#36c6f4".into(),
-            text: "#d7f2ff".into(),
-            radius: 10,
-            font: "system-ui, sans-serif".into(),
+            background: "#030609".into(),
+            surface: "#1f262e".into(),
+            accent: "#4aa8ff".into(),
+            text: "#e7eff8".into(),
+            radius: 14,
+            font: "-apple-system, BlinkMacSystemFont, 'Inter Variable', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif".into(),
+            mfd: Some("auto".into()),
         }
     }
 }
@@ -258,6 +263,8 @@ pub enum LayoutError {
     Ship(String),
     #[error("Hilfsmittel: {0}")]
     Widget(String),
+    #[error("ungültiges Farbthema: {0}")]
+    Mfd(String),
 }
 
 impl Layout {
@@ -281,6 +288,12 @@ impl Layout {
                 && ship.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-');
             if !ok {
                 return Err(LayoutError::Ship(ship.clone()));
+            }
+        }
+        if let Some(mfd) = &self.theme.mfd {
+            let ok = !mfd.is_empty() && mfd.len() <= 24 && mfd.bytes().all(|b| b.is_ascii_lowercase() || b == b'-');
+            if !ok {
+                return Err(LayoutError::Mfd(mfd.clone()));
             }
         }
         let mut pages = HashSet::new();
@@ -546,5 +559,18 @@ mod tests {
         let bad = json.replace("\"minutes\":90", "\"minutes\":0");
         assert!(matches!(Layout::from_json("w", &bad), Err(LayoutError::Widget(_))));
         assert!(Layout::from_json("w", &json.replace("notes", "spiel")).is_err());
+    }
+
+    #[test]
+    fn mfd_theme_roundtrip_and_validate() {
+        let json = r##"{"name":"M","theme":{"background":"#000","surface":"#111","accent":"#f80","text":"#fff","radius":12,"font":"x","mfd":"drake"},
+            "pages":[{"id":"p","title":"P","groups":[]}]}"##;
+        let l = Layout::from_json("m", json).unwrap();
+        assert_eq!(l.theme.mfd.as_deref(), Some("drake"));
+        assert!(serde_json::to_string(&l).unwrap().contains(r#""mfd":"drake""#));
+        let bad = json.replace("drake", "<script>");
+        assert!(matches!(Layout::from_json("m", &bad), Err(LayoutError::Mfd(_))));
+        let none = json.replace(r#","mfd":"drake""#, "");
+        assert!(Layout::from_json("m", &none).unwrap().theme.mfd.is_none());
     }
 }

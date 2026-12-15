@@ -51,19 +51,7 @@
 </div>
 
 <style>
-  .backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgb(0 0 0 / 0.65);
-    display: grid;
-    place-items: center;
-    z-index: 20;
-    padding: 12px;
-  }
   .dialog {
-    background: var(--surface);
-    border: 1px solid var(--accent);
-    border-radius: calc(var(--radius) + 4px);
     padding: 22px;
     width: min(640px, 96vw);
     max-height: 92vh;
@@ -71,7 +59,6 @@
     display: flex;
     flex-direction: column;
     gap: 16px;
-    box-shadow: 0 20px 60px #000a, 0 0 40px color-mix(in srgb, var(--accent) 15%, transparent);
   }
   .hero {
     display: flex;
@@ -148,18 +135,10 @@
     line-height: 1.35;
   }
   button {
-    font: inherit;
-    color: var(--text);
     padding: 8px 12px;
-    border-radius: 8px;
-    border: 1px solid var(--accent);
-    background: transparent;
     white-space: nowrap;
-    cursor: pointer;
   }
   .primary {
-    background: var(--accent);
-    color: var(--bg);
     font-weight: 700;
     padding: 10px 20px;
   }

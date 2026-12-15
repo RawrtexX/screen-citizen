@@ -80,10 +80,10 @@
 
 <style>
   .pe {
-    background: var(--surface);
-    border: 2px dashed color-mix(in srgb, var(--accent) 50%, transparent);
-    border-radius: var(--radius);
-    padding: 12px;
+    background: var(--card);
+    border: 1px dashed color-mix(in srgb, var(--accent) 45%, transparent);
+    border-radius: var(--r-lg);
+    padding: 14px 16px;
     font-size: 0.85rem;
     overflow-x: auto;
   }
@@ -114,11 +114,6 @@
   }
   input,
   select {
-    font: inherit;
-    color: var(--text);
-    background: var(--bg);
-    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
-    border-radius: 6px;
     padding: 5px 6px;
     width: 100%;
     min-width: 3.5em;
@@ -137,13 +132,6 @@
   }
   button {
     padding: 6px 10px;
-    border-radius: 6px;
-    border: 1px solid var(--accent);
-    background: transparent;
-  }
-  .danger {
-    border-color: #ff5b5b;
-    color: #ff8a80;
   }
   .hint {
     opacity: 0.6;
