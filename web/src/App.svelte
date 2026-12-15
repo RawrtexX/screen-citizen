@@ -6,7 +6,10 @@
   import { lazy, preloadLazy } from './lib/lazy';
   import PowerPanel from './lib/PowerPanel.svelte';
   import { lang, t } from './lib/i18n.svelte';
-  import { firstFree, phoneColumnsOf, phonePlaces, placeAll } from './lib/grid';
+  import { firstFree, phoneColumnsOf, placeAll } from './lib/grid';
+  import PhonePanel from './lib/PhonePanel.svelte';
+  import { derivePhone, phoneOf } from './lib/phone';
+  import { view } from './lib/viewport.svelte';
   import { powerTemplate } from './lib/power';
   import TimerWidget from './lib/TimerWidget.svelte';
   import NotesWidget from './lib/NotesWidget.svelte';
@@ -25,7 +28,7 @@
   import LoadoutWidget from './lib/LoadoutWidget.svelte';
   import type { GameState } from './lib/types';
   import { shipClassOf } from './lib/game';
-  import { applyWakeLock, dimOpacity, feedback, prefs } from './lib/prefs.svelte';
+  import { applyWakeLock, dimOpacity, feedback, prefs, savePrefs } from './lib/prefs.svelte';
   import { cargoOf } from './lib/loadouts';
 
   const token = resolveToken(location.search, localStorage);
@@ -41,6 +44,10 @@
   let pageId = $state<string | null>(localStorage.getItem('sc-page'));
   let conn = $state<ConnectionState>('connecting');
   let toast = $state<string | null>(null);
+  /** Handy-Oberfläche: Seite, Menü (Kopfzeile ausgeklappt) und das Gestaltungsfenster am PC. */
+  let phoneIdx = $state(Number(localStorage.getItem('sc-phone-page')) || 0);
+  let headerOpen = $state(false);
+  let showDesigner = $state(false);
   let showConnect = $state(false);
   let showKeys = $state(false);
   let showWelcome = $state(!localStorage.getItem('sc-welcomed'));
@@ -75,6 +82,22 @@
     draft || !prefs.buttonsOnly ? (shown?.pages ?? []) : (shown?.pages ?? []).filter((p) => p.groups.some((g) => !g.widget)),
   );
   const page = $derived(pages.find((p) => p.id === pageId) ?? pages[0] ?? null);
+  /** Am Handy (auch quer) die eigene Handy-Oberfläche statt des klassischen Panels. */
+  const usePhone = $derived(view.phone && !draft && !prefs.phoneClassic && !!layout);
+  const phoneLayout = $derived(usePhone && layout ? phoneOf(layout) : null);
+  const phoneHeader = $derived(view.phone && !draft);
+  $effect(() => {
+    if (phoneLayout) localStorage.setItem('sc-phone-page', String(phoneIdx));
+  });
+  function selectPhonePage(i: number) {
+    phoneIdx = i;
+    headerOpen = false;
+  }
+  function phoneToolsToggle() {
+    prefs.phoneClassic = !prefs.phoneClassic;
+    savePrefs();
+    headerOpen = false;
+  }
 
   // Vollbild (Android, Tablets, PC-Browser). Als installierte App ist es ohnehin Vollbild.
   const standalone = matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches;
@@ -222,7 +245,6 @@
     // Alle Knöpfe bekommen feste Rasterplätze, damit man sie verschieben kann.
     for (const p of d.pages) for (const g of p.groups) placeAll(g.buttons, p.columns);
     draft = d;
-    editPhone = false;
     if (api && !gameActions.length) api.keybinds().then((k) => (gameActions = k.actions)).catch(() => {});
   }
 
@@ -245,34 +267,19 @@
     page.groups.push({ title: t('power'), buttons: [], power: m });
   }
 
-  /** Editor: Handy-Ansicht bearbeiten (eigene Plätze im quadratischen Raster). */
-  let editPhone = $state(false);
-
-  /** Jeder Knopf bekommt einen festen Handy-Platz (aus der PC-Anordnung, wenn noch keiner da ist). */
-  function fixPhone(p: Page) {
-    const cols = phoneColumnsOf(p);
-    for (const g of p.groups) {
-      const places = phonePlaces(g.buttons, cols);
-      g.buttons.forEach((b, i) => (b.phone = places[i]));
-    }
-  }
-
-  function setEditPhone(on: boolean) {
-    if (on && draft) draft.pages.forEach(fixPhone);
-    editPhone = on;
-    selected = null;
+  /** Handy gestalten: eigenes Fenster mit 16:9-Raster und Baukasten (öffnet auch ohne laufende Bearbeitung). */
+  function openDesigner() {
+    if (!layout) return;
+    if (!draft) startEdit();
+    if (!draft) return;
+    draft.phone ??= derivePhone(draft);
+    showDesigner = true;
   }
 
   function addButtonAt(gi: number, col?: number, row?: number) {
     if (!draft || !page) return;
     const g = page.groups[gi];
     const b = newButton(draft, t('newButton'));
-    if (editPhone) {
-      const pc = phoneColumnsOf(page);
-      const ph = col !== undefined && row !== undefined ? { col, row } : firstFree(g.buttons.map((x) => x.phone!), pc);
-      b.phone = { col: ph.col, row: ph.row, span: 1, rows: 1 };
-      col = row = undefined;
-    }
     const pos = col !== undefined && row !== undefined ? { col, row } : firstFree(g.buttons, page.columns);
     b.col = pos.col;
     b.row = pos.row;
@@ -283,6 +290,7 @@
   function cancelEdit() {
     draft = null;
     selected = null;
+    showDesigner = false;
   }
 
   async function saveDraft() {
@@ -294,6 +302,7 @@
       await selectLayout(saved.id);
       draft = null;
       selected = null;
+      showDesigner = false;
       notify(t('saved'));
     } catch (e) {
       notify(`${t('notSaved')}: ${e instanceof Error ? e.message : e}`);
@@ -399,7 +408,8 @@
     <p>{t('noToken')}</p>
   </main>
 {:else}
-  <header>
+  {#if headerOpen && phoneHeader}<div class="scrim" role="presentation" onclick={() => (headerOpen = false)}></div>{/if}
+  <header class:phonehdr={phoneHeader} class:open={headerOpen}>
     <span class="brand" title="Screen Citizen"><Logo size={30} /></span>
     <select
       aria-label={t('shipLayout')}
@@ -419,9 +429,15 @@
       <option value="__add">＋ {t('addLayout')} …</option>
     </select>
     <nav>
-      {#each pages as p (p.id)}
-        <button class="tab" class:current={p.id === page?.id} onclick={() => selectPage(p.id)}>{p.title}</button>
-      {/each}
+      {#if phoneLayout}
+        {#each phoneLayout.pages as p, i (p.id)}
+          <button class="tab" class:current={i === phoneIdx} onclick={() => selectPhonePage(i)}>{p.title}</button>
+        {/each}
+      {:else}
+        {#each pages as p (p.id)}
+          <button class="tab" class:current={p.id === page?.id} onclick={() => selectPage(p.id)}>{p.title}</button>
+        {/each}
+      {/if}
       {#if draft}<button class="tab" onclick={addPage} title={t('addPage')}>＋</button>{/if}
     </nav>
     <div class="tools">
@@ -429,9 +445,13 @@
         <Icon name="ship" size={14} /> <span class="shipname">{shipClass ? (detected?.name ?? shipClass) : '–'}</span>
       </span>
       {#if !draft}
+        <button class="icon desk" title={t('phoneDesign')} aria-label={t('phoneDesign')} onclick={openDesigner}><Icon name="phone" size={20} /></button>
         <button class="icon desk" title={t('editLayout')} aria-label={t('editLayout')} onclick={startEdit}><Icon name="edit" size={20} /></button>
         <button class="icon optional" title={t('resetDisplay')} aria-label={t('resetDisplay')} onclick={resetToggles}><Icon name="reset" size={20} /></button>
         <button class="icon desk" title={t('importKeys')} aria-label={t('importKeys')} onclick={() => (showKeys = true)}><Icon name="keyboard" size={20} /></button>
+      {/if}
+      {#if view.phone && !draft}
+        <button class="icon" title={prefs.phoneClassic ? t('phoneBack') : t('phoneTools')} aria-label={prefs.phoneClassic ? t('phoneBack') : t('phoneTools')} onclick={phoneToolsToggle}><Icon name={prefs.phoneClassic ? 'plus' : 'tools'} size={20} /></button>
       {/if}
       {#if canFullscreen}
         <button class="icon" title={isFullscreen ? t('fullscreenExit') : t('fullscreen')} aria-label={isFullscreen ? t('fullscreenExit') : t('fullscreen')} onclick={toggleFullscreen}><Icon name={isFullscreen ? 'fullscreen-exit' : 'fullscreen'} size={20} /></button>
@@ -491,27 +511,7 @@
       {#if page}
         <div class="fields">
           <label>{t('page')} <input bind:value={page.title} maxlength="30" /></label>
-          <div class="segctl" role="group" aria-label={t('editView')}>
-            <button class:sel={!editPhone} onclick={() => setEditPhone(false)}>{t('viewDesktop')}</button>
-            <button class:sel={editPhone} onclick={() => setEditPhone(true)}>{t('viewPhone')}</button>
-          </div>
-          {#if editPhone}
-            <label
-              >{t('phoneColumns')}
-              <input
-                type="number"
-                min="2"
-                max="8"
-                value={phoneColumnsOf(page)}
-                onchange={(e) => {
-                  page!.phoneColumns = Math.max(2, Math.min(8, Number(e.currentTarget.value) || 4));
-                  fixPhone(page!);
-                }}
-              /></label
-            >
-          {:else}
-            <label>{t('columns')} <input type="number" min="1" max="12" bind:value={page.columns} onchange={() => page!.groups.forEach((g) => placeAll(g.buttons, page!.columns))} /></label>
-          {/if}
+          <label>{t('columns')} <input type="number" min="1" max="12" bind:value={page.columns} onchange={() => page!.groups.forEach((g) => placeAll(g.buttons, page!.columns))} /></label>
           <button onclick={() => page!.groups.push(newGroup(t('newGroup')))}>{t('addGroup')}</button>
           <button onclick={addPower}>{t('addPower')}</button>
           <button onclick={() => addWidget({ type: 'timer', presets: [{ label: '5 min', minutes: 5 }, { label: '15 min', minutes: 15 }, { label: '1 h', minutes: 60 }] }, t('newTimerGroup'))}>{t('addTimer')}</button>
@@ -525,6 +525,7 @@
         </div>
       {/if}
       <div class="fields">
+        <button class="primary" onclick={openDesigner}><Icon name="phone" size={16} /> {t('phoneDesign')}</button>
         <button onclick={copyAsNewShip}>{t('copyAsShip')}</button>
         <button onclick={() => (showShare = true)}>{t('share')}</button>
         <label class="onfoot"><input type="checkbox" bind:checked={draft.onFoot} /> {t('onFootBadge')}</label>
@@ -533,11 +534,26 @@
         <button onclick={cancelEdit}>{t('discard')}</button>
         <button class="primary" onclick={saveDraft} disabled={saving}>{saving ? t('saving') : t('save')}</button>
       </div>
-      <p class="hint">{editPhone ? t('phoneHint') : t('dragHint')}</p>
+      <p class="hint">{t('dragHint')}</p>
     </div>
   {/if}
 
-  <main class:editing={!!draft} class:phoneframe={!!draft && editPhone}>
+  {#if phoneLayout}
+    <main class="phonemain">
+      <PhonePanel
+        phone={phoneLayout}
+        bind:index={phoneIdx}
+        landscape={view.landscape}
+        conn={conn}
+        isActive={(b) => !!toggles[`${layout!.id}/${b.id}`]}
+        onpress={press}
+        onrelease={release}
+        onmenu={() => (headerOpen = !headerOpen)}
+        ontitle={notify}
+      />
+    </main>
+  {:else}
+  <main class:editing={!!draft}>
     {#if page && shown}
       {#each page.groups as group, gi (gi)}
         {#if draft || !(prefs.buttonsOnly && group.widget)}
@@ -587,7 +603,6 @@
               buttons={group.buttons}
               columns={page.columns}
               phoneColumns={phoneColumnsOf(page)}
-              phoneEdit={!!draft && editPhone}
               editing={!!draft}
               isActive={(b) => !draft && !!toggles[`${shown.id}/${b.id}`]}
               onpress={press}
@@ -601,6 +616,11 @@
       {/each}
     {/if}
   </main>
+  {/if}
+
+  {#if showDesigner && draft}
+    <Lazy load={lazy.phoneDesigner} layout={draft} actions={gameActions} {saving} onsave={saveDraft} oncancel={cancelEdit} />
+  {/if}
 
   {#if toast}<div class="toast" role="status">{toast}</div>{/if}
   {#if draft && page && selected && page.groups[selected.g]?.buttons[selected.b]}
@@ -610,7 +630,6 @@
       actions={gameActions}
       onclose={() => {
         placeAll(list, page!.columns);
-        if (editPhone) fixPhone(page!);
         selected = null;
       }}
       ondelete={() => {
@@ -855,35 +874,41 @@
     max-width: 1600px;
     margin: 0 auto;
   }
-  /* Editor: Handy-Ansicht in Handygröße (390 × 844), so wie sie später erscheint. */
-  main.phoneframe {
-    width: 390px;
-    max-width: 100%;
-    min-height: 700px;
-    margin: 12px auto 24px;
-    padding: 16px 12px;
-    border-radius: 44px;
-    box-shadow:
-      0 0 0 10px color-mix(in srgb, var(--text) 10%, transparent),
-      0 20px 60px rgb(0 0 0 / 0.5);
+  /* Handy-Oberfläche: das Raster füllt den ganzen Bildschirm, die Kopfzeile klappt nur auf Wunsch aus. */
+  main.phonemain {
+    padding: 0;
+    gap: 0;
+    max-width: none;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
   }
-  .segctl {
-    display: inline-flex;
-    gap: 2px;
-    padding: 3px;
-    border-radius: 999px;
-    background: var(--fill);
+  header.phonehdr:not(.open) {
+    display: none;
   }
-  .segctl button {
-    border-radius: 999px;
-    background: transparent;
-    padding: 6px 14px;
-    color: var(--label-2);
+  header.phonehdr.open {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 36;
+    max-height: 100dvh;
+    overflow-y: auto;
+    background: color-mix(in srgb, var(--surface) 92%, var(--bg));
+    box-shadow: var(--shadow-sheet);
+    animation: drop 240ms var(--ease);
   }
-  .segctl button.sel {
-    background: color-mix(in srgb, var(--surface) 90%, var(--text) 10%);
-    color: var(--text);
-    font-weight: 600;
+  .scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 35;
+    background: rgb(0 0 0 / 0.4);
+  }
+  @keyframes drop {
+    from {
+      opacity: 0;
+      transform: translateY(-12px);
+    }
   }
   section {
     display: flex;

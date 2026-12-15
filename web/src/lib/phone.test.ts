@@ -1,0 +1,61 @@
+import { describe, expect, it } from 'vitest';
+import { defaultSize, derivePhone, fontFor, phoneRows, portraitCells, rescale } from './phone';
+import type { Button, Layout, PhonePage } from './types';
+
+const btn = (id: string, o: Partial<Button> = {}): Button => ({ id, label: id, key: 'N', mode: 'tap', holdMs: 1000, toggle: false, span: 1, rows: 1, ...o });
+const layout = (buttons: Button[], columns = 4): Layout => ({
+  id: 't',
+  name: 'T',
+  description: '',
+  theme: { background: '#000', surface: '#111', accent: '#fff', text: '#fff', radius: 8, font: 'x' },
+  pages: [{ id: 'a', title: 'A', columns, groups: [{ title: 'G', buttons }] }],
+});
+
+describe('Handy-Raster', () => {
+  it('Zeilen folgen aus 16:9', () => {
+    expect([8, 12, 16, 24].map(phoneRows)).toEqual([5, 7, 9, 14]);
+  });
+  it('Standardgröße wächst mit dem Raster', () => {
+    expect(defaultSize(16)).toEqual({ span: 3, rows: 2 });
+    expect(defaultSize(24)).toEqual({ span: 5, rows: 3 });
+    expect(defaultSize(8)).toEqual({ span: 2, rows: 1 });
+  });
+  it('leitet Handy-Seiten aus dem PC-Layout ab, ohne Gruppen und mit neuen IDs', () => {
+    const l = layout([btn('a'), btn('b'), btn('c', { color: '#f00' })]);
+    const p = derivePhone(l);
+    expect(p.columns).toBe(16);
+    expect(p.pages).toHaveLength(1);
+    const ids = p.pages[0].buttons.map((b) => b.id);
+    expect(ids).toEqual(['ph-a', 'ph-b', 'ph-c']);
+    expect(p.pages[0].buttons[2].color).toBe('#f00');
+    for (const b of p.pages[0].buttons) expect(b.col! + b.span - 1).toBeLessThanOrEqual(16);
+  });
+  it('legt überlaufende Knöpfe auf eine Folgeseite', () => {
+    const many = Array.from({ length: 40 }, (_, i) => btn('b' + i));
+    const p = derivePhone(layout(many));
+    expect(p.pages.length).toBeGreaterThan(1);
+    expect(p.pages.flatMap((x) => x.buttons)).toHaveLength(40);
+    for (const pg of p.pages) for (const b of pg.buttons) expect(b.row! + b.rows - 1).toBeLessThanOrEqual(9);
+  });
+  it('Hochformat halbiert die Auflösung und ordnet neu an', () => {
+    const bs = [btn('a', { col: 1, row: 1, span: 3, rows: 2 }), btn('b', { col: 4, row: 1, span: 3, rows: 2 })];
+    const { cols, cells } = portraitCells(bs, 16);
+    expect(cols).toBe(8);
+    expect(cells[0]).toMatchObject({ col: 1, row: 1, span: 2, rows: 1 });
+    expect(cells[1]).toMatchObject({ col: 3, row: 1 });
+    expect(bs[0].span).toBe(3); // Original bleibt unverändert
+  });
+  it('rescale behält Reihenfolge und bleibt im Raster', () => {
+    const page: PhonePage = { id: 'p', title: 'p', buttons: [btn('a', { col: 15, row: 8, span: 2, rows: 2 }), btn('b', { col: 1, row: 1, span: 3, rows: 2 })] };
+    rescale(page, 16, 8);
+    for (const b of page.buttons) {
+      expect(b.col! + b.span - 1).toBeLessThanOrEqual(8);
+      expect(b.row! + b.rows - 1).toBeLessThanOrEqual(5);
+    }
+  });
+  it('Schrift skaliert mit dem Knopf', () => {
+    expect(fontFor(30, 30)).toBeLessThan(fontFor(60, 60));
+    expect(fontFor(10, 10)).toBe(9);
+    expect(fontFor(400, 400)).toBe(17);
+  });
+});

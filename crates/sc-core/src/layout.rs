@@ -29,6 +29,41 @@ pub struct Layout {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub on_foot: bool,
     pub pages: Vec<Page>,
+    /// Eigene Handy-Oberfläche: freies Raster im Format 16:9, ohne Gruppen.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub phone: Option<PhoneLayout>,
+}
+
+/// Mindest- und Höchstzahl Spalten der Handy-Oberfläche. Die Zeilenzahl ergibt sich aus 16:9.
+pub const PHONE_COLUMNS: std::ops::RangeInclusive<u32> = 8..=24;
+pub const PHONE_MAX_PAGES: usize = 8;
+pub const PHONE_MAX_BUTTONS: usize = 300;
+
+/// Zeilen des Handy-Rasters bei `columns` Spalten (quadratische Felder, 16:9).
+pub fn phone_rows(columns: u32) -> u32 {
+    (columns * 9 + 8) / 16
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct PhoneLayout {
+    /// Spalten des Rasters (8–24); die Zeilen folgen aus dem Format 16:9.
+    #[serde(default = "default_phone_columns")]
+    pub columns: u32,
+    pub pages: Vec<PhonePage>,
+}
+
+fn default_phone_columns() -> u32 {
+    16
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct PhonePage {
+    pub id: String,
+    pub title: String,
+    #[serde(default)]
+    pub buttons: Vec<Button>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -220,9 +255,12 @@ pub struct Button {
     /// Knopf merkt sich optisch „an/aus“. Der echte Zustand im Spiel ist nicht bekannt.
     #[serde(default)]
     pub toggle: bool,
-    /// Eigene Akzentfarbe für diesen Knopf.
+    /// Eigene Akzentfarbe für diesen Knopf (Linie am oberen Rand). Ohne Angabe keine Linie.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub color: Option<String>,
+    /// Symbol statt (oder vor) der Beschriftung, z. B. ein Emoji. Höchstens 8 Zeichen.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub icon: Option<String>,
     /// Breite im Raster (Anzahl Spalten).
     #[serde(default = "default_span")]
     pub span: u32,
@@ -294,6 +332,9 @@ impl Button {
 
     fn validate(&self) -> Result<(), LayoutError> {
         let err = |m: &str| Err(LayoutError::Macro(self.id.clone(), m.to_string()));
+        if self.icon.as_ref().is_some_and(|i| i.chars().count() > 8) {
+            return Err(LayoutError::Icon(self.id.clone()));
+        }
         if self.then.is_empty() {
             return Ok(());
         }
@@ -354,6 +395,10 @@ pub enum LayoutError {
     Mfd(String),
     #[error("Makro {0}: {1}")]
     Macro(String, String),
+    #[error("Knopf {0}: Symbol höchstens 8 Zeichen")]
+    Icon(String),
+    #[error("Handy-Ansicht: {0}")]
+    Phone(String),
 
 }
 
@@ -412,12 +457,45 @@ impl Layout {
                 }
             }
         }
+        if let Some(phone) = &self.phone {
+            let err = |m: String| Err(LayoutError::Phone(m));
+            if !PHONE_COLUMNS.contains(&phone.columns) {
+                return err("Spaltenzahl muss zwischen 8 und 24 liegen".into());
+            }
+            if phone.pages.is_empty() || phone.pages.len() > PHONE_MAX_PAGES {
+                return err("1 bis 8 Seiten".into());
+            }
+            let rows = phone_rows(phone.columns);
+            let mut phone_pages = HashSet::new();
+            for page in &phone.pages {
+                if !phone_pages.insert(page.id.as_str()) {
+                    return Err(LayoutError::DuplicatePage(page.id.clone()));
+                }
+                if page.buttons.len() > PHONE_MAX_BUTTONS {
+                    return err(format!("Seite {}: höchstens {PHONE_MAX_BUTTONS} Knöpfe", page.id));
+                }
+                for b in &page.buttons {
+                    if !buttons.insert(b.id.clone()) {
+                        return Err(LayoutError::DuplicateButton(b.id.clone()));
+                    }
+                    b.validate()?;
+                    let (col, row) = (b.col.unwrap_or(1), b.row.unwrap_or(1));
+                    let fits = b.span >= 1 && b.rows >= 1 && col >= 1 && row >= 1 && col + b.span - 1 <= phone.columns && row + b.rows - 1 <= rows;
+                    if !fits {
+                        return err(format!("Knopf {} liegt außerhalb des Rasters", b.id));
+                    }
+                }
+            }
+        }
         Ok(())
     }
 
     /// Knopf mit dieser ID. Die + / − / Zurücksetzen-Knöpfe eines Power-Moduls haben
     /// die IDs `<komponente>.up`, `<komponente>.down` und `<modul>.reset`.
     pub fn button(&self, id: &str) -> Option<Button> {
+        if let Some(b) = self.phone.iter().flat_map(|p| &p.pages).flat_map(|p| &p.buttons).find(|b| b.id == id) {
+            return Some(b.clone());
+        }
         let groups = self.pages.iter().flat_map(|p| &p.groups);
         for group in groups {
             if let Some(b) = group.buttons.iter().find(|b| b.id == id) {
@@ -468,29 +546,40 @@ impl Layout {
             report.changed.push((id, combo.to_string()));
             Some(Some(combo))
         };
+        type Resolve<'a> = &'a mut dyn FnMut(String, &Option<String>, Option<&KeyCombo>) -> Option<Option<KeyCombo>>;
+        fn fix_button(
+            b: &mut Button,
+            actions: &std::collections::BTreeMap<String, crate::bindings::ResolvedAction>,
+            resolve: Resolve,
+        ) {
+            if let Some(Some(k)) = resolve(b.id.clone(), &b.action, Some(&b.key)) {
+                b.key = k;
+                if let Some((mode, ms)) = b.action.as_deref().and_then(|a| actions.get(a)).and_then(|a| crate::bindings::press_mode_for(&a.mode)) {
+                    b.mode = mode;
+                    // Ein Makro bleibt ein Tipp bzw. langer Druck; „halten“ geht dort nicht.
+                    if !b.then.is_empty() && b.mode == PressMode::Hold {
+                        b.mode = PressMode::Tap;
+                    }
+                    if ms > 0 {
+                        b.hold_ms = ms;
+                    }
+                }
+            }
+            for (i, step) in b.then.iter_mut().enumerate() {
+                if let Some(Some(k)) = resolve(format!("{}#{}", b.id, i + 2), &step.action, Some(&step.key)) {
+                    step.key = k;
+                    if let Some((PressMode::Long, ms)) = step.action.as_deref().and_then(|a| actions.get(a)).and_then(|a| crate::bindings::press_mode_for(&a.mode)) {
+                        step.hold_ms = Some(ms);
+                    }
+                }
+            }
+        }
+        for b in self.phone.iter_mut().flat_map(|p| p.pages.iter_mut()).flat_map(|p| p.buttons.iter_mut()) {
+            fix_button(b, actions, &mut resolve);
+        }
         for group in self.pages.iter_mut().flat_map(|p| p.groups.iter_mut()) {
             for b in &mut group.buttons {
-                if let Some(Some(k)) = resolve(b.id.clone(), &b.action, Some(&b.key)) {
-                    b.key = k;
-                    if let Some((mode, ms)) = b.action.as_deref().and_then(|a| actions.get(a)).and_then(|a| crate::bindings::press_mode_for(&a.mode)) {
-                        b.mode = mode;
-                        // Ein Makro bleibt ein Tipp bzw. langer Druck; „halten“ geht dort nicht.
-                        if !b.then.is_empty() && b.mode == PressMode::Hold {
-                            b.mode = PressMode::Tap;
-                        }
-                        if ms > 0 {
-                            b.hold_ms = ms;
-                        }
-                    }
-                }
-                for (i, step) in b.then.iter_mut().enumerate() {
-                    if let Some(Some(k)) = resolve(format!("{}#{}", b.id, i + 2), &step.action, Some(&step.key)) {
-                        step.key = k;
-                        if let Some((PressMode::Long, ms)) = step.action.as_deref().and_then(|a| actions.get(a)).and_then(|a| crate::bindings::press_mode_for(&a.mode)) {
-                            step.hold_ms = Some(ms);
-                        }
-                    }
-                }
+                fix_button(b, actions, &mut resolve);
             }
             if let Some(power) = &mut group.power {
                 if let Some(k) = resolve(format!("{}.reset", power.id), &power.reset_action, power.reset.as_ref()) {
@@ -548,6 +637,7 @@ impl PowerModule {
             hold_ms: default_hold_ms(),
             toggle: false,
             color: None,
+            icon: None,
             span: 1,
             rows: 1,
             col: None,
@@ -700,5 +790,28 @@ mod tests {
         assert!(matches!(Layout::from_json("m", &bad), Err(LayoutError::Mfd(_))));
         let none = json.replace(r#","mfd":"drake""#, "");
         assert!(Layout::from_json("m", &none).unwrap().theme.mfd.is_none());
+    }
+
+    #[test]
+    fn phone_layout_validates_and_is_searchable() {
+        let with = |phone: &str| MINIMAL.replace("\"pages\"", &format!("\"phone\": {phone}, \"pages\""));
+        let ok = with(r##"{ "columns": 16, "pages": [{ "id": "p1", "title": "Flug", "buttons": [
+            { "id": "ph-gear", "label": "Fahrwerk", "icon": "🛬", "key": "N", "col": 3, "row": 2, "span": 2, "rows": 2, "color": "#ff9a2e" }
+        ]}]}"##);
+        let l = Layout::from_json("t", &ok).unwrap();
+        assert_eq!(l.button("ph-gear").unwrap().icon.as_deref(), Some("🛬"));
+        assert_eq!(phone_rows(16), 9);
+        assert_eq!(phone_rows(24), 14);
+        // außerhalb des Rasters (16:9 bei 16 Spalten = 9 Zeilen)
+        let out = with(r#"{ "columns": 16, "pages": [{ "id": "p1", "title": "x", "buttons": [
+            { "id": "a", "label": "a", "key": "N", "col": 1, "row": 9, "span": 1, "rows": 2 } ]}]}"#);
+        assert!(Layout::from_json("t", &out).is_err());
+        // doppelte ID auch über PC- und Handy-Ansicht hinweg
+        let dup = with(r#"{ "pages": [{ "id": "p1", "title": "x", "buttons": [{ "id": "gear", "label": "a", "key": "N" }]}]}"#);
+        assert!(matches!(Layout::from_json("t", &dup), Err(LayoutError::DuplicateButton(_))));
+        let cols = with(r#"{ "columns": 40, "pages": [{ "id": "p1", "title": "x" }]}"#);
+        assert!(Layout::from_json("t", &cols).is_err());
+        let icon = with(r#"{ "pages": [{ "id": "p1", "title": "x", "buttons": [{ "id": "i", "label": "a", "key": "N", "icon": "123456789" }]}]}"#);
+        assert!(Layout::from_json("t", &icon).is_err());
     }
 }

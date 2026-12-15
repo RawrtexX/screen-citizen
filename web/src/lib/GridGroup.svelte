@@ -13,7 +13,6 @@
     buttons,
     columns,
     phoneColumns = 4,
-    phoneEdit = false,
     editing,
     isActive,
     onpress,
@@ -24,8 +23,6 @@
     buttons: Button[];
     columns: number;
     phoneColumns?: number;
-    /** Editor in der Handy-Ansicht: bearbeitet `button.phone`. */
-    phoneEdit?: boolean;
     editing: boolean;
     isActive: (b: Button) => boolean;
     onpress: (b: Button) => void;
@@ -37,12 +34,12 @@
   let gridEl: HTMLDivElement;
   let width = $state(typeof window === 'undefined' ? 1200 : window.innerWidth);
   let gridWidth = $state(0);
-  // Handy hochkant oder Handy-Ansicht im Editor: quadratisches Raster mit eigenen Plätzen.
-  const phone = $derived(phoneEdit || (!editing && width < 640));
+  // Klassisches Panel am Handy: quadratisches Raster, Plätze aus der PC-Anordnung abgeleitet.
+  const phone = $derived(!editing && width < 640);
   const cols = $derived(phone ? phoneColumns : columns);
   const GAP = $derived(phone ? 8 : 10);
   /** Plätze im Raster: am Handy die Handy-Plätze (im Editor direkt, sonst als Kopie). */
-  const cells = $derived<Cell[]>(phone ? (editing ? buttons.map((b) => b.phone ?? { span: 1, rows: 1 }) : phonePlaces(buttons, cols)) : buttons);
+  const cells = $derived<Cell[]>(phone ? phonePlaces(buttons, cols) : buttons);
   const cell = $derived.by(() => {
     if (!phone) return { w: 0, h: ROWS[prefs.buttonSize] };
     const full = gridWidth > 0 ? (gridWidth - GAP * (cols - 1)) / cols : 80;

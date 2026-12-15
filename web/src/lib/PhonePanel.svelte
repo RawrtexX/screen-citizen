@@ -1,0 +1,226 @@
+<script lang="ts">
+  import PanelButton from './PanelButton.svelte';
+  import Icon from './Icon.svelte';
+  import { t } from './i18n.svelte';
+  import { fontFor, phoneRows, portraitCells } from './phone';
+  import type { Button, PhoneLayout } from './types';
+
+  let {
+    phone,
+    index = $bindable(0),
+    landscape,
+    isActive,
+    onpress,
+    onrelease,
+    conn = 'online',
+    onmenu,
+    ontitle,
+  }: {
+    phone: PhoneLayout;
+    index?: number;
+    landscape: boolean;
+    isActive: (b: Button) => boolean;
+    onpress: (b: Button) => void;
+    onrelease: (b: Button) => void;
+    conn?: string;
+    onmenu: () => void;
+    /** Seitenname kurz einblenden, wenn die Seite wechselt. */
+    ontitle?: (title: string) => void;
+  } = $props();
+
+  let w = $state(0);
+  let h = $state(0);
+  const GAP = 4;
+  const page = $derived(phone.pages[Math.min(index, phone.pages.length - 1)]);
+  const rows = $derived(phoneRows(phone.columns));
+
+  /** Querformat: das ganze 16:9-Raster auf einmal. Hochformat: halbe Auflösung, von oben nach unten. */
+  const fit = $derived(landscape || w >= h);
+  const portrait = $derived(page && !fit ? portraitCells(page.buttons, phone.columns) : null);
+  const cols = $derived(fit ? phone.columns : (portrait?.cols ?? phone.columns));
+  const cell = $derived.by(() => {
+    if (w <= 12 || h <= 12) return 0;
+    const byW = (w - 12 - GAP * (cols - 1)) / cols;
+    if (!fit) return Math.max(24, Math.floor(Math.min(byW, 110)));
+    const byH = (h - 12 - GAP * (rows - 1)) / rows;
+    return Math.max(12, Math.floor(Math.min(byW, byH)));
+  });
+  const size = (n: number) => n * cell + (n - 1) * GAP;
+
+  function placeOf(i: number) {
+    const b = page.buttons[i];
+    const c = fit ? { col: b.col ?? 1, row: b.row ?? 1, span: b.span, rows: b.rows } : portrait!.cells[i];
+    return c;
+  }
+
+  // Wischen zum Seitenwechsel. Knöpfe lassen waagerechte Bewegungen durch (touch-action: pan-y).
+  let touch: { x: number; y: number; t: number; skip: boolean } | null = null;
+  let dir = $state(1);
+  function go(delta: number) {
+    const to = index + delta;
+    if (to < 0 || to >= phone.pages.length) return;
+    dir = delta;
+    index = to;
+    ontitle?.(phone.pages[to].title);
+  }
+  function tstart(e: TouchEvent) {
+    const t = e.touches[0];
+    touch = e.touches.length === 1 ? { x: t.clientX, y: t.clientY, t: Date.now(), skip: !!(e.target as Element).closest('.hold-only') } : null;
+  }
+  function tend(e: TouchEvent) {
+    if (!touch || touch.skip) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - touch.x;
+    const dy = t.clientY - touch.y;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.6 && Date.now() - touch.t < 800) go(dx < 0 ? 1 : -1);
+    touch = null;
+  }
+  function key(e: KeyboardEvent) {
+    if (e.key === 'ArrowRight') go(1);
+    else if (e.key === 'ArrowLeft') go(-1);
+  }
+</script>
+
+<svelte:window onkeydown={key} />
+
+<div class="panel" ontouchstart={tstart} ontouchend={tend} role="presentation">
+<div class="stage" class:fit bind:clientWidth={w} bind:clientHeight={h}>
+  {#if page && cell}
+    {#key page.id}
+      <div
+        class="grid"
+        style:--dir={dir}
+        style:grid-template-columns="repeat({cols}, {cell}px)"
+        style:grid-auto-rows="{cell}px"
+        style:gap="{GAP}px"
+      >
+        {#each page.buttons as b, i (b.id)}
+          {@const c = placeOf(i)}
+          <div class="cell" style="grid-column:{c.col} / span {c.span};grid-row:{c.row} / span {c.rows}">
+            <PanelButton
+              button={b}
+              compact
+              fs={fontFor(size(c.span), size(c.rows))}
+              active={isActive(b)}
+              onpress={() => onpress(b)}
+              onrelease={() => onrelease(b)}
+            />
+          </div>
+        {/each}
+      </div>
+    {/key}
+  {/if}
+</div>
+  <div class="bar">
+    <button class="menu" onclick={onmenu} aria-label={t('phoneMenu')} title={t('phoneMenu')}><Icon name="menu" size={18} /></button>
+    <div class="dots" role="tablist">
+      {#if phone.pages.length > 1}
+        {#each phone.pages as p, i (p.id)}
+          <button role="tab" aria-selected={i === index} aria-label={p.title} title={p.title} class:on={i === index} onclick={() => go(i - index)}></button>
+        {/each}
+      {/if}
+    </div>
+    <span class="link {conn}" title={conn}></span>
+  </div>
+</div>
+
+<style>
+  .panel {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 6px max(6px, env(safe-area-inset-right)) 6px max(6px, env(safe-area-inset-left));
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+  }
+  .stage.fit {
+    align-items: center;
+    overflow: hidden;
+  }
+  .grid {
+    display: grid;
+    animation: slide 260ms var(--ease) both;
+  }
+  @keyframes slide {
+    from {
+      opacity: 0;
+      transform: translateX(calc(var(--dir, 1) * 28px));
+    }
+  }
+  .cell {
+    display: grid;
+    min-width: 0;
+    min-height: 0;
+  }
+  .cell :global(.btn) {
+    height: 100%;
+    width: 100%;
+  }
+  .bar {
+    flex: none;
+    display: flex;
+    align-items: center;
+    padding: 0 max(8px, env(safe-area-inset-right)) max(0px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+    height: 28px;
+  }
+  .menu {
+    width: 28px;
+    height: 24px;
+    padding: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--label-2);
+    display: grid;
+    place-items: center;
+  }
+  .dots {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    gap: 2px;
+  }
+  .link {
+    width: 8px;
+    height: 8px;
+    margin: 0 10px;
+    border-radius: 50%;
+    background: var(--label-3);
+  }
+  .link.online {
+    background: var(--green);
+  }
+  .link.offline {
+    background: var(--red);
+  }
+  .link.connecting {
+    background: var(--yellow);
+  }
+  .dots button {
+    width: 10px;
+    height: 10px;
+    padding: 0;
+    margin: 5px 6px;
+    border-radius: 50%;
+    background: var(--label-3);
+  }
+  .dots button.on {
+    background: var(--accent);
+    box-shadow: var(--glow);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .grid {
+      animation: none;
+    }
+  }
+</style>

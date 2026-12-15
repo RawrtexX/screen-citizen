@@ -138,6 +138,7 @@
           <button class:sel={prefs.buttonSize === v} onclick={() => set('buttonSize', v)}>{t(k)}</button>
         {/each}
       </div>
+      <label class="sw"><input type="checkbox" checked={prefs.phoneClassic} onchange={(e) => set('phoneClassic', e.currentTarget.checked)} /> {t('setPhoneClassic')}</label>
       <label class="sw"><input type="checkbox" checked={prefs.buttonsOnly} onchange={(e) => set('buttonsOnly', e.currentTarget.checked)} /> {t('setButtonsOnly')}</label>
       <div class="row lang">
         {t('language')}:

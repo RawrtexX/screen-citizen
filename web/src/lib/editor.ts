@@ -23,7 +23,10 @@ export function uniqueId(base: string, taken: Iterable<string>): string {
 }
 
 export function allButtonIds(layout: Layout): string[] {
-  return layout.pages.flatMap((p) => p.groups.flatMap((g) => g.buttons.map((b) => b.id)));
+  return [
+    ...layout.pages.flatMap((p) => p.groups.flatMap((g) => g.buttons.map((b) => b.id))),
+    ...(layout.phone?.pages ?? []).flatMap((p) => p.buttons.map((b) => b.id)),
+  ];
 }
 
 export function allIds(layout: Layout): string[] {

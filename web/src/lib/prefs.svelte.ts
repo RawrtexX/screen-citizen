@@ -11,6 +11,8 @@ export interface Prefs {
   night: boolean;
   /** Nur Knöpfe zeigen, Werkzeuge (Handel, Mining, Timer …) auf diesem Gerät ausblenden. */
   buttonsOnly: boolean;
+  /** Am Handy die klassische Ansicht (mit Energie und Werkzeugen) statt der Handy-Oberfläche. */
+  phoneClassic: boolean;
   /** Knopfgröße auf diesem Gerät. */
   buttonSize: 'small' | 'medium' | 'large';
 }
@@ -26,6 +28,7 @@ export const DEFAULT_PREFS: Prefs = {
   brightness: 100,
   night: false,
   buttonsOnly: false,
+  phoneClassic: false,
   buttonSize: 'medium',
 };
 

@@ -6,11 +6,16 @@
   let {
     button,
     active = false,
+    compact = false,
+    fs,
     onpress,
     onrelease,
   }: {
     button: Button;
     active?: boolean;
+    /** Handy-Raster: keine Tasten-Anzeige, Schrift nach `fs` (Pixel). */
+    compact?: boolean;
+    fs?: number;
     onpress: () => void;
     onrelease: () => void;
   } = $props();
@@ -77,6 +82,9 @@
   class:hold={button.mode !== 'tap'}
   class:hold-only={button.mode === 'hold'}
   class:colored={!!button.color}
+  class:compact
+  class:iconly={!!button.icon && !button.label}
+  style:--fs={fs ? `${fs}px` : null}
   style:--btn-accent={button.color ?? 'var(--accent)'}
   onpointerdown={down}
   onpointermove={move}
@@ -85,8 +93,9 @@
   oncontextmenu={(e) => e.preventDefault()}
   title={button.key}
 >
-  <span class="label">{button.label}</span>
-  <span class="key">{button.key}{button.mode === 'hold' ? ` · ${t('hold')}` : ''}{button.mode === 'long' ? ` · ${t('long')}` : ''}{button.then?.length ? ` · ${t('macroBadge')} ${button.then.length + 1}` : ''}</span>
+  {#if button.icon}<span class="glyph" aria-hidden="true">{button.icon}</span>{/if}
+  {#if button.label}<span class="label">{button.label}</span>{/if}
+  {#if !compact}<span class="key">{button.key}{button.mode === 'hold' ? ` · ${t('hold')}` : ''}{button.mode === 'long' ? ` · ${t('long')}` : ''}{button.then?.length ? ` · ${t('macroBadge')} ${button.then.length + 1}` : ''}</span>{/if}
 </button>
 
 <style>
@@ -205,5 +214,46 @@
   }
   .btn.hold-only {
     touch-action: none;
+  }
+  .glyph {
+    font-size: 1.7em;
+    line-height: 1;
+  }
+  /* Handy-Raster: Schrift und Symbol wachsen und schrumpfen mit dem Knopf. */
+  .btn.compact {
+    min-height: 0;
+    padding: 2px;
+    gap: 0.15em;
+    font-size: var(--fs, 14px);
+  }
+  .compact .label {
+    font-size: 1em;
+    line-height: 1.1;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+    overflow-wrap: break-word;
+    hyphens: auto;
+    min-width: 0;
+  }
+  .compact .glyph {
+    font-size: 1.6em;
+  }
+  .compact.iconly .glyph {
+    font-size: 2.1em;
+  }
+  .compact.colored::before {
+    left: 14%;
+    right: 14%;
+    height: 2px;
+  }
+  .compact.active::before {
+    top: 4px;
+    right: 4px;
+    width: 5px;
+    height: 5px;
+    left: auto;
   }
 </style>

@@ -25,8 +25,8 @@ export interface Button {
   rows: number;
   col?: number;
   row?: number;
-  /** Eigener Platz in der Handy-Ansicht (quadratisches Raster). */
-  phone?: { col: number; row: number; span: number; rows: number };
+  /** Symbol (z. B. Emoji), höchstens 8 Zeichen. */
+  icon?: string;
   /** Aktion im Spiel, z. B. v_toggle_landing_system. */
   action?: string;
   /** Makro: weitere Tasten nach `key`, der Reihe nach. */
@@ -90,9 +90,20 @@ export interface Page {
   id: string;
   title: string;
   columns: number;
-  /** Spalten der Handy-Ansicht (2–8); ohne Angabe wie `columns`, höchstens 4. */
-  phoneColumns?: number;
   groups: Group[];
+}
+
+/** Eigene Handy-Oberfläche: freies Raster im Format 16:9, ohne Gruppen. */
+export interface PhonePage {
+  id: string;
+  title: string;
+  buttons: Button[];
+}
+
+export interface PhoneLayout {
+  /** Spalten (8–24); die Zeilen folgen aus 16:9 (quadratische Felder). */
+  columns: number;
+  pages: PhonePage[];
 }
 
 export interface Layout {
@@ -106,6 +117,7 @@ export interface Layout {
   /** Layout für unterwegs zu Fuß: Verlässt man das Schiff, wechselt das Panel hierher. */
   onFoot?: boolean;
   pages: Page[];
+  phone?: PhoneLayout;
 }
 
 export interface LayoutSummary {
