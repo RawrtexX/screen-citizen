@@ -674,15 +674,12 @@
       max-width: 46vw;
       flex: 1;
     }
-    /* Eigene Werkzeugzeile: volle 44px-Tippflächen passen sonst nicht neben das Layout-Menü. */
     .tools {
       gap: 2px;
-      width: 100%;
-      justify-content: space-between;
     }
     .tools .icon {
-      width: 44px;
-      height: 44px;
+      width: 36px;
+      height: 36px;
     }
     .tools .optional,
     .ship .shipname {
@@ -723,8 +720,8 @@
     gap: 4px;
   }
   .icon {
-    width: 44px;
-    height: 44px;
+    width: 40px;
+    height: 40px;
     padding: 0;
     border-radius: 50%;
     background: transparent;

@@ -168,8 +168,8 @@
     font-size: 1.25rem;
   }
   .icon {
-    width: 44px;
-    height: 44px;
+    width: 34px;
+    height: 34px;
     padding: 0;
     border-radius: 50%;
     display: grid;
@@ -238,12 +238,12 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 44px;
+    min-height: 36px;
     font-size: 0.95rem;
   }
   .sw input {
-    width: 24px;
-    height: 24px;
+    width: 22px;
+    height: 22px;
     accent-color: var(--accent);
   }
   .sw.disabled {

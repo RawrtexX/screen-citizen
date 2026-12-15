@@ -163,7 +163,7 @@
     cursor: pointer;
     font-weight: 600;
     font-size: 0.9rem;
-    padding: 10px 0;
+    padding: 4px 0;
   }
   .macro .count {
     display: inline-grid;
@@ -309,7 +309,6 @@
   }
   .x {
     padding: 2px 8px;
-    min-width: 44px;
   }
   .action ul,
   .step ul {

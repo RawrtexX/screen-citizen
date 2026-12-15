@@ -54,8 +54,8 @@
     font-size: 1.15rem;
   }
   .icon {
-    width: 44px;
-    height: 44px;
+    width: 34px;
+    height: 34px;
     padding: 0;
     border-radius: 50%;
     display: grid;

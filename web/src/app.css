@@ -17,7 +17,7 @@
 
   /* Abgeleitete Töne: Beschriftungen, Füllflächen, Trennlinien. */
   --label-2: color-mix(in srgb, var(--text) 62%, transparent);
-  --label-3: color-mix(in srgb, var(--text) 56%, transparent);
+  --label-3: color-mix(in srgb, var(--text) 55%, transparent);
   --fill: color-mix(in srgb, var(--text) 8%, transparent);
   --fill-2: color-mix(in srgb, var(--text) 13%, transparent);
   --fill-3: color-mix(in srgb, var(--text) 19%, transparent);
@@ -86,8 +86,7 @@ button {
   border-radius: var(--r-sm);
   background: var(--fill);
   padding: 8px 14px;
-  min-height: 44px;
-  min-width: 44px;
+  position: relative;
   font-weight: 500;
   cursor: pointer;
   touch-action: manipulation;
@@ -105,6 +104,16 @@ button {
 button:active:not(:disabled) {
   transform: scale(0.97);
   background: var(--fill-3);
+}
+/* Unsichtbar vergrößerte Tippfläche: Knöpfe bleiben optisch kompakt,
+   sind aber mindestens 44 x 44 px groß zu treffen (Touch-Richtlinie). */
+button:not(.btn)::after {
+  content: '';
+  position: absolute;
+  top: min(0px, calc((100% - 44px) / 2));
+  bottom: min(0px, calc((100% - 44px) / 2));
+  left: min(0px, calc((100% - 44px) / 2));
+  right: min(0px, calc((100% - 44px) / 2));
 }
 button:disabled {
   opacity: 0.35;
@@ -154,7 +163,6 @@ textarea {
   border: 1px solid transparent;
   border-radius: var(--r-sm);
   padding: 8px 10px;
-  min-height: 44px;
   outline: none;
   -webkit-user-select: text;
   user-select: text;
@@ -191,24 +199,22 @@ input[type='range'] {
 }
 input[type='checkbox'],
 input[type='radio'] {
-  width: 24px;
-  height: 24px;
+  width: 18px;
+  height: 18px;
   margin: 0;
   flex: none;
   cursor: pointer;
 }
 summary {
-  padding-block: 12px;
-  min-height: 44px;
-  box-sizing: border-box;
+  padding-block: 6px;
   cursor: pointer;
   touch-action: manipulation;
 }
 input[type='color'] {
   appearance: none;
   -webkit-appearance: none;
-  width: 36px;
-  height: 36px;
+  width: 30px;
+  height: 30px;
   padding: 0;
   border: none;
   border-radius: 50%;

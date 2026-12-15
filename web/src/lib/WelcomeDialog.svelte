@@ -96,8 +96,8 @@
     align-self: flex-start;
   }
   .lang button {
-    padding: 4px 12px;
-    font-size: 0.85rem;
+    padding: 4px 8px;
+    font-size: 0.8rem;
     color: var(--label-2);
   }
   .lang button.on {

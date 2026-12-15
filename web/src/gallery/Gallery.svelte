@@ -189,8 +189,15 @@
     font-weight: 550;
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
     touch-action: manipulation;
+  }
+  a.btn {
+    position: relative;
+  }
+  a.btn::after {
+    content: '';
+    position: absolute;
+    inset: min(0px, calc((100% - 44px) / 2)) 0;
   }
   button.sel {
     background: var(--tint-2);
