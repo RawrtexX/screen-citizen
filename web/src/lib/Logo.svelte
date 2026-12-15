@@ -4,7 +4,7 @@
 </script>
 
 <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden="true">
-  <rect x="5" y="7" width="54" height="50" rx="11" fill="#17191c" stroke="#ffffff" stroke-opacity=".12" />
+  <rect x="5" y="7" width="54" height="50" rx="11" fill="#17191c" />
   <rect x="14.60" y="46.40" width="6.8" height="4.1" rx="1" class="seg" opacity="1" />
   <rect x="14.60" y="40.85" width="6.8" height="4.1" rx="1" class="seg" opacity="1" />
   <rect x="14.60" y="35.30" width="6.8" height="4.1" rx="1" class="seg" opacity="0.14" />

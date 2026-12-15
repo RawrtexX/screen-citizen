@@ -5,9 +5,7 @@
     <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1f23"/><stop offset="1" stop-color="#101214"/></linearGradient>
   </defs>
   <rect width="64" height="64" rx="14.3" fill="url(#bg)"/>
-  <rect x=".5" y=".5" width="63" height="63" rx="13.8" fill="none" stroke="#fff" stroke-opacity=".07"/>
-  <rect x="11" y="12" width="42" height="40" rx="8" fill="url(#glass)" stroke="#fff" stroke-opacity=".1"/>
-  <rect x="15" y="13" width="34" height="1" rx=".5" fill="#fff" fill-opacity=".08"/>
+  <rect x="11" y="12" width="42" height="40" rx="8" fill="url(#glass)"/>
   <rect x="19.30" y="42.70" width="5.4" height="3.3" rx="1" fill="#ff9a2e" opacity="1"/>
   <rect x="19.30" y="38.25" width="5.4" height="3.3" rx="1" fill="#ff9a2e" opacity="1"/>
   <rect x="19.30" y="33.80" width="5.4" height="3.3" rx="1" fill="#ff9a2e" opacity="0.14"/>
