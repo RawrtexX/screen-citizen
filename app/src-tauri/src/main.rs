@@ -3,10 +3,14 @@
 //!
 //! Unter Windows bekommt das Fenster den Stil `WS_EX_NOACTIVATE`: Antippen soll dem Spiel
 //! nicht den Fokus wegnehmen, sonst landen die Tastendrücke im Panel statt in Star Citizen.
+//!
+//! Position, Größe, Monitor und Vollbild des Fensters werden beim Beenden gespeichert und beim
+//! nächsten Start wiederhergestellt. Fehlt der Monitor inzwischen, öffnet es auf dem Hauptmonitor.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
+use tauri_plugin_window_state::StateFlags;
 
 fn main() {
     tracing_subscriber::fmt()
@@ -16,6 +20,12 @@ fn main() {
         .init();
 
     tauri::Builder::default()
+        // Sichtbarkeit nicht merken: das Panel soll beim Start immer erscheinen.
+        .plugin(
+            tauri_plugin_window_state::Builder::default()
+                .with_state_flags(StateFlags::all() & !StateFlags::VISIBLE)
+                .build(),
+        )
         .setup(|app| {
             let config = sc_server::Config::new();
             let ports = (config.port, config.local_port);
