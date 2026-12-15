@@ -173,3 +173,31 @@ fn snub_ship_inside_carrier() {
     s.feed(&n("You have left the channel 'RSI Constellation Mk V Centaurus : TestPilot'."));
     assert!(s.ship.is_none());
 }
+
+/// Tempo messen: `SC_GAME_LOG=Pfad cargo test --release -p sc-server bench_feed -- --ignored --nocapture`
+#[test]
+#[ignore]
+fn bench_feed() {
+    let path = std::env::var("SC_GAME_LOG").expect("SC_GAME_LOG setzen");
+    let text = String::from_utf8_lossy(&std::fs::read(path).unwrap()).into_owned();
+    // Wie im Betrieb: in Häppchen von 64 KiB an Zeilengrenzen.
+    let mut chunks = Vec::new();
+    let mut rest = text.as_str();
+    while !rest.is_empty() {
+        let mut end = rest.len().min(64 * 1024);
+        while !rest.is_char_boundary(end) {
+            end += 1;
+        }
+        let cut = rest[..end].rfind('\n').map(|i| i + 1).unwrap_or(end);
+        chunks.push(&rest[..cut]);
+        rest = &rest[cut..];
+    }
+    let t = std::time::Instant::now();
+    let mut s = GameState::default();
+    for c in &chunks {
+        s.feed(c);
+    }
+    let el = t.elapsed();
+    let mb = text.len() as f64 / 1_048_576.0;
+    println!("BENCH {mb:.1} MiB in {:.1} ms = {:.0} MiB/s, {} Ereignisse", el.as_secs_f64() * 1000.0, mb / el.as_secs_f64(), s.events.len());
+}

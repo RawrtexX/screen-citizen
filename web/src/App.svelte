@@ -2,24 +2,19 @@
   import { Api, Connection, resolveToken, themeVars, type ConnectionState } from './lib/api';
   import type { Button, Info, Layout, LayoutSummary } from './lib/types';
   import GridGroup from './lib/GridGroup.svelte';
+  import Lazy from './lib/Lazy.svelte';
+  import { lazy, preloadLazy } from './lib/lazy';
   import PowerPanel from './lib/PowerPanel.svelte';
-  import PowerEditor from './lib/PowerEditor.svelte';
   import { lang, t } from './lib/i18n.svelte';
   import { firstFree, placeAll } from './lib/grid';
   import { powerTemplate } from './lib/power';
-  import ConnectDialog from './lib/ConnectDialog.svelte';
-  import KeybindDialog from './lib/KeybindDialog.svelte';
-  import WelcomeDialog from './lib/WelcomeDialog.svelte';
   import TimerWidget from './lib/TimerWidget.svelte';
   import NotesWidget from './lib/NotesWidget.svelte';
   import ChecklistWidget from './lib/ChecklistWidget.svelte';
-  import WidgetEditor from './lib/WidgetEditor.svelte';
   import Icon from './lib/Icon.svelte';
   import Logo from './lib/Logo.svelte';
   import type { Widget } from './lib/types';
   import type { KeybindAction } from './lib/types';
-  import ButtonEditor from './lib/ButtonEditor.svelte';
-  import ShipPicker from './lib/ShipPicker.svelte';
   import { applyShip, findShip, sameShip, shipLabel } from './lib/ships';
   import type { PowerModule } from './lib/types';
   import { allIds, copyLayout, move, newButton, newGroup, newPage, uniqueId } from './lib/editor';
@@ -28,9 +23,6 @@
   import TradeWidget from './lib/TradeWidget.svelte';
   import MiningWidget from './lib/MiningWidget.svelte';
   import LoadoutWidget from './lib/LoadoutWidget.svelte';
-  import SettingsDialog from './lib/SettingsDialog.svelte';
-  import LibraryDialog from './lib/LibraryDialog.svelte';
-  import ShareDialog from './lib/ShareDialog.svelte';
   import type { GameState } from './lib/types';
   import { shipClassOf } from './lib/game';
   import { applyWakeLock, dimOpacity, feedback, prefs } from './lib/prefs.svelte';
@@ -340,6 +332,7 @@
     api.info().then((i) => (info = i)).catch(() => {});
     api.gameStatus().then((s) => (gameFound = s.mode === 'off' ? null : !!s.logPath)).catch(() => {});
     loadLayouts();
+    preloadLazy();
   });
 
   /** Schiff, nach dem sich das Farbthema richtet: erkannt, sonst das erste im Layout eingetragene. */
@@ -450,7 +443,7 @@
         {#each draft.ships ?? [] as cls, i (cls)}
           <span class="chip">{findShip(cls)?.name ?? cls} <button onclick={() => draft!.ships!.splice(i, 1)} title="✕">✕</button></span>
         {/each}
-        <ShipPicker onpick={(s) => addLayoutShip(s.class)} current={detected ?? null} label={t('shipAdd')} />
+        <Lazy load={lazy.shipPicker} onpick={(s: { class: string }) => addLayoutShip(s.class)} current={detected ?? null} label={t('shipAdd')} />
       </div>
       <p class="hint">{t('layoutShipsHint')}</p>
       {#if page}
@@ -496,7 +489,7 @@
           {:else if group.title}<h2>{group.title}</h2>{/if}
           {#if group.power}
             {#if draft}
-              <PowerEditor module={group.power} takenIds={() => allIds(draft!)} ship={detected ?? findShip(draft.ships?.[0]) ?? null} />
+              <Lazy load={lazy.powerEditor} module={group.power} takenIds={() => allIds(draft!)} ship={detected ?? findShip(draft.ships?.[0]) ?? null} />
             {:else}
               {#if group.power.auto}
                 {@const src = detected ?? findShip(shown.ships?.[0])}
@@ -509,7 +502,7 @@
           {/if}
           {#if group.widget}
             {#if draft}
-              <WidgetEditor widget={group.widget} />
+              <Lazy load={lazy.widgetEditor} widget={group.widget} />
             {:else if group.widget.type === 'timer'}
               <TimerWidget presets={group.widget.presets} onnotify={notify} />
             {:else if group.widget.type === 'notes'}
@@ -546,7 +539,7 @@
   {#if toast}<div class="toast" role="status">{toast}</div>{/if}
   {#if draft && page && selected && page.groups[selected.g]?.buttons[selected.b]}
     {@const list = page.groups[selected.g].buttons}
-    <ButtonEditor
+    <Lazy load={lazy.buttonEditor}
       button={list[selected.b]}
       actions={gameActions}
       onclose={() => {
@@ -557,7 +550,7 @@
         list.splice(selected!.b, 1);
         selected = null;
       }}
-      onmove={(d) => {
+      onmove={(d: number) => {
         const to = Math.max(0, Math.min(list.length - 1, selected!.b + d));
         move(list, selected!.b, d);
         selected = { g: selected!.g, b: to };
@@ -565,10 +558,10 @@
     />
   {/if}
   {#if showSettings && api}
-    <SettingsDialog
+    <Lazy load={lazy.settings}
       {api}
       {info}
-      oninfo={(i) => (info = i)}
+      oninfo={(i: Info) => (info = i)}
       onclose={() => {
         showSettings = false;
         api.gameStatus().then((s) => (gameFound = s.mode === 'off' ? null : !!s.logPath)).catch(() => {});
@@ -576,11 +569,11 @@
     />
   {/if}
   {#if showLibrary && api}
-    <LibraryDialog
+    <Lazy load={lazy.library}
       {api}
       taken={summaries.map((s) => s.id)}
       onclose={() => (showLibrary = false)}
-      onadded={async (id, name) => {
+      onadded={async (id: string, name: string) => {
         showLibrary = false;
         await loadLayouts();
         await selectLayout(id);
@@ -589,12 +582,12 @@
     />
   {/if}
   {#if showShare && draft}
-    <ShareDialog layout={$state.snapshot(draft) as Layout} onclose={() => (showShare = false)} />
+    <Lazy load={lazy.share} layout={$state.snapshot(draft) as Layout} onclose={() => (showShare = false)} />
   {/if}
   <div class="dim" style:opacity={dimOpacity(prefs)} aria-hidden="true"></div>
   {#if prefs.night}<div class="night" aria-hidden="true"></div>{/if}
   {#if showWelcome}
-    <WelcomeDialog
+    <Lazy load={lazy.welcome}
       {gameFound}
       onsettings={() => (showSettings = true)}
       onclose={closeWelcome}
@@ -604,7 +597,7 @@
     />
   {/if}
   {#if showKeys && api}
-    <KeybindDialog
+    <Lazy load={lazy.keybinds}
       {api}
       onclose={() => (showKeys = false)}
       ondone={async () => {
@@ -612,7 +605,7 @@
       }}
     />
   {/if}
-  {#if showConnect && api}<ConnectDialog {api} {info} onclose={() => (showConnect = false)} />{/if}
+  {#if showConnect && api}<Lazy load={lazy.connect} {api} {info} onclose={() => (showConnect = false)} />{/if}
 {/if}
 
 <style>

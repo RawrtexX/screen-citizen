@@ -1,4 +1,4 @@
-import '@fontsource-variable/inter';
+import '../fonts.css';
 import { mount } from 'svelte';
 import Gallery from './Gallery.svelte';
 import '../app.css';

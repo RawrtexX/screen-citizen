@@ -90,6 +90,30 @@ async fn api_requires_token_and_sends_security_headers() {
 }
 
 #[tokio::test]
+async fn web_files_are_cached_and_compressed() {
+    let srv = start_test_server(false).await;
+    let get = |path: &str, extra: &str| {
+        let (base, path, extra) = (srv.base.clone(), path.to_string(), extra.to_string());
+        async move { raw_get(tokio::net::TcpStream::connect(&base).await.unwrap(), &base, &path, &extra).await }
+    };
+    let (status, head, _) = get("/", "").await;
+    assert_eq!(status, 200);
+    assert!(head.contains("cache-control: no-cache"), "{head}");
+    let etag = head.lines().find_map(|l| l.strip_prefix("etag: ")).expect("ETag fehlt").to_string();
+    // Unverändert: 304 ohne Inhalt.
+    let (status, _, body) = get("/", &format!("If-None-Match: {etag}\r\n")).await;
+    assert_eq!(status, 304);
+    assert!(body.is_empty());
+    // Dateien mit Hash im Namen bleiben im Browser.
+    if let Some(js) = WebAssets::iter().find(|p| p.starts_with("assets/") && p.ends_with(".js")) {
+        let (status, head, _) = get(&format!("/{js}"), "Accept-Encoding: gzip, br\r\n").await;
+        assert_eq!(status, 200);
+        assert!(head.contains("immutable"), "{head}");
+        assert!(head.contains("content-encoding: gzip"), "{head}");
+    }
+}
+
+#[tokio::test]
 async fn brute_force_is_throttled() {
     let srv = start_test_server(false).await;
     for _ in 0..security::MAX_FAILS {

@@ -202,6 +202,7 @@ pub async fn start_with_token(
     let app = router(state.clone());
 
     let mut tasks = Vec::new();
+    tokio::task::spawn_blocking(precompress_web);
     let local_app = app.clone().into_make_service_with_connect_info::<SocketAddr>();
     tasks.push(tokio::spawn(async move { axum::serve(local_listener, local_app).await }));
 
@@ -478,21 +479,97 @@ async fn qr_svg(State(state): State<Arc<AppState>>) -> Response {
     }
 }
 
-async fn static_file(uri: Uri) -> Response {
-    let path = uri.path().trim_start_matches('/');
-    let path = if path.is_empty() { "index.html" } else { path };
-    let file = WebAssets::get(path).or_else(|| WebAssets::get("index.html"));
-    match file {
-        Some(f) => {
-            let mime = f.metadata.mimetype().to_string();
-            ([(header::CONTENT_TYPE, mime)], f.data).into_response()
+/// Gepackte Fassungen der eingebauten Dateien, beim ersten Abruf erzeugt.
+static GZIP_CACHE: std::sync::LazyLock<std::sync::Mutex<std::collections::HashMap<String, axum::body::Bytes>>> =
+    std::sync::LazyLock::new(Default::default);
+
+fn compressible(mime: &str) -> bool {
+    mime.starts_with("text/")
+        || mime.contains("javascript")
+        || mime.contains("json")
+        || mime.contains("svg")
+        || mime.contains("manifest")
+}
+
+fn gzip(path: &str, data: &[u8]) -> axum::body::Bytes {
+    use std::io::Write;
+    let mut cache = GZIP_CACHE.lock().unwrap();
+    cache
+        .entry(path.to_string())
+        .or_insert_with(|| {
+            let mut enc = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::best());
+            let _ = enc.write_all(data);
+            axum::body::Bytes::from(enc.finish().unwrap_or_default())
+        })
+        .clone()
+}
+
+/// Packt alle Textdateien vorab (im Hintergrund beim Start), damit schon der erste
+/// Seitenaufruf nicht auf das Packen warten muss.
+fn precompress_web() {
+    for path in WebAssets::iter() {
+        if let Some(f) = WebAssets::get(&path) {
+            if compressible(f.metadata.mimetype()) && f.data.len() > 1024 {
+                gzip(&path, &f.data);
+            }
         }
-        None => (
-            StatusCode::NOT_FOUND,
-            "Web-Oberfläche fehlt. Bitte zuerst im Ordner web/ `npm run build` ausführen.",
-        )
-            .into_response(),
     }
+}
+
+/// Liefert die Web-Oberfläche. Dateien unter `assets/` tragen einen Inhalts-Hash im Namen
+/// und dürfen dauerhaft im Browser bleiben; `index.html` wird jedes Mal kurz nachgefragt
+/// (ETag, Antwort 304 ohne Inhalt, wenn sich nichts geändert hat). Text wird gepackt (gzip).
+async fn static_file(uri: Uri, headers: axum::http::HeaderMap) -> Response {
+    let path = uri.path().trim_start_matches('/');
+    let mut path = if path.is_empty() { "index.html" } else { path };
+    let file = match WebAssets::get(path) {
+        Some(f) => f,
+        None => match WebAssets::get("index.html") {
+            Some(f) => {
+                path = "index.html";
+                f
+            }
+            None => {
+                return (
+                    StatusCode::NOT_FOUND,
+                    "Web-Oberfläche fehlt. Bitte zuerst im Ordner web/ `npm run build` ausführen.",
+                )
+                    .into_response()
+            }
+        },
+    };
+    let etag = format!(
+        "\"{}\"",
+        file.metadata.sha256_hash()[..12].iter().map(|b| format!("{b:02x}")).collect::<String>()
+    );
+    let cache = if path.starts_with("assets/") { "public, max-age=31536000, immutable" } else { "no-cache" };
+    let mut res_headers = axum::http::HeaderMap::new();
+    res_headers.insert(header::CACHE_CONTROL, HeaderValue::from_static(cache));
+    res_headers.insert(header::VARY, HeaderValue::from_static("accept-encoding"));
+    if let Ok(v) = HeaderValue::from_str(&etag) {
+        res_headers.insert(header::ETAG, v);
+    }
+    let not_modified = headers
+        .get(header::IF_NONE_MATCH)
+        .and_then(|v| v.to_str().ok())
+        .is_some_and(|v| v.split(',').any(|t| t.trim() == etag));
+    if not_modified {
+        return (StatusCode::NOT_MODIFIED, res_headers).into_response();
+    }
+    let mime = file.metadata.mimetype().to_string();
+    let wants_gzip = headers
+        .get(header::ACCEPT_ENCODING)
+        .and_then(|v| v.to_str().ok())
+        .is_some_and(|v| v.split(',').any(|e| e.trim().starts_with("gzip")));
+    if let Ok(v) = HeaderValue::from_str(&mime) {
+        res_headers.insert(header::CONTENT_TYPE, v);
+    }
+    if wants_gzip && compressible(&mime) && file.data.len() > 1024 {
+        res_headers.insert(header::CONTENT_ENCODING, HeaderValue::from_static("gzip"));
+        let body = gzip(path, &file.data);
+        return (res_headers, body).into_response();
+    }
+    (res_headers, file.data).into_response()
 }
 
 #[cfg(test)]
