@@ -125,6 +125,11 @@
       <label class="slider">{t('setBrightness')} <input type="range" min="30" max="100" step="5" value={prefs.brightness} oninput={(e) => set('brightness', Number(e.currentTarget.value))} /> <span>{prefs.brightness} %</span></label>
       <label class="sw"><input type="checkbox" checked={prefs.night} onchange={(e) => set('night', e.currentTarget.checked)} /> {t('setNight')}</label>
       <div class="row lang">
+        {t('setShape')}:
+        <button class:sel={prefs.shape === 'mfd'} onclick={() => set('shape', 'mfd')}>{t('setShapeMfd')}</button>
+        <button class:sel={prefs.shape === 'round'} onclick={() => set('shape', 'round')}>{t('setShapeRound')}</button>
+      </div>
+      <div class="row lang">
         {t('language')}:
         <button class:sel={lang() === 'de'} onclick={() => setLang('de')}>Deutsch</button>
         <button class:sel={lang() === 'en'} onclick={() => setLang('en')}>English</button>

@@ -279,3 +279,39 @@ code {
 ::-webkit-scrollbar-track {
   background: transparent;
 }
+
+/*
+ * Form „MFD“: harte Kanten und abgeschrägte Ecken wie die Bildschirme im Cockpit.
+ * Schaltet die Rundungen ab und schneidet Flächen oben links und unten rechts schräg an.
+ */
+html.shape-mfd {
+  --radius: 0px !important;
+  --r-sm: 0px;
+  --r-lg: 0px;
+  --cut: 14px;
+}
+html.shape-mfd *,
+html.shape-mfd *::before,
+html.shape-mfd *::after {
+  border-radius: 0 !important;
+}
+html.shape-mfd :is(button, input, select, textarea, .btn, .tab, .chip, .stat, .events, .shipcard, .card, .value, .msg, .setup, nav, .cols > section, .dialog section, .col, .routes > *, .parts > *, .top > *) {
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+}
+html.shape-mfd :is(.chip, .tab, kbd, input[type='checkbox'], input[type='range'], .pm, .icon) {
+  --cut: 7px;
+}
+html.shape-mfd :is(input[type='range'], input[type='checkbox'], input[type='radio']) {
+  clip-path: none;
+}
+html.shape-mfd .dialog {
+  --cut: 18px;
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+}
+/* Leuchtende Eckmarke wie auf den MFDs. */
+html.shape-mfd :is(.btn, .stat, .shipcard, .card, .dialog) {
+  background-image:
+    linear-gradient(135deg, transparent calc(var(--cut) * 0.707), var(--accent) calc(var(--cut) * 0.707) calc(var(--cut) * 0.707 + 2.5px), transparent calc(var(--cut) * 0.707 + 2.5px)),
+    linear-gradient(315deg, transparent calc(var(--cut) * 0.707), color-mix(in srgb, var(--accent) 45%, transparent) calc(var(--cut) * 0.707) calc(var(--cut) * 0.707 + 1.5px), transparent calc(var(--cut) * 0.707 + 1.5px));
+  background-repeat: no-repeat;
+}
