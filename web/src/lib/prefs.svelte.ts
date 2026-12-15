@@ -9,8 +9,6 @@ export interface Prefs {
   /** Helligkeit 30–100 %. */
   brightness: number;
   night: boolean;
-  /** Form der Flächen: rund (Apple) oder MFD (abgeschrägte Ecken wie im Spiel). */
-  shape: 'round' | 'mfd';
 }
 
 const KEY = 'sc-prefs';
@@ -23,7 +21,6 @@ export const DEFAULT_PREFS: Prefs = {
   autoReset: true,
   brightness: 100,
   night: false,
-  shape: 'round',
 };
 
 export function parsePrefs(raw: string | null): Prefs {
@@ -33,7 +30,6 @@ export function parsePrefs(raw: string | null): Prefs {
     for (const k of Object.keys(DEFAULT_PREFS) as (keyof Prefs)[]) {
       if (typeof p[k] === typeof DEFAULT_PREFS[k]) (out as Record<string, unknown>)[k] = p[k];
     }
-    if (out.shape !== 'round' && out.shape !== 'mfd') out.shape = 'round';
     out.brightness = Math.max(30, Math.min(100, Math.round(out.brightness)));
     return out;
   } catch {

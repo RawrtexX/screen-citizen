@@ -322,9 +322,6 @@
   // Frachtraum des Schiffs für den Handelsrechner.
   let shipCargo = $state<number | null>(null);
   $effect(() => {
-    document.documentElement.classList.toggle('shape-mfd', prefs.shape === 'mfd');
-  });
-  $effect(() => {
     const cls = shipClass ?? shown?.ships?.[0] ?? null;
     cargoOf(cls).then((c) => (shipCargo = c));
   });
