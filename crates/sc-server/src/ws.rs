@@ -139,10 +139,9 @@ fn handle(
                     spawn_press(state, b, ms)
                 }
                 PressMode::Hold => {
-                    let key = (layout, button);
-                    if !held.contains_key(&key) {
+                    if let std::collections::hash_map::Entry::Vacant(e) = held.entry((layout, button)) {
                         combo_down(state.backend.as_ref(), &b.key).map_err(|e| e.to_string())?;
-                        held.insert(key, b);
+                        e.insert(b);
                     }
                 }
             }

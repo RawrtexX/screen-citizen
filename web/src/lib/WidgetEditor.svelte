@@ -23,8 +23,10 @@
         if (widget.type === 'checklist') widget.items = (e.currentTarget as HTMLTextAreaElement).value.split('\n').map((s) => s.slice(0, 120)).filter((s) => s.trim()).slice(0, 40);
       }}
     ></textarea>
-  {:else}
+  {:else if widget.type === 'notes'}
     <p class="hint">{t('notesHint')}</p>
+  {:else}
+    <p class="hint">{t('widgetNoSettings')}</p>
   {/if}
 </div>
 

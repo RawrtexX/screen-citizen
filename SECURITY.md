@@ -12,6 +12,10 @@ auf diesem PC Tasten drücken. Diese Seite beschreibt, wie das abgesichert ist u
 
 Mit `--localhost-only` gibt es nur den zweiten Zugang.
 
+Für das **Stream-Overlay** (OBS-Browserquelle) gibt es einen zweiten, eigenen Schlüssel
+(`overlay-token.txt`). Er öffnet nur die WebSocket-Verbindung im Nur-Lesen-Modus: Tastendrücke,
+Layouts und alle anderen Schnittstellen bleiben gesperrt. Erneuern in den Einstellungen.
+
 ## Maßnahmen
 
 - **TLS 1.3 only** (rustls mit aws-lc-rs). TLS 1.2 und älter werden abgelehnt.
@@ -40,7 +44,12 @@ Mit `--localhost-only` gibt es nur den zweiten Zugang.
 - **Tasten-Import sicher**: Die `actionmaps.xml` wird nur gelesen, ohne DTD/Entitäten (kein XXE),
   höchstens 4 MiB. Die `Game.log` wird nur gelesen.
 - **Grenzen für Layouts**: höchstens 200 Layouts zu je 256 KiB, Dateinamen nur `a–z 0–9 - _`.
-- **Keine Verbindung ins Internet**, keine Telemetrie, kein Konto. Es werden keine persönlichen Daten erhoben.
+- **Keine Verbindung ins Internet** durch den Server, keine Telemetrie, kein Konto. Es werden keine
+  persönlichen Daten erhoben. Einzige Ausnahme: Die Werkzeuge „Handel“ und „Mining“ laden im Browser
+  öffentliche Preise von `https://api.uexcorp.uk` (ohne Schlüssel, ohne Daten über dich). Die
+  Content-Security-Policy erlaubt nur diese eine fremde Adresse.
+- **Makros begrenzt**: höchstens 20 Schritte, 30 Sekunden, nur Tasten aus der Layout-Datei; ein
+  laufendes Makro startet nicht doppelt.
 - **Kein Eingriff ins Spiel**: kein Lesen des Spielspeichers, keine Injektion.
 
 ## Dateien
@@ -53,6 +62,8 @@ Im Datenordner (Windows: `%APPDATA%\Screen Citizen\config`):
 | `tls/key.der` | privater TLS-Schlüssel |
 | `tls/cert.der`, `tls/hosts.txt` | Zertifikat und Adressen, für die es gilt |
 | `layouts/*.json` | Layouts |
+| `overlay-token.txt` | Nur-Lesen-Schlüssel für das Stream-Overlay |
+| `settings.json` | gewählter Spielordner |
 
 Der Ordner liegt im Benutzerprofil und ist nur für den eigenen Windows-Benutzer lesbar.
 

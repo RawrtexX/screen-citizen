@@ -24,6 +24,17 @@
   import type { PowerModule } from './lib/types';
   import { allIds, copyLayout, move, newButton, newGroup, newPage, uniqueId } from './lib/editor';
   import { MFD_THEMES, effectiveTheme, mfdById, mfdForShip } from './lib/mfd';
+  import LogWidget from './lib/LogWidget.svelte';
+  import TradeWidget from './lib/TradeWidget.svelte';
+  import MiningWidget from './lib/MiningWidget.svelte';
+  import LoadoutWidget from './lib/LoadoutWidget.svelte';
+  import SettingsDialog from './lib/SettingsDialog.svelte';
+  import LibraryDialog from './lib/LibraryDialog.svelte';
+  import ShareDialog from './lib/ShareDialog.svelte';
+  import type { GameState } from './lib/types';
+  import { shipClassOf } from './lib/game';
+  import { applyWakeLock, dimOpacity, feedback, prefs } from './lib/prefs.svelte';
+  import { cargoOf } from './lib/loadouts';
 
   const token = resolveToken(location.search, localStorage);
   // Schlüssel nicht sichtbar in der Adresszeile stehen lassen.
@@ -41,6 +52,12 @@
   let showConnect = $state(false);
   let showKeys = $state(false);
   let showWelcome = $state(!localStorage.getItem('sc-welcomed'));
+  let showSettings = $state(false);
+  let showLibrary = $state(false);
+  let showShare = $state(false);
+  /** Erhöht sich, wenn Anzeigen (Power, Schalter) zurückgesetzt werden: Module laden neu. */
+  let resetCount = $state(0);
+  let gameFound = $state<boolean | null>(null);
   function closeWelcome() {
     showWelcome = false;
     localStorage.setItem('sc-welcomed', '1');
@@ -70,19 +87,67 @@
     toastTimer = setTimeout(() => (toast = null), 4000);
   }
 
-  // Schiff aus der Game.log (Klassenname) und die passenden Energiewerte.
-  let shipClass = $state<string | null>(null);
+  // Spielgeschehen aus der Game.log: Schiff (Klassenname), Ereignisse, Statistik.
+  let game = $state<GameState | null>(null);
+  const shipClass = $derived(shipClassOf(game?.ship));
   const detected = $derived(findShip(shipClass));
+  /** Zuletzt gesehenes Ereignis, damit nur neue Ereignisse etwas auslösen. */
+  let lastEvent: string | null = null;
+  let contextApplied = false;
 
-  function onShip(cls: string | null) {
-    const changed = cls !== shipClass;
-    shipClass = cls;
-    if (!cls || !changed) return;
-    notify(t('shipDetected', { ship: shipLabel(cls) }));
-    // Passendes Layout öffnen, aber nicht mitten im Bearbeiten.
-    // Layouts in der eingestellten Sprache zuerst.
-    const match = [...visibleSummaries, ...summaries].find((s) => s.ships?.some((c) => sameShip(cls, c)));
-    if (match && !draft && match.id !== layout?.id) selectLayout(match.id);
+  const eventKey = (e: { time: string; kind: string; detail: string }) => `${e.time}|${e.kind}|${e.detail}`;
+
+  function onGame(g: GameState) {
+    const first = game === null;
+    const prevCls = shipClassOf(game?.ship);
+    const wasAboard = !!game?.ship;
+    game = g;
+    if (g.logPath) gameFound = true;
+    const cls = shipClassOf(g.ship);
+
+    // Neue Ereignisse seit dem letzten Stand (neueste zuerst).
+    const fresh: string[] = [];
+    for (const e of g.events) {
+      if (eventKey(e) === lastEvent) break;
+      fresh.push(e.kind);
+    }
+    lastEvent = g.events[0] ? eventKey(g.events[0]) : null;
+    if (first) return applyContext();
+
+    // Tod oder Schiff verloren: neues Schiff kommt mit Grundeinstellungen.
+    if (prefs.autoReset && fresh.some((k) => k === 'death' || k === 'shipLost')) {
+      resetAll();
+      notify(t('autoResetDone'));
+    }
+    if (cls && cls !== prevCls) {
+      notify(t('shipDetected', { ship: shipLabel(cls) }));
+      switchForShip(cls);
+    } else if (!g.ship && wasAboard) {
+      switchToFoot();
+    }
+  }
+
+  /** Layouts in der eingestellten Sprache zuerst. */
+  function preferred() {
+    return [...visibleSummaries, ...summaries];
+  }
+  function autoSelect(id: string | undefined) {
+    if (!prefs.autoLayout || !id || draft || id === layout?.id) return;
+    const s = summaries.find((x) => x.id === id);
+    selectLayout(id);
+    if (s && contextApplied) notify(t('autoSwitched', { name: s.name }));
+  }
+  function switchForShip(cls: string) {
+    autoSelect(preferred().find((s) => s.ships?.some((c) => sameShip(cls, c)))?.id);
+  }
+  function switchToFoot() {
+    autoSelect(preferred().find((s) => s.onFoot)?.id);
+  }
+  /** Nach dem Laden: Layout passend zum aktuellen Stand im Spiel. */
+  function applyContext() {
+    if (!game || !summaries.length || contextApplied) return;
+    if (shipClass) switchForShip(shipClass);
+    contextApplied = true;
   }
 
   /** Power-Modul mit den Werten des erkannten (oder im Layout eingetragenen) Schiffs. */
@@ -98,7 +163,7 @@
     if (!draft.ships.includes(cls)) draft.ships.push(cls);
   }
 
-  const connection = token ? new Connection(token, (s) => (conn = s), notify, onShip) : null;
+  const connection = token ? new Connection(token, (s) => (conn = s), notify, onGame) : null;
 
   async function loadLayouts() {
     if (!api) return;
@@ -110,6 +175,7 @@
       const preferred = lang() === 'en' ? 'standard-en' : 'standard';
       const id = (summaries.find((s) => s.id === wanted) ?? summaries.find((s) => s.id === preferred) ?? summaries.find((s) => s.id === 'standard') ?? summaries[0])?.id;
       if (id) await selectLayout(id);
+      applyContext();
     } catch (e) {
       notify(`${t('layoutsFailed')}: ${e}`);
     }
@@ -132,6 +198,7 @@
       notify(t('noConnection'));
       return;
     }
+    feedback(!!b.then?.length);
     if (b.toggle) {
       const k = `${layout.id}/${b.id}`;
       toggles[k] = !toggles[k];
@@ -244,9 +311,34 @@
     localStorage.setItem('sc-toggles', JSON.stringify(toggles));
   }
 
+  /** Alle Anzeigen zurück auf Anfang: Schalter und Energieverteilung aller Layouts. */
+  function resetAll() {
+    for (const k of Object.keys(toggles)) delete toggles[k];
+    localStorage.setItem('sc-toggles', JSON.stringify(toggles));
+    for (const k of Object.keys(localStorage)) if (k.startsWith('sc-power/')) localStorage.removeItem(k);
+    resetCount++;
+  }
+
+  // Frachtraum des Schiffs für den Handelsrechner.
+  let shipCargo = $state<number | null>(null);
+  $effect(() => {
+    const cls = shipClass ?? shown?.ships?.[0] ?? null;
+    cargoOf(cls).then((c) => (shipCargo = c));
+  });
+
+  // Bildschirm anlassen (muss nach dem Zurückkehren zur Seite neu angefordert werden).
+  $effect(() => {
+    const on = prefs.wakeLock;
+    applyWakeLock(on);
+    const again = () => applyWakeLock(on);
+    document.addEventListener('visibilitychange', again);
+    return () => document.removeEventListener('visibilitychange', again);
+  });
+
   $effect(() => {
     if (!api) return;
     api.info().then((i) => (info = i)).catch(() => {});
+    api.gameStatus().then((s) => (gameFound = s.mode === 'off' ? null : !!s.logPath)).catch(() => {});
     loadLayouts();
   });
 
@@ -281,11 +373,18 @@
       aria-label={t('shipLayout')}
       disabled={!!draft}
       value={layout?.id}
-      onchange={(e) => selectLayout((e.currentTarget as HTMLSelectElement).value)}
+      onchange={(e) => {
+        const el = e.currentTarget as HTMLSelectElement;
+        if (el.value === '__add') {
+          el.value = layout?.id ?? '';
+          showLibrary = true;
+        } else selectLayout(el.value);
+      }}
     >
       {#each visibleSummaries as s (s.id)}
         <option value={s.id}>{s.name}</option>
       {/each}
+      <option value="__add">＋ {t('addLayout')} …</option>
     </select>
     <nav>
       {#each shown?.pages ?? [] as p (p.id)}
@@ -303,7 +402,8 @@
         <button class="icon" title={t('importKeys')} aria-label={t('importKeys')} onclick={() => (showKeys = true)}><Icon name="keyboard" size={20} /></button>
       {/if}
       <button class="icon" title={t('connectDevice')} aria-label={t('connectDevice')} onclick={() => (showConnect = true)}><Icon name="connect" size={20} /></button>
-      <button class="icon" title={t('help')} aria-label={t('help')} onclick={() => (showWelcome = true)}><Icon name="help" size={20} /></button>
+      <button class="icon" title={t('settings')} aria-label={t('settings')} onclick={() => (showSettings = true)}><Icon name="settings" size={20} /></button>
+      <button class="icon optional" title={t('help')} aria-label={t('help')} onclick={() => (showWelcome = true)}><Icon name="help" size={20} /></button>
       <span class="dot {conn}" title={conn === 'online' ? t('connected') : conn === 'connecting' ? t('connecting') : t('disconnected')}></span>
     </div>
   </header>
@@ -362,11 +462,17 @@
           <button onclick={() => addWidget({ type: 'timer', presets: [{ label: '5 min', minutes: 5 }, { label: '15 min', minutes: 15 }, { label: '1 h', minutes: 60 }] }, t('newTimerGroup'))}>{t('addTimer')}</button>
           <button onclick={() => addWidget({ type: 'notes' }, t('newNotesGroup'))}>{t('addNotes')}</button>
           <button onclick={() => addWidget({ type: 'checklist', items: ['Flight Ready'] }, t('newChecklistGroup'))}>{t('addChecklist')}</button>
+          <button onclick={() => addWidget({ type: 'log' }, t('newLogGroup'))}>{t('addLog')}</button>
+          <button onclick={() => addWidget({ type: 'loadout' }, t('newLoadoutGroup'))}>{t('addLoadout')}</button>
+          <button onclick={() => addWidget({ type: 'trade' }, t('newTradeGroup'))}>{t('addTrade')}</button>
+          <button onclick={() => addWidget({ type: 'mining' }, t('newMiningGroup'))}>{t('addMining')}</button>
           <button onclick={removePage} disabled={draft.pages.length <= 1}>{t('deletePage')}</button>
         </div>
       {/if}
       <div class="fields">
         <button onclick={copyAsNewShip}>{t('copyAsShip')}</button>
+        <button onclick={() => (showShare = true)}>{t('share')}</button>
+        <label class="onfoot"><input type="checkbox" bind:checked={draft.onFoot} /> {t('onFootBadge')}</label>
         <button class="danger" onclick={deleteLayout}>{t('deleteLayout')}</button>
         <span class="spacer"></span>
         <button onclick={cancelEdit}>{t('discard')}</button>
@@ -396,7 +502,9 @@
                 {@const src = detected ?? findShip(shown.ships?.[0])}
                 <p class="autohint">{src ? t('powerAutoActive', { ship: src.name }) : t('noShip')}</p>
               {/if}
-              <PowerPanel module={effectivePower(group.power)} storageKey={`sc-power/${shown.id}/${group.power.id}`} send={sendId} />
+              {#key resetCount}
+                <PowerPanel module={effectivePower(group.power)} storageKey={`sc-power/${shown.id}/${group.power.id}`} send={sendId} />
+              {/key}
             {/if}
           {/if}
           {#if group.widget}
@@ -408,6 +516,14 @@
               <NotesWidget storageKey={`sc-notes/${shown.id}/${page.id}/${gi}`} />
             {:else if group.widget.type === 'checklist'}
               <ChecklistWidget items={group.widget.items} storageKey={`sc-check/${shown.id}/${page.id}/${gi}`} />
+            {:else if group.widget.type === 'log'}
+              <LogWidget {game} enabled={gameFound !== null || !!game} onsetup={() => (showSettings = true)} />
+            {:else if group.widget.type === 'trade'}
+              <TradeWidget storageKey={`sc-trade/${shown.id}/${page.id}/${gi}`} {shipCargo} />
+            {:else if group.widget.type === 'mining'}
+              <MiningWidget storageKey={`sc-mining/${shown.id}/${page.id}/${gi}`} />
+            {:else if group.widget.type === 'loadout'}
+              <LoadoutWidget shipClass={shipClass ?? shown.ships?.[0] ?? null} />
             {/if}
           {/if}
           {#if !group.power && !group.widget && (group.buttons.length || draft)}
@@ -448,8 +564,39 @@
       }}
     />
   {/if}
+  {#if showSettings && api}
+    <SettingsDialog
+      {api}
+      {info}
+      oninfo={(i) => (info = i)}
+      onclose={() => {
+        showSettings = false;
+        api.gameStatus().then((s) => (gameFound = s.mode === 'off' ? null : !!s.logPath)).catch(() => {});
+      }}
+    />
+  {/if}
+  {#if showLibrary && api}
+    <LibraryDialog
+      {api}
+      taken={summaries.map((s) => s.id)}
+      onclose={() => (showLibrary = false)}
+      onadded={async (id, name) => {
+        showLibrary = false;
+        await loadLayouts();
+        await selectLayout(id);
+        notify(t('importAdded', { name }));
+      }}
+    />
+  {/if}
+  {#if showShare && draft}
+    <ShareDialog layout={$state.snapshot(draft) as Layout} onclose={() => (showShare = false)} />
+  {/if}
+  <div class="dim" style:opacity={dimOpacity(prefs)} aria-hidden="true"></div>
+  {#if prefs.night}<div class="night" aria-hidden="true"></div>{/if}
   {#if showWelcome}
     <WelcomeDialog
+      {gameFound}
+      onsettings={() => (showSettings = true)}
       onclose={closeWelcome}
       onconnect={() => (showConnect = true)}
       onkeys={() => (showKeys = true)}
@@ -782,6 +929,29 @@
     border-radius: 999px;
     background: transparent;
     color: inherit;
+  }
+
+  /* ---------- Helligkeit und Nachtmodus: Ebenen über allem, lassen Tipps durch ---------- */
+  .dim,
+  .night {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    pointer-events: none;
+  }
+  .dim {
+    background: #000;
+    transition: opacity 200ms;
+  }
+  .night {
+    background: #ff2a1a;
+    mix-blend-mode: multiply;
+  }
+  .onfoot {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--label-2);
   }
 
   /* ---------- Sonstiges ---------- */

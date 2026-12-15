@@ -122,10 +122,27 @@ also kein Internet. Aktualisieren: `node scripts/update-ships.mjs`.
 ### Erkennung über die Game.log
 
 Der Server liest nur die Textdatei `Game.log`, die Star Citizen selbst schreibt (kein Zugriff
-auf den Spielspeicher, keine Änderung an Spieldateien). Gesucht wird in den üblichen Ordnern
-(`…\Roberts Space Industries\StarCitizen\LIVE`, `PTU`, `EPTU` auf den Laufwerken C bis F).
-Liegt das Spiel woanders: `--game-log "X:\Pfad\StarCitizen\LIVE\Game.log"`.
-Abschalten: `--no-game-log`.
+auf den Spielspeicher, keine Änderung an Spieldateien).
+
+**Spielordner finden:** Beim ersten Start sucht Screen Citizen auf allen Laufwerken nach
+`StarCitizen\LIVE` (bzw. `PTU`, `EPTU`, `HOTFIX`, `TECH-PREVIEW`): zuerst an den üblichen Orten
+(`Program Files\Roberts Space Industries`, `RSI`, `Games` …), dann bis zu drei Ordnerebenen tief.
+Wird nichts gefunden, sucht es jede Minute erneut und der Willkommensdialog bittet um den Ordner.
+In den **Einstellungen** (Zahnrad) lässt sich der Ordner jederzeit eintragen (z. B. `E:\RSI`,
+`D:\Games\StarCitizen` oder direkt `…\LIVE`); der Pfad wird in `settings.json` gespeichert und
+gilt auch für den Tasten-Import. Feste Datei: `--game-log …`, abschalten: `--no-game-log`.
+
+**Was erkannt wird** (Stand Spielversion 4.x): Einsteigen/Aussteigen über die Funkkanal-Meldungen
+(„You have joined channel '<Schiff> : <Besitzer>'“), Pilotensitz über Quantum-/Navigationszeilen,
+Tod, zerstörte Schiffe, Schutzzone, überwachter Raum, Gerichtsbarkeit, Aufträge und Ziele,
+Quantum-Ziel und Ankunft, Serverbeitritt. Das Panel zeigt das im Werkzeug „Spielgeschehen“ und
+nutzt es für den automatischen Layout-Wechsel.
+
+### Automatischer Layout-Wechsel
+
+Steigt man in ein Schiff, wechselt das Panel zum Layout, dessen `ships` das Schiff enthält.
+Steigt man aus, wechselt es zu einem Layout mit `"onFoot": true` (Vorlage „Zu Fuß“). Abschaltbar
+in den Einstellungen.
 
 ## Sprache
 
@@ -154,6 +171,44 @@ Eine Gruppe kann statt Knöpfen ein Werkzeug zeigen:
 ```
 
 Laufende Timer, Häkchen und Notizen speichert jedes Gerät selbst (im Browser).
+
+Weitere Werkzeuge ohne Einstellungen:
+
+| `type` | Zeigt |
+|---|---|
+| `log` | Spielgeschehen aus der Game.log: Schiff, Zonen, Spielzeit, Tode, Abschüsse, letzte Ereignisse |
+| `loadout` | Ausstattung und Werte des aktuellen Schiffs (Kraftwerk, Schilde, Waffen, Quantum …) |
+| `trade` | Beste Handelsrouten für Laderaum und Budget (Daten von UEX) |
+| `mining` | Wertvollste Erze, beste Raffinerien und Verkaufsorte (Daten von UEX) |
+
+`trade` und `mining` laden Preise direkt im Browser von der kostenlosen
+[UEX-API](https://uexcorp.space) (`api.uexcorp.uk`, ohne Konto). Das ist die einzige Verbindung
+ins Internet und nur aktiv, wenn eines dieser Werkzeuge im Layout steht.
+
+## Makros (mehrere Tasten nacheinander)
+
+Ein Knopf kann nach seiner Taste weitere Schritte auslösen:
+
+```json
+{ "id": "depart", "label": "Startklar + Freigabe", "key": "RAlt+R", "action": "v_flightready",
+  "then": [{ "delayMs": 3000, "key": "LAlt+N", "action": "v_atc_request", "label": "Landeerlaubnis" }] }
+```
+
+`delayMs` ist die Pause vor dem Schritt (Standard 300), `holdMs` hält die Taste. Höchstens 20 Schritte
+und 30 Sekunden insgesamt. Ein Makro-Knopf kann nicht `hold` sein. Im Editor: Knopf antippen →
+„Danach weitere Tasten (Makro)“.
+
+## Teilen und Vorlagen
+
+„Layout hinzufügen …“ in der Layout-Auswahl zeigt die Vorlagen, ein leeres Layout und das
+Einfügen eines Codes von Freunden (`SC1:…`) oder einer `.json`-Datei. Im Editor erzeugt
+„Teilen“ diesen Code bzw. die Datei. Ein Code enthält nur das Layout, keine Schlüssel.
+
+## Stream-Overlay (OBS)
+
+In den Einstellungen steht eine Adresse für eine OBS-Browserquelle. Sie zeigt das Spielgeschehen
+mit durchsichtigem Hintergrund und hat einen **eigenen Schlüssel, der nur zuschauen darf**: Er kann
+keine Tasten auslösen und keine Layouts ändern. „Neue Adresse“ macht die alte ungültig.
 
 ## Modi
 

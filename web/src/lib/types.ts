@@ -27,6 +27,18 @@ export interface Button {
   row?: number;
   /** Aktion im Spiel, z. B. v_toggle_landing_system. */
   action?: string;
+  /** Makro: weitere Tasten nach `key`, der Reihe nach. */
+  then?: MacroStep[];
+}
+
+export interface MacroStep {
+  /** Pause vor diesem Schritt (ms). */
+  delayMs: number;
+  key: string;
+  /** Haltezeit; ohne Angabe ein kurzer Tipp. */
+  holdMs?: number;
+  action?: string;
+  label?: string;
 }
 
 export interface PowerComponent {
@@ -59,7 +71,11 @@ export interface TimerPreset {
 export type Widget =
   | { type: 'timer'; presets: TimerPreset[] }
   | { type: 'notes' }
-  | { type: 'checklist'; items: string[] };
+  | { type: 'checklist'; items: string[] }
+  | { type: 'log' }
+  | { type: 'trade' }
+  | { type: 'mining' }
+  | { type: 'loadout' };
 
 export interface Group {
   title: string;
@@ -83,6 +99,8 @@ export interface Layout {
   /** Schiffe (Klassennamen), bei denen das Panel automatisch zu diesem Layout wechselt. */
   ships?: string[];
   lang?: string;
+  /** Layout für unterwegs zu Fuß: Verlässt man das Schiff, wechselt das Panel hierher. */
+  onFoot?: boolean;
   pages: Page[];
 }
 
@@ -92,6 +110,7 @@ export interface LayoutSummary {
   description: string;
   ships: string[];
   lang?: string | null;
+  onFoot?: boolean;
 }
 
 export interface LayoutList {
@@ -105,6 +124,53 @@ export interface Info {
   lanUrl: string | null;
   tlsFingerprint: string | null;
   layoutsDir: string;
+  /** Adresse für ein Stream-Overlay (nur auf dem PC, nur lesen). */
+  overlayUrl: string;
+}
+
+/** Spielgeschehen aus der Game.log (crates/sc-server/src/gamelog.rs). */
+export interface GameShip {
+  class: string | null;
+  name: string | null;
+  pilot: boolean;
+}
+
+export interface GameEvent {
+  time: string;
+  kind: string;
+  detail: string;
+}
+
+export interface GameSession {
+  started: string | null;
+  deaths: number;
+  kills: number;
+  shipsDestroyed: number;
+  shipsLost: number;
+  contractsDone: number;
+  contractsFailed: number;
+  jumps: number;
+}
+
+export interface GameState {
+  logPath: string | null;
+  player: string | null;
+  server: string | null;
+  ship: GameShip | null;
+  armistice: boolean;
+  monitored: boolean | null;
+  jurisdiction: string | null;
+  quantum: string | null;
+  session: GameSession;
+  events: GameEvent[];
+}
+
+export interface GameStatus {
+  mode: 'auto' | 'file' | 'off';
+  folder: string | null;
+  channels: string[];
+  logPath: string | null;
+  actionmaps: string | null;
 }
 
 export interface KeybindAction {

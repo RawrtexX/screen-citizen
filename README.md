@@ -98,7 +98,9 @@ Desktop-App (Windows): `cd app/src-tauri && npx @tauri-apps/cli@2 dev`
 
 Energiewerte der Schiffe: [Star Citizen Wiki](https://star-citizen.wiki) über
 [api.star-citizen.wiki](https://api.star-citizen.wiki), nicht-kommerziell und mit
-Quellenangabe genutzt. Die Schiffserkennung liest nur die `Game.log` des Spiels mit.
+Quellenangabe genutzt (auch die Loadouts in `web/src/data/loadouts.json`). Die Schiffserkennung liest
+nur die `Game.log` des Spiels mit. Handels- und Mining-Preise: [UEX](https://uexcorp.space), kostenlose
+öffentliche API, im Browser geladen.
 
 Standard-Tastenbelegung von Star Citizen (`crates/sc-core/data/sc-default-bindings.json`): erzeugt aus
 [quartermaster](https://github.com/NickHolmes-de/quartermaster) (MIT-Lizenz), siehe [NOTICE](NOTICE).

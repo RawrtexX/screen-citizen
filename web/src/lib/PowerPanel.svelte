@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { feedback } from './prefs.svelte';
   import Icon from './Icon.svelte';
   import { t, type Key } from './i18n.svelte';
   import { clamp, initialLevels, step, used, type Levels } from './power';
@@ -42,7 +43,7 @@
     const r = step(module, levels, id, delta);
     // Taste wird immer gesendet: der echte Stand im Spiel kann von der Anzeige abweichen.
     if (!send(`${id}.${delta > 0 ? 'up' : 'down'}`)) return;
-    navigator.vibrate?.(10);
+    feedback();
     if (r.changed) {
       levels = r.levels;
       save();

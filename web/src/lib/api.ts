@@ -1,4 +1,4 @@
-import type { ImportResult, Info, KeybindList, Layout, LayoutList, Theme } from './types';
+import type { GameState, GameStatus, ImportResult, Info, KeybindList, Layout, LayoutList, Theme } from './types';
 
 export const TOKEN_KEY = 'screen-citizen-token';
 
@@ -85,6 +85,36 @@ export class Api {
     });
     if (!res.ok) throw new Error(await res.text());
   }
+  /** Wo das Spiel liegt (für Game.log und Tastenimport). */
+  gameStatus() {
+    return this.get<GameStatus>('/api/game');
+  }
+  /** Spielordner einstellen; null = wieder automatisch suchen. */
+  async setGameFolder(folder: string | null): Promise<GameStatus> {
+    const res = await fetch('/api/game', {
+      method: 'PUT',
+      headers: { 'x-screen-citizen-token': this.token, 'content-type': 'application/json' },
+      body: JSON.stringify({ folder }),
+    });
+    if (!res.ok) throw new Error(await res.text());
+    return res.json() as Promise<GameStatus>;
+  }
+  async scanGame(): Promise<GameStatus> {
+    return this.post<GameStatus>('/api/game/scan');
+  }
+  /** Mitgelieferte Vorlagen (Galerie). */
+  templates() {
+    return this.get<Layout[]>('/api/templates');
+  }
+  /** Neuer Link für das Stream-Overlay. */
+  async rotateOverlay(): Promise<string> {
+    return (await this.post<{ overlayUrl: string }>('/api/overlay/rotate')).overlayUrl;
+  }
+  private async post<T>(path: string): Promise<T> {
+    const res = await fetch(path, { method: 'POST', headers: { 'x-screen-citizen-token': this.token } });
+    if (!res.ok) throw new Error(await res.text());
+    return res.json() as Promise<T>;
+  }
   qrUrl() {
     return `/api/qr.svg?token=${encodeURIComponent(this.token)}`;
   }
@@ -102,7 +132,7 @@ export class Connection {
     private token: string,
     private onState: (s: ConnectionState) => void,
     private onError: (msg: string) => void,
-    private onShip: (cls: string | null) => void = () => {},
+    private onGame: (state: GameState) => void = () => {},
   ) {
     this.open();
   }
@@ -119,7 +149,10 @@ export class Connection {
       try {
         const msg = JSON.parse(ev.data);
         if (msg.t === 'error') this.onError(msg.message);
-        else if (msg.t === 'ship') this.onShip(typeof msg.class === 'string' ? msg.class : null);
+        else if (msg.t === 'game') {
+          delete msg.t;
+          this.onGame(msg as GameState);
+        }
       } catch {
         /* ignorieren */
       }

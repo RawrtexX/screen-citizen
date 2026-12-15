@@ -364,6 +364,7 @@ struct LayoutSummary {
     description: String,
     ships: Vec<String>,
     lang: Option<String>,
+    on_foot: bool,
 }
 
 #[derive(Serialize)]
@@ -386,7 +387,14 @@ async fn list_layouts(State(state): State<Arc<AppState>>) -> Json<LayoutList> {
         .read()
         .unwrap()
         .values()
-        .map(|l| LayoutSummary { id: l.id.clone(), name: l.name.clone(), description: l.description.clone(), ships: l.ships.clone(), lang: l.lang.clone() })
+        .map(|l| LayoutSummary {
+            id: l.id.clone(),
+            name: l.name.clone(),
+            description: l.description.clone(),
+            ships: l.ships.clone(),
+            lang: l.lang.clone(),
+            on_foot: l.on_foot,
+        })
         .collect();
     Json(LayoutList {
         layouts,

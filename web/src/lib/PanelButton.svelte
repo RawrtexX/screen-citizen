@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { feedback } from './prefs.svelte';
   import type { Button } from './types';
   import { t } from './i18n.svelte';
 
@@ -20,7 +21,7 @@
     e.preventDefault();
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     pressed = true;
-    navigator.vibrate?.(12);
+    feedback();
     onpress();
   }
 
@@ -45,7 +46,7 @@
   title={button.key}
 >
   <span class="label">{button.label}</span>
-  <span class="key">{button.key}{button.mode === 'hold' ? ` · ${t('hold')}` : ''}{button.mode === 'long' ? ` · ${t('long')}` : ''}</span>
+  <span class="key">{button.key}{button.mode === 'hold' ? ` · ${t('hold')}` : ''}{button.mode === 'long' ? ` · ${t('long')}` : ''}{button.then?.length ? ` · ${t('macroBadge')} ${button.then.length + 1}` : ''}</span>
 </button>
 
 <style>

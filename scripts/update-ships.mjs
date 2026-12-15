@@ -1,6 +1,7 @@
 // Lädt die Energiewerte aller Schiffe aus der Star Citizen Wiki API und schreibt sie nach
-// web/src/data/ships.json, dazu Ausstattung und Kennzahlen nach web/src/data/loadouts.json. Die Dateien wird mit ins Repo eingecheckt, damit das Panel ohne
-// Internetverbindung funktioniert. Aufruf: node scripts/update-ships.mjs
+// web/src/data/ships.json, dazu Ausstattung und Kennzahlen nach web/src/data/loadouts.json.
+// Die Dateien werden mit ins Repo eingecheckt, damit das Panel ohne Internetverbindung
+// funktioniert. Aufruf: node scripts/update-ships.mjs
 //
 // Datenquelle: https://api.star-citizen.wiki (Star Citizen Wiki, star-citizen.wiki).
 // Nutzung nicht-kommerziell und mit Quellenangabe.
