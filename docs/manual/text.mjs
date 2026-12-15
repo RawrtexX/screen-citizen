@@ -13,8 +13,9 @@ export const TEXT = {
 <h1>Inhalt</h1>
 <ol class="toc">
 <li>Was ist Screen Citizen?</li><li>Installation</li><li>Erste Schritte</li><li>Tablet oder Handy verbinden</li>
-<li>Tastenbelegung importieren</li><li>Die Oberfläche</li><li>Energieverteilung</li><li>Schiffserkennung</li>
-<li>Anpassen mit dem Editor</li><li>Werkzeuge: Timer, Checkliste, Notizen</li><li>Sicherheit und Datenschutz</li><li>Hilfe bei Problemen</li>
+<li>Tastenbelegung importieren</li><li>Die Oberfläche</li><li>Energieverteilung</li><li>Schiffserkennung und Spielgeschehen</li>
+<li>Anpassen mit dem Editor und Makros</li><li>Werkzeuge: Timer, Checkliste, Notizen</li><li>Handel, Mining und Loadout</li><li>Einstellungen</li>
+<li>Layouts hinzufügen und teilen</li><li>Sicherheit und Datenschutz</li><li>Hilfe bei Problemen</li>
 </ol>
 <h2><span class="n">1</span>Was ist Screen Citizen?</h2>
 <p class="lead">Screen Citizen macht aus einem Tablet, einem Handy oder einem zweiten Touch-Monitor ein Bedienfeld für Star Citizen. Du tippst auf einen Knopf, und auf dem Spiele-PC wird die passende Taste gedrückt.</p>
@@ -22,9 +23,12 @@ export const TEXT = {
 <li>Knöpfe für Fahrwerk, Flight Ready, Licht, Schilde, Abwehr und vieles mehr</li>
 <li>Energieverteilung mit den Werten deines Schiffs</li>
 <li>Übernimmt deine Tastenbelegung aus dem Spiel mit einem Klick</li>
-<li>Erkennt, in welchem Schiff du sitzt, und zeigt das passende Layout</li>
-<li>Timer, Startcheckliste und Notizen</li>
-<li>Kostenlos, Open Source (GPL-3.0), verschlüsselt, ohne Konto und ohne Internet</li>
+<li>Erkennt, in welchem Schiff du bist, und zeigt das passende Layout; zu Fuß das Layout „Zu Fuß“</li>
+<li>Zeigt das Spielgeschehen live: Schutzzone, Tode, Quantum-Sprünge, Spielzeit</li>
+<li>Makros: mehrere Tasten mit einem Tipp</li>
+<li>Handelsrouten, Erzpreise und Raffinerien (UEX), Ausstattung deines Schiffs</li>
+<li>Timer, Startcheckliste, Notizen und ein Overlay für deinen Stream</li>
+<li>Kostenlos, Open Source (GPL-3.0), verschlüsselt, ohne Konto</li>
 </ul>
 <div class="tip"><b>Fair Play:</b> Screen Citizen drückt nur Tasten, wie deine Tastatur. Es liest keinen Spielspeicher und verändert keine Spieldateien. Gelesen werden nur zwei Textdateien, die das Spiel selbst schreibt: <code>Game.log</code> (für die Schiffserkennung) und <code>actionmaps.xml</code> (deine Tastenbelegung).</div>
 <h3>Was du brauchst</h3>
@@ -41,8 +45,8 @@ export const TEXT = {
 </ol>
 <div class="tip">Das Panel-Fenster nimmt dem Spiel den Fokus nicht weg: Tippst du darauf, bleibt Star Citizen aktiv und bekommt die Taste.</div>
 <h2 style="margin-top:22px"><span class="n">3</span>Erste Schritte</h2>
-<p>Beim ersten Start begrüßt dich ein kurzer Assistent. Er führt dich in vier Schritten durch die Einrichtung. Du öffnest ihn später jederzeit über das Fragezeichen.</p>
-${fig('welcome', [['steps', 'Vier Schritte zum Start', 'l', 40], ['lang', 'Sprache wählen', 'b', 60], ['go', 'Assistent schließen', 'b', 50]])}
+<p>Beim ersten Start begrüßt dich ein kurzer Assistent. Er sucht zuerst selbst nach Star Citizen, auf allen Laufwerken. Ein grüner Haken heißt: gefunden. Findet er nichts, tippst du auf <b>Spielordner einstellen</b> und gibst den Ordner an, in dem dein Spiel liegt (z. B. <code>D:\\Games\\StarCitizen</code>). Du öffnest den Assistenten später jederzeit über das Fragezeichen.</p>
+${fig('welcome', [['steps', 'Fünf Schritte zum Start', 'l', 40], ['lang', 'Sprache wählen', 'b', 60], ['go', 'Assistent schließen', 'b', 50]])}
 </section>
 
 <section>
@@ -101,16 +105,25 @@ ${fig('power', [
 </section>
 
 <section>
-<h2><span class="n">8</span>Schiffserkennung</h2>
-<p>Setzt du dich auf den Pilotensitz, schreibt Star Citizen das in seine Protokolldatei <code>Game.log</code>. Screen Citizen liest mit und zeigt das Schiff oben in der Leiste.</p>
+<h2><span class="n">8</span>Schiffserkennung und Spielgeschehen</h2>
+<p>Star Citizen schreibt laufend in seine Protokolldatei <code>Game.log</code>, zum Beispiel wenn du in ein Schiff steigst. Screen Citizen liest mit und zeigt das Schiff oben in der Leiste.</p>
 <ul>
-<li>Ist einem Layout das Schiff zugeordnet, wechselt das Panel automatisch dorthin. Die Beispiel-Layouts „Mining“ und „Bergung“ sind schon für Prospector, MOLE, Vulture und Reclaimer eingerichtet.</li>
+<li>Ist einem Layout das Schiff zugeordnet, wechselt das Panel automatisch dorthin. Die Beispiel-Layouts „Mining“ und „Bergung“ sind schon für Prospector, MOLE, Vulture und Reclaimer eingerichtet. Steigst du aus, wechselt es zum Layout <b>„Zu Fuß“</b> (falls vorhanden).</li>
 <li>Ein Power-Modul mit „Automatisch an erkanntes Schiff anpassen“ übernimmt sofort die Werte des Schiffs.</li>
 <li>Die Farben des Panels wechseln zu den MFD-Farben des Herstellers: Drake leuchtet orange, Aegis cyan, Anvil grün, Origin champagner, MISC türkis, Argo gelb und so weiter.</li>
-<li>Steigst du aus, verschwindet der Name wieder.</li>
 </ul>
 <div class="tip">Eigenes Layout für dein Schiff: Layout öffnen, ✎ Bearbeiten, <b>„Als neues Schiff kopieren“</b>, dann unter <b>Schiffe</b> dein Schiff suchen und hinzufügen.</div>
-<h2 style="margin-top:22px"><span class="n">9</span>Anpassen mit dem Editor</h2>
+</section>
+
+<section>
+<h3>Spielgeschehen (Seite „Info“)</h3>
+<p>Das Werkzeug <b>Spielgeschehen</b> zeigt live, was die <code>Game.log</code> verrät:</p>
+${fig('info', [['ship', 'Schiff oder zu Fuß', 'b', 40], ['chips', 'Schutzzone, überwacht, Gebiet', 'b', 50], ['stats', 'Deine Runde in Zahlen', 'r', 40], ['events', 'Was zuletzt passiert ist', 'l', 30]])}
+<p>Nach einem Tod oder wenn dein Schiff zerstört wurde, setzt das Panel die An/Aus-Anzeigen und die Energie zurück, denn im Spiel ist dann auch alles neu. Das lässt sich in den Einstellungen abschalten.</p>
+</section>
+
+<section>
+<h2><span class="n">9</span>Anpassen mit dem Editor</h2>
 <p>Tippe auf ✎. Jetzt kannst du alles ändern; mit <b>Speichern</b> übernimmst du es. Unter <b>MFD-Farben</b> wählst du „Automatisch (nach Schiff)“, einen festen Hersteller oder „Eigene Farben“.</p>
 ${fig('editor', [
   ['colors', 'Name und MFD-Farben', 'b', 30], ['ships', 'Schiffe zuordnen', 'b', 40], ['addrow', 'Gruppen, Power-Modul, Timer …', 'b', 30],
@@ -126,21 +139,62 @@ ${fig('button-editor', [['action', 'Gewählte Spielaktion', 'r', 60], ['search',
 </section>
 
 <section>
+<h3>Makros: mehrere Tasten mit einem Tipp</h3>
+<p>Unter <b>„Danach weitere Tasten (Makro)“</b> hängst du weitere Schritte an. Jeder Schritt hat eine Aktion oder Taste und eine Pause davor. Beispiel im Standard-Layout: <b>Startklar + Freigabe</b> drückt Flight Ready und 3 Sekunden später Landeerlaubnis.</p>
+${fig('macro', [['steps', 'Weitere Schritte', 'r', 60], ['wait', 'Pause vor dem Schritt', 'b', 40], ['add', 'Noch eine Taste', 'r', 60]])}
+</section>
+
+<section>
 <h2><span class="n">10</span>Werkzeuge: Timer, Checkliste, Notizen</h2>
 ${fig('tools', [['presets', 'Timer mit einem Tipp', 'r', 40], ['custom', 'Eigene Dauer: 15, 1:30, 2h', 'b', 40], ['running', 'Läuft – mit Ton und Vibration', 'b', 30], ['checklist', 'Abhaken vor dem Start', 'b', 40], ['notes', 'Notizen bleiben gespeichert', 't', 30]])}
 <p>Timer laufen weiter, auch wenn du die Seite wechselst oder das Tablet sperrst. Checkliste und Notizen werden auf dem jeweiligen Gerät gespeichert. Im Editor fügst du mit <b>＋ Timer</b>, <b>＋ Notizen</b> und <b>＋ Checkliste</b> eigene hinzu.</p>
 </section>
 
 <section>
-<h2><span class="n">11</span>Sicherheit und Datenschutz</h2>
+<h2><span class="n">11</span>Handel, Mining und Loadout</h2>
+<p>Drei Werkzeuge helfen beim Geldverdienen. Die Preise kommen von <b>UEX</b> (uexcorp.space), einer kostenlosen Datenbank, in die Spieler Preise eintragen. Sie werden direkt auf deinem Tablet geladen und alle 15 Minuten aufgefrischt.</p>
+${fig('trade', [['form', 'Laderaum und Budget', [900, 150]], ['route', 'Wo kaufen, wo verkaufen', 'b', 70], ['profit', 'Gewinn für deine Ladung', [560, 150]]])}
+<p><b>Handel</b> rechnet die besten Routen für deinen Laderaum aus. Ist dein Schiff erkannt, steht die Frachtgröße schon drin. Mit <b>System</b> grenzt du auf Stanton, Pyro oder Nyx ein.</p>
+</section>
+
+<section>
+${fig('mining', [['ore', 'Erz wählen', [470, 148]], ['value', 'Wert deiner Ladung', [820, 190]], ['refineries', 'Raffinerie mit Bonus', 'b', 40], ['sells', 'Beste Verkaufsorte', 'b', 80]])}
+<p><b>Raffinerie</b> (im Layout „Mining“): Tippe auf ein Erz. Du siehst, was deine Ladung wert ist, welche Raffinerie den besten Bonus gibt und wo du das Material am teuersten verkaufst.</p>
+</section>
+
+<section>
+${fig('loadout', [['stats', 'Werte des Schiffs', 'b', 30], ['parts', 'Serienausstattung', 't', 30]])}
+<p><b>Loadout</b> zeigt Kraftwerk, Schilde, Kühler, Quantumantrieb, Waffen und Werte des erkannten Schiffs (Serienausstattung, Daten: Star Citizen Wiki).</p>
+</section>
+
+<section>
+<h2><span class="n">12</span>Einstellungen</h2>
+<p>Das Zahnrad oben öffnet die Einstellungen. Bedienung und Anzeige gelten nur für das Gerät, auf dem du sie änderst. So kann das Tablet vibrieren und das Handy nicht.</p>
+${fig('settings', [['folder', 'Spielordner prüfen oder ändern', 'r', 40], ['touch', 'Vibration, Ton, Bildschirm an', 'r', 40], ['display', 'Helligkeit, Nachtmodus, Sprache', 'r', 40]])}
+<ul>
+<li><b>Bildschirm bleibt an:</b> Das Tablet geht während des Spielens nicht in den Standby.</li>
+<li><b>Helligkeit</b> und <b>Nachtmodus</b>: dunkler oder rot, damit das Tablet im dunklen Zimmer nicht blendet.</li>
+<li><b>Stream-Overlay (OBS):</b> Kopiere die Adresse und füge in OBS eine <b>Browserquelle</b> mit dieser Adresse hinzu. Sie zeigt das Spielgeschehen mit durchsichtigem Hintergrund. Am besten Breite 420 und Höhe 600. Diese Adresse kann nur zuschauen, keine Tasten drücken. Trotzdem nicht im Stream zeigen; mit <b>Neue Adresse</b> wird die alte ungültig.</li>
+</ul>
+</section>
+
+<section>
+<h2><span class="n">13</span>Layouts hinzufügen und teilen</h2>
+<p>In der Layout-Auswahl ganz unten steht <b>„＋ Layout hinzufügen …“</b>. Dort findest du fertige Vorlagen, ein leeres Layout und das Feld für einen Code von Freunden.</p>
+${fig('library', [['cards', 'Vorlage antippen = hinzufügen', 'b', 30], ['code', 'Code von Freunden einfügen', 't', 30]])}
+<p>Dein eigenes Layout teilst du im Editor mit <b>Teilen</b>: Du bekommst einen Code (beginnt mit <code>SC1:</code>), den du z. B. per Discord schickst, oder eine Datei. Der Code enthält nur das Layout, keine Zugangsschlüssel.</p>
+</section>
+
+<section>
+<h2><span class="n">14</span>Sicherheit und Datenschutz</h2>
 <ul>
 <li><b>Verschlüsselt:</b> Tablet und PC sprechen nur über TLS 1.3 miteinander, mit einem eigenen Zertifikat pro Installation und modernem Schlüsselaustausch.</li>
 <li><b>Zugangsschlüssel:</b> 128 Bit, steckt im QR-Code. Nach 10 falschen Versuchen pro Minute wird gesperrt.</li>
 <li><b>Nur dein Netzwerk:</b> Zugriffe aus dem Internet werden abgewiesen, auch wenn ein Port versehentlich freigegeben ist.</li>
 <li><b>Nur Knöpfe aus dem Layout:</b> Ein Gerät kann keine beliebigen Tasten senden.</li>
-<li><b>Kein Konto, keine Telemetrie, kein Internet.</b> Es werden keine persönlichen Daten erhoben.</li>
+<li><b>Kein Konto, keine Telemetrie.</b> Es werden keine persönlichen Daten erhoben. Ins Internet gehen nur die Werkzeuge Handel und Mining, um öffentliche Preise von UEX zu laden.</li>
 </ul>
-<h2 style="margin-top:22px"><span class="n">12</span>Hilfe bei Problemen</h2>
+<h2 style="margin-top:22px"><span class="n">15</span>Hilfe bei Problemen</h2>
 <table>
 <tr><th>Problem</th><th>Lösung</th></tr>
 <tr><td>Tablet findet das Panel nicht</td><td>Selbes WLAN? Firewall-Abfrage für <b>Private Netzwerke</b> erlaubt? Gast-WLANs trennen Geräte oft voneinander.</td></tr>
@@ -148,9 +202,10 @@ ${fig('tools', [['presets', 'Timer mit einem Tipp', 'r', 40], ['custom', 'Eigene
 <tr><td>Knopf drückt die falsche Taste</td><td>Tasten importieren (Tastatur-Symbol). Ohne Spielaktion: Taste im Editor prüfen.</td></tr>
 <tr><td>Spiel reagiert nicht</td><td>Star Citizen muss das aktive Fenster sein. Läuft das Spiel als Administrator, Screen Citizen ebenfalls als Administrator starten.</td></tr>
 <tr><td>Energie-Anzeige stimmt nicht</td><td><b>Zurücksetzen</b> tippen. Das Spiel meldet den echten Stand nicht.</td></tr>
-<tr><td>Schiff wird nicht erkannt</td><td>Nur der Pilotensitz zählt. Liegt das Spiel woanders, kann der Pfad zur <code>Game.log</code> mit <code>--game-log</code> angegeben werden.</td></tr>
+<tr><td>Schiff wird nicht erkannt</td><td>Einstellungen öffnen: Steht beim Spielordner „Gefunden“? Wenn nicht, den Ordner deines Spiels eintragen. Die Erkennung kann sich mit Spiel-Updates ändern.</td></tr>
+<tr><td>Handel/Mining zeigt nichts</td><td>Das Gerät braucht Internet. Mit <b>Aktualisieren</b> neu laden.</td></tr>
 </table>
-<p style="margin-top:20px;font-size:9pt;color:#6a8090">Screen Citizen ist frei (GPL-3.0). Schiffsdaten: Star Citizen Wiki (api.star-citizen.wiki). ${disclaimerDe}</p>
+<p style="margin-top:20px;font-size:9pt;color:#6a8090">Screen Citizen ist frei (GPL-3.0). Schiffsdaten: Star Citizen Wiki (api.star-citizen.wiki). Preise: UEX (uexcorp.space). ${disclaimerDe}</p>
 </section>`,
   },
 
@@ -164,8 +219,9 @@ ${fig('tools', [['presets', 'Timer mit einem Tipp', 'r', 40], ['custom', 'Eigene
 <h1>Contents</h1>
 <ol class="toc">
 <li>What is Screen Citizen?</li><li>Installation</li><li>First steps</li><li>Connect a tablet or phone</li>
-<li>Import key bindings</li><li>The interface</li><li>Power distribution</li><li>Ship detection</li>
-<li>Customise with the editor</li><li>Tools: timers, checklist, notes</li><li>Security and privacy</li><li>Troubleshooting</li>
+<li>Import key bindings</li><li>The interface</li><li>Power distribution</li><li>Ship detection and game activity</li>
+<li>Customise with the editor, macros</li><li>Tools: timers, checklist, notes</li><li>Trading, mining and loadout</li><li>Settings</li>
+<li>Add and share layouts</li><li>Security and privacy</li><li>Troubleshooting</li>
 </ol>
 <h2><span class="n">1</span>What is Screen Citizen?</h2>
 <p class="lead">Screen Citizen turns a tablet, a phone or a second touch monitor into a control panel for Star Citizen. You tap a button, and the matching key is pressed on your gaming PC.</p>
@@ -173,9 +229,12 @@ ${fig('tools', [['presets', 'Timer mit einem Tipp', 'r', 40], ['custom', 'Eigene
 <li>Buttons for landing gear, Flight Ready, lights, shields, countermeasures and much more</li>
 <li>Power distribution with your ship's values</li>
 <li>Imports your key bindings from the game in one click</li>
-<li>Detects which ship you are sitting in and shows the matching layout</li>
-<li>Timers, pre-flight checklist and notes</li>
-<li>Free, open source (GPL-3.0), encrypted, no account and no internet needed</li>
+<li>Detects which ship you are in and shows the matching layout; on foot the "On foot" layout</li>
+<li>Shows game activity live: armistice zone, deaths, quantum jumps, play time</li>
+<li>Macros: several keys with one tap</li>
+<li>Trade routes, ore prices and refineries (UEX), your ship's loadout</li>
+<li>Timers, pre-flight checklist, notes and an overlay for your stream</li>
+<li>Free, open source (GPL-3.0), encrypted, no account</li>
 </ul>
 <div class="tip"><b>Fair play:</b> Screen Citizen only presses keys, like your keyboard. It does not read game memory and does not change game files. It only reads two text files the game writes itself: <code>Game.log</code> (for ship detection) and <code>actionmaps.xml</code> (your key bindings).</div>
 <h3>What you need</h3>
@@ -192,8 +251,8 @@ ${fig('tools', [['presets', 'Timer mit einem Tipp', 'r', 40], ['custom', 'Eigene
 </ol>
 <div class="tip">The panel window does not take focus away from the game: when you tap it, Star Citizen stays active and receives the key.</div>
 <h2 style="margin-top:22px"><span class="n">3</span>First steps</h2>
-<p>On first start a short assistant welcomes you and guides you through setup in four steps. Open it again any time with the question mark.</p>
-${fig('welcome', [['steps', 'Four steps to start', 'l', 40], ['lang', 'Choose language', 'b', 60], ['go', 'Close assistant', 'b', 50]])}
+<p>On first start a short assistant welcomes you. It first looks for Star Citizen by itself, on all drives. A green tick means: found. If nothing is found, tap <b>Set game folder</b> and enter the folder your game is in (e.g. <code>D:\\Games\\StarCitizen</code>). Open the assistant again any time with the question mark.</p>
+${fig('welcome', [['steps', 'Five steps to start', 'l', 40], ['lang', 'Choose language', 'b', 60], ['go', 'Close assistant', 'b', 50]])}
 </section>
 
 <section>
@@ -252,16 +311,25 @@ ${fig('power', [
 </section>
 
 <section>
-<h2><span class="n">8</span>Ship detection</h2>
-<p>When you sit down in the pilot seat, Star Citizen writes that into its log file <code>Game.log</code>. Screen Citizen reads along and shows the ship in the top bar.</p>
+<h2><span class="n">8</span>Ship detection and game activity</h2>
+<p>Star Citizen keeps writing into its log file <code>Game.log</code>, for example when you board a ship. Screen Citizen reads along and shows the ship in the top bar.</p>
 <ul>
-<li>If a layout is assigned to that ship, the panel switches to it automatically. The example layouts "Mining" and "Salvage" are already set up for Prospector, MOLE, Vulture and Reclaimer.</li>
+<li>If a layout is assigned to that ship, the panel switches to it automatically. The example layouts "Mining" and "Salvage" are already set up for Prospector, MOLE, Vulture and Reclaimer. When you leave, it switches to the <b>"On foot"</b> layout (if you have it).</li>
 <li>A power module with "Adjust automatically to the detected ship" takes the ship's values right away.</li>
 <li>The panel switches to the manufacturer's MFD colours: Drake glows orange, Aegis cyan, Anvil green, Origin champagne, MISC teal, Argo yellow and so on.</li>
-<li>When you leave the seat, the name disappears.</li>
 </ul>
 <div class="tip">Own layout for your ship: open a layout, ✎ Edit, <b>"Copy as new ship"</b>, then search and add your ship under <b>Ships</b>.</div>
-<h2 style="margin-top:22px"><span class="n">9</span>Customise with the editor</h2>
+</section>
+
+<section>
+<h3>Game activity ("Info" page)</h3>
+<p>The <b>Game activity</b> tool shows live what <code>Game.log</code> tells:</p>
+${fig('info', [['ship', 'Ship or on foot', 'b', 40], ['chips', 'Armistice, monitored, area', 'b', 50], ['stats', 'Your session in numbers', 'r', 40], ['events', 'What happened last', 'l', 30]])}
+<p>After a death or when your ship was destroyed, the panel resets the on/off displays and the power, because everything is fresh in the game too. You can turn this off in the settings.</p>
+</section>
+
+<section>
+<h2><span class="n">9</span>Customise with the editor</h2>
 <p>Tap ✎. Now you can change everything; <b>Save</b> keeps it. Under <b>MFD colours</b> pick "Automatic (by ship)", a fixed manufacturer or "Custom colours".</p>
 ${fig('editor', [
   ['colors', 'Name and MFD colours', 'b', 30], ['ships', 'Assign ships', 'b', 40], ['addrow', 'Groups, power module, timers …', 'b', 30],
@@ -277,21 +345,62 @@ ${fig('button-editor', [['action', 'Chosen game action', 'r', 60], ['search', 'S
 </section>
 
 <section>
+<h3>Macros: several keys with one tap</h3>
+<p>Under <b>"Then press more keys (macro)"</b> you add more steps. Each step has an action or key and a pause before it. Example in the default layout: <b>Ready + clearance</b> presses Flight Ready and requests landing 3 seconds later.</p>
+${fig('macro', [['steps', 'More steps', 'r', 60], ['wait', 'Pause before the step', 'b', 40], ['add', 'One more key', 'r', 60]])}
+</section>
+
+<section>
 <h2><span class="n">10</span>Tools: timers, checklist, notes</h2>
 ${fig('tools', [['presets', 'Timer with one tap', 'r', 40], ['custom', 'Own duration: 15, 1:30, 2h', 'b', 40], ['running', 'Running – with sound and vibration', 'b', 30], ['checklist', 'Tick off before take-off', 'b', 40], ['notes', 'Notes are kept', 't', 30]])}
 <p>Timers keep running when you switch pages or lock the tablet. Checklist and notes are stored on each device. In the editor, <b>＋ Timer</b>, <b>＋ Notes</b> and <b>＋ Checklist</b> add your own.</p>
 </section>
 
 <section>
-<h2><span class="n">11</span>Security and privacy</h2>
+<h2><span class="n">11</span>Trading, mining and loadout</h2>
+<p>Three tools help you earn money. Prices come from <b>UEX</b> (uexcorp.space), a free database where players report prices. They are loaded right on your tablet and refreshed every 15 minutes.</p>
+${fig('trade', [['form', 'Cargo and budget', [900, 150]], ['route', 'Where to buy, where to sell', 'b', 70], ['profit', 'Profit for your load', [560, 150]]])}
+<p><b>Trade</b> works out the best routes for your cargo hold. If your ship is detected, its cargo size is already filled in. <b>System</b> narrows it to Stanton, Pyro or Nyx.</p>
+</section>
+
+<section>
+${fig('mining', [['ore', 'Choose ore', [470, 148]], ['value', 'Value of your load', [820, 190]], ['refineries', 'Refinery with bonus', 'b', 40], ['sells', 'Best places to sell', 'b', 80]])}
+<p><b>Refinery</b> (in the "Mining" layout): tap an ore. You see what your load is worth, which refinery gives the best bonus and where the material sells for most.</p>
+</section>
+
+<section>
+${fig('loadout', [['stats', 'Ship stats', 'b', 30], ['parts', 'Stock components', 't', 30]])}
+<p><b>Loadout</b> shows power plant, shields, coolers, quantum drive, weapons and stats of the detected ship (stock loadout, data: Star Citizen Wiki).</p>
+</section>
+
+<section>
+<h2><span class="n">12</span>Settings</h2>
+<p>The gear at the top opens the settings. Controls and display only apply to the device you change them on, so the tablet can vibrate and the phone not.</p>
+${fig('settings', [['folder', 'Check or change game folder', 'r', 40], ['touch', 'Vibration, sound, screen on', 'r', 40], ['display', 'Brightness, night mode, language', 'r', 40]])}
+<ul>
+<li><b>Keep screen on:</b> the tablet does not go to sleep while you play.</li>
+<li><b>Brightness</b> and <b>night mode</b>: darker or red, so the tablet does not dazzle in a dark room.</li>
+<li><b>Stream overlay (OBS):</b> copy the address and add a <b>Browser source</b> with it in OBS. It shows game activity with a transparent background. Width 420 and height 600 work well. This address can only watch, never press keys. Still, do not show it on stream; <b>New address</b> makes the old one invalid.</li>
+</ul>
+</section>
+
+<section>
+<h2><span class="n">13</span>Add and share layouts</h2>
+<p>At the bottom of the layout list is <b>"＋ Add layout …"</b>. There you find ready-made templates, an empty layout and a field for a code from friends.</p>
+${fig('library', [['cards', 'Tap a template = add it', 'b', 30], ['code', 'Paste a code from friends', 't', 30]])}
+<p>Share your own layout in the editor with <b>Share</b>: you get a code (starting with <code>SC1:</code>) to send e.g. on Discord, or a file. The code contains only the layout, no access keys.</p>
+</section>
+
+<section>
+<h2><span class="n">14</span>Security and privacy</h2>
 <ul>
 <li><b>Encrypted:</b> tablet and PC only talk over TLS 1.3, with a certificate per installation and modern key exchange.</li>
 <li><b>Access key:</b> 128 bits, contained in the QR code. After 10 wrong attempts per minute access is blocked.</li>
 <li><b>Your network only:</b> requests from the internet are refused, even if a port was opened by mistake.</li>
 <li><b>Only buttons from the layout:</b> a device cannot send arbitrary keys.</li>
-<li><b>No account, no telemetry, no internet.</b> No personal data is collected.</li>
+<li><b>No account, no telemetry.</b> No personal data is collected. Only the trading and mining tools go online, to load public prices from UEX.</li>
 </ul>
-<h2 style="margin-top:22px"><span class="n">12</span>Troubleshooting</h2>
+<h2 style="margin-top:22px"><span class="n">15</span>Troubleshooting</h2>
 <table>
 <tr><th>Problem</th><th>Solution</th></tr>
 <tr><td>Tablet cannot reach the panel</td><td>Same Wi-Fi? Firewall prompt for <b>private networks</b> allowed? Guest networks often isolate devices.</td></tr>
@@ -299,9 +408,10 @@ ${fig('tools', [['presets', 'Timer with one tap', 'r', 40], ['custom', 'Own dura
 <tr><td>Button presses the wrong key</td><td>Import keys (keyboard icon). Without a game action: check the key in the editor.</td></tr>
 <tr><td>Game does not react</td><td>Star Citizen must be the active window. If the game runs as administrator, run Screen Citizen as administrator too.</td></tr>
 <tr><td>Power display is off</td><td>Tap <b>Reset</b>. The game does not report the real state.</td></tr>
-<tr><td>Ship is not detected</td><td>Only the pilot seat counts. If the game is elsewhere, pass the path to <code>Game.log</code> with <code>--game-log</code>.</td></tr>
+<tr><td>Ship is not detected</td><td>Open the settings: does the game folder say "Found"? If not, enter your game's folder. Detection may change with game updates.</td></tr>
+<tr><td>Trade/mining shows nothing</td><td>The device needs internet. Tap <b>Refresh</b>.</td></tr>
 </table>
-<p style="margin-top:20px;font-size:9pt;color:#6a8090">Screen Citizen is free software (GPL-3.0). Ship data: Star Citizen Wiki (api.star-citizen.wiki). ${disclaimerEn}</p>
+<p style="margin-top:20px;font-size:9pt;color:#6a8090">Screen Citizen is free software (GPL-3.0). Ship data: Star Citizen Wiki (api.star-citizen.wiki). Prices: UEX (uexcorp.space). ${disclaimerEn}</p>
 </section>`,
   },
 };

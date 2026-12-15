@@ -1,7 +1,9 @@
 // Nimmt die Bilder für die Anleitung auf und merkt sich, wo die erklärten Elemente liegen.
 // Aufruf: node capture.mjs <Panel-URL> <Ausgabe-Ordner> <de|en>   (braucht playwright-core + Chrome)
 import { chromium } from 'playwright-core';
-import { appendFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 const [url, out, lang] = process.argv.slice(2);
 const DE = lang === 'de';
 const log = process.env.GAME_LOG ?? '/tmp/e2e/sc/Game.log';
@@ -31,6 +33,21 @@ async function snap(p, name, targets) {
 }
 const tab = (p, de, en) => p.locator('nav .tab', { hasText: DE ? de : en }).first();
 const tool = (p, i) => p.locator('.tools .icon').nth(i);
+async function pick(p, text) {
+  const v = await p.locator('header select option', { hasText: text }).first().getAttribute('value');
+  await p.locator('header select').first().selectOption(v);
+  await p.waitForTimeout(600);
+}
+const now = () => new Date().toISOString();
+const notify = (text) => `<${now()}> [Notice] <SHUDEvent_OnNotification> Added notification "${text}" [1] to queue. New queue size: 1, MissionId: [00000000-0000-0000-0000-000000000000], ObjectiveId: [] [Team_CoreGameplayFeatures][Missions][Comms]\n`;
+// Echte (anonymisierte) Spielrunde, zeitlich so verschoben, dass sie gerade eben zu Ende ging.
+function replaySession() {
+  const here = dirname(fileURLToPath(import.meta.url));
+  const lines = readFileSync(join(here, '..', '..', 'crates', 'sc-server', 'testdata', 'game-sample.log'), 'utf8').trimEnd().split('\n');
+  const times = lines.map((l) => Date.parse((l.match(/^<([^>]+Z)>/) ?? [])[1] ?? '')).filter(isFinite);
+  const shift = Date.now() - 120000 - Math.max(...times);
+  appendFileSync(log, lines.map((l) => l.replace(/^<([^>]+Z)>/, (_, t) => `<${new Date(Date.parse(t) + shift).toISOString()}>`)).join('\n') + '\n');
+}
 
 writeFileSync(log, '');
 // 1 Willkommen
@@ -39,13 +56,13 @@ await snap(p, 'welcome', { steps: p.locator('.dialog ol'), lang: p.locator('.dia
 await p.close();
 
 // 2 Oberfläche
-appendFileSync(log, "<2026-12-14T20:01:02.345Z> [Notice] <Vehicle Control Flow> CVehicleMovementBase::SetDriver: Local client node [1] granted control token for 'AEGS_Gladius_8204761234567' [8204761234567]\n");
+appendFileSync(log, notify("You have joined channel 'Aegis Gladius : Pilot'. "));
 p = await open();
 await p.waitForTimeout(4500);
 await p.locator('.btn', { hasText: DE ? 'Fahrwerk' : 'Landing gear' }).first().click();
 await snap(p, 'overview', {
   layout: p.locator('header select'), tabs: p.locator('nav'), ship: p.locator('.ship'),
-  edit: tool(p, 0), reset: tool(p, 1), keys: tool(p, 2), connect: tool(p, 3), help: tool(p, 4), dot: p.locator('.dot'),
+  edit: tool(p, 0), reset: tool(p, 1), keys: tool(p, 2), connect: tool(p, 3), settings: tool(p, 4), help: tool(p, 5), dot: p.locator('.dot'),
   button: p.locator('.btn', { hasText: DE ? 'Fahrwerk' : 'Landing gear' }), key: p.locator('.btn .key').nth(2),
 });
 
@@ -83,6 +100,58 @@ await snap(p, 'button-editor', {
   action: p.locator('.dialog .cur'), search: p.locator('.dialog .action ul'), label: p.locator('.dialog > label').first(),
   key: p.locator('.dialog > label').nth(1), mode: p.locator('.dialog select'),
 });
+// Makro: der Knopf „Startklar + Freigabe“
+await p.locator('.dialog .primary').last().click().catch(() => {});
+await p.keyboard.press('Escape');
+await p.waitForTimeout(300);
+await p.locator('main .cell', { hasText: DE ? 'Startklar' : 'Ready +' }).first().click({ force: true });
+await p.waitForTimeout(400);
+await p.locator('details.macro').evaluate((d) => { d.open = true; d.scrollIntoView({ block: 'center' }); });
+await snap(p, 'macro', {
+  steps: p.locator('details.macro .step').first(), wait: p.locator('details.macro .row3 label').nth(1),
+  add: p.locator('details.macro > button').last(),
+});
+await p.close();
+
+// 5b Spielgeschehen und Loadout
+replaySession();
+p = await open();
+await p.waitForTimeout(3000);
+await pick(p, 'Standard');
+await tab(p, 'Info', 'Info').click();
+await p.waitForTimeout(1500);
+await snap(p, 'info', { ship: p.locator('.log .shipcard'), chips: p.locator('.log .chips'), stats: p.locator('.log .stats'), events: p.locator('.log .events') });
+appendFileSync(log, notify("You have joined channel 'RSI Constellation Mk V Centaurus : Pilot'. "));
+await p.waitForTimeout(2500);
+await p.locator('.lo .stats').scrollIntoViewIfNeeded();
+await p.evaluate(() => window.scrollBy(0, 120));
+await p.waitForTimeout(4500);
+await snap(p, 'loadout', { stats: p.locator('.lo .stats'), parts: p.locator('.lo .parts') });
+
+// 5c Handel und Mining (Preise von UEX)
+await pick(p, 'Standard');
+await tab(p, 'Handel', 'Trade').click();
+await p.locator('.routes li').first().waitFor({ timeout: 30000 });
+await snap(p, 'trade', { form: p.locator('.trade .form'), route: p.locator('.routes li .legs').first(), profit: p.locator('.routes .profit').first() });
+await pick(p, 'Mining');
+await tab(p, 'Raffinerie', 'Refinery').click();
+await p.locator('.mining .top button').first().waitFor({ timeout: 30000 });
+await p.locator('.mining .top button', { hasText: 'Quantainium' }).first().click();
+await p.waitForTimeout(600);
+await snap(p, 'mining', {
+  ore: p.locator('.mining .form label').first(), value: p.locator('.mining .value'),
+  refineries: p.locator('.mining .cols section').nth(0), sells: p.locator('.mining .cols section').nth(1),
+});
+
+// 5d Einstellungen und Layout hinzufügen
+await tool(p, 4).click();
+await p.waitForTimeout(800);
+await snap(p, 'settings', { folder: p.locator('.dialog section').nth(0), touch: p.locator('.dialog section').nth(1), display: p.locator('.dialog section').nth(2) });
+await p.mouse.click(5, H - 5);
+await p.waitForTimeout(300);
+await p.locator('header select').first().selectOption('__add');
+await p.waitForTimeout(600);
+await snap(p, 'library', { cards: p.locator('.dialog .cards'), code: p.locator('.dialog textarea') });
 await p.close();
 
 // 6 Tasten importieren
