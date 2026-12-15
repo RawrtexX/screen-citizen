@@ -203,7 +203,7 @@
     letter-spacing: -0.02em;
   }
   .stat .l {
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     color: var(--label-2);
   }
   .events {

@@ -219,7 +219,7 @@
   }
   .empty {
     margin: 0;
-    opacity: 0.5;
+    color: var(--label-2);
     font-size: 0.85rem;
   }
 </style>

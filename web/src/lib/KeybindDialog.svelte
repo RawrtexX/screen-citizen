@@ -121,7 +121,7 @@
     border: none;
   }
   .src {
-    opacity: 0.7;
+    color: var(--label-2);
     font-size: 0.8rem;
     word-break: break-all;
     margin-top: 2px;
@@ -137,12 +137,12 @@
   }
   .more summary {
     cursor: pointer;
-    opacity: 0.8;
+    color: var(--label-2);
   }
   code {
     display: block;
     font-size: 0.75rem;
-    opacity: 0.7;
+    color: var(--label-2);
     word-break: break-all;
     margin: 6px 0;
   }

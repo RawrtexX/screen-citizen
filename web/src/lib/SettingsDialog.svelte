@@ -168,8 +168,8 @@
     font-size: 1.25rem;
   }
   .icon {
-    width: 34px;
-    height: 34px;
+    width: 44px;
+    height: 44px;
     padding: 0;
     border-radius: 50%;
     display: grid;
@@ -238,12 +238,12 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 36px;
+    min-height: 44px;
     font-size: 0.95rem;
   }
   .sw input {
-    width: 22px;
-    height: 22px;
+    width: 24px;
+    height: 24px;
     accent-color: var(--accent);
   }
   .sw.disabled {
@@ -266,6 +266,6 @@
   }
   .lang button.sel {
     background: var(--tint-2);
-    color: var(--accent);
+    color: color-mix(in srgb, var(--accent) 55%, white);
   }
 </style>

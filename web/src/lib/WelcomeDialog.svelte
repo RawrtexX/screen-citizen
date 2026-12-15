@@ -96,9 +96,9 @@
     align-self: flex-start;
   }
   .lang button {
-    padding: 4px 8px;
-    font-size: 0.8rem;
-    opacity: 0.6;
+    padding: 4px 12px;
+    font-size: 0.85rem;
+    color: var(--label-2);
   }
   .lang button.on {
     opacity: 1;
@@ -144,7 +144,7 @@
   }
   .txt span {
     font-size: 0.85rem;
-    opacity: 0.75;
+    color: var(--label-2);
     line-height: 1.35;
   }
   button {
@@ -163,7 +163,7 @@
   }
   .hint {
     font-size: 0.8rem;
-    opacity: 0.6;
+    color: var(--label-2);
   }
   @media (max-width: 520px) {
     li {

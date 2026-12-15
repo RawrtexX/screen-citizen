@@ -66,6 +66,6 @@
   .hint {
     margin: 0;
     font-size: 0.8rem;
-    opacity: 0.65;
+    color: var(--label-2);
   }
 </style>

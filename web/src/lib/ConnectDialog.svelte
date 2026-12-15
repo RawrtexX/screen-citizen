@@ -89,7 +89,7 @@
     display: inline;
   }
   code.fp {
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     letter-spacing: 0.02em;
   }
   .sec {
@@ -104,7 +104,7 @@
   }
   .hint {
     font-size: 0.8rem;
-    opacity: 0.7;
+    color: var(--label-2);
   }
   .warn {
     color: var(--red);

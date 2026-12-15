@@ -125,7 +125,7 @@
     overflow-wrap: anywhere;
   }
   .stat .l {
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     color: var(--label-2);
   }
   .parts {
@@ -144,7 +144,7 @@
     align-items: center;
     gap: 6px;
     margin: 0 0 6px;
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: var(--accent);
@@ -167,7 +167,7 @@
   }
   .source {
     margin: 0;
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     color: var(--label-3);
   }
 </style>

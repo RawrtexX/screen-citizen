@@ -86,7 +86,7 @@
   <p class="source">
     {t('tradeSource')}
     {#if time}· {t('tradeUpdated', { time })}{/if}
-    <button class="link" onclick={() => refresh(true)} disabled={loading}>{loading ? '…' : t('tradeRefresh')}</button>
+    <button class="link" onclick={() => refresh(true)} disabled={loading}>{t('tradeRefresh')}</button>
   </p>
 </div>
 
@@ -196,7 +196,7 @@
   }
   .tag {
     grid-area: tag;
-    font-size: 0.68rem;
+    font-size: 0.75rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -236,11 +236,13 @@
   }
   .source {
     margin: 0;
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     color: var(--label-3);
   }
   .link {
-    padding: 2px 8px;
-    font-size: 0.72rem;
+    padding: 2px 10px;
+    font-size: 0.8rem;
+    background: transparent;
+    color: color-mix(in srgb, var(--accent) 55%, white);
   }
 </style>

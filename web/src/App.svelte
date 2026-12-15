@@ -489,9 +489,9 @@
           {#if draft}
             <div class="grouphead">
               <input class="grouptitle" bind:value={group.title} placeholder={t('groupName')} />
-              <button onclick={() => move(page!.groups, gi, -1)} title={t('groupUp')}>▲</button>
-              <button onclick={() => move(page!.groups, gi, 1)} title={t('groupDown')}>▼</button>
-              <button class="danger" onclick={() => page!.groups.splice(gi, 1)} title={t('groupDelete')}>✕</button>
+              <button onclick={() => move(page!.groups, gi, -1)} title={t('groupUp')} aria-label={t('groupUp')}>▲</button>
+              <button onclick={() => move(page!.groups, gi, 1)} title={t('groupDown')} aria-label={t('groupDown')}>▼</button>
+              <button class="danger" onclick={() => page!.groups.splice(gi, 1)} title={t('groupDelete')} aria-label={t('groupDelete')}>✕</button>
             </div>
           {:else if group.title}<h2>{group.title}</h2>{/if}
           {#if group.power}
@@ -674,12 +674,15 @@
       max-width: 46vw;
       flex: 1;
     }
+    /* Eigene Werkzeugzeile: volle 44px-Tippflächen passen sonst nicht neben das Layout-Menü. */
     .tools {
       gap: 2px;
+      width: 100%;
+      justify-content: space-between;
     }
     .tools .icon {
-      width: 36px;
-      height: 36px;
+      width: 44px;
+      height: 44px;
     }
     .tools .optional,
     .ship .shipname {
@@ -720,8 +723,8 @@
     gap: 4px;
   }
   .icon {
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
     padding: 0;
     border-radius: 50%;
     background: transparent;
@@ -816,7 +819,7 @@
   }
   h2 {
     margin: 0 0 2px 4px;
-    font-size: 0.74rem;
+    font-size: 0.75rem;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.07em;
@@ -868,7 +871,7 @@
     gap: 8px;
     color: var(--label-2);
   }
-  .editbar input:not([type='color']):not([type='range']),
+  .editbar input:not([type='color']):not([type='range']):not([type='checkbox']),
   .grouptitle {
     width: 12em;
     padding: 6px 10px;

@@ -107,8 +107,8 @@
     transition: color 200ms var(--ease);
   }
   .key {
-    font-size: 0.68rem;
-    color: var(--label-3);
+    font-size: 0.75rem;
+    color: var(--label-2);
     font-family: var(--font-mono);
     letter-spacing: 0.02em;
     padding: 2px 7px;

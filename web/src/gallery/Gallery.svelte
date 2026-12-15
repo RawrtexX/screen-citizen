@@ -187,10 +187,14 @@
     cursor: pointer;
     text-decoration: none;
     font-weight: 550;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    touch-action: manipulation;
   }
   button.sel {
     background: var(--tint-2);
-    color: var(--accent);
+    color: color-mix(in srgb, var(--accent) 55%, white);
   }
   .primary {
     background: var(--accent);
@@ -253,7 +257,7 @@
     letter-spacing: -0.01em;
   }
   .badge {
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     font-weight: 650;
     padding: 3px 8px;
     border-radius: 999px;
@@ -310,7 +314,7 @@
     overflow: hidden;
   }
   .ptabs span {
-    font-size: 0.62rem;
+    font-size: 0.75rem;
     padding: 2px 7px;
     border-radius: 999px;
     color: var(--label-2);
@@ -331,7 +335,7 @@
     overflow: hidden;
     padding: 0 3px;
     border-radius: 5px;
-    font-size: 0.6rem;
+    font-size: 0.75rem;
     text-align: center;
     line-height: 1.1;
     background: var(--fill);

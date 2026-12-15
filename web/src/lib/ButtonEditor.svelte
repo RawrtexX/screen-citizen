@@ -56,7 +56,7 @@
       {#if button.action}
         <div class="cur">
           <span>{current?.label || button.action}{#if current?.custom} <em>{t('customBinding')}</em>{/if}</span>
-          <button class="x" onclick={() => (button.action = undefined)} title={t('removeAction')}>✕</button>
+          <button class="x" onclick={() => (button.action = undefined)} title={t('removeAction')} aria-label={t('removeAction')}>✕</button>
         </div>
       {/if}
       <input bind:value={query} placeholder={t('searchAction')} autocapitalize="off" spellcheck="false" />
@@ -145,8 +145,8 @@
       {#if button.color}<input type="color" bind:value={button.color} />{/if}
     </div>
     <div class="actions">
-      <button onclick={() => onmove(-1)} title="◀">◀</button>
-      <button onclick={() => onmove(1)} title="▶">▶</button>
+      <button onclick={() => onmove(-1)} title={t('moveBack')} aria-label={t('moveBack')}>◀</button>
+      <button onclick={() => onmove(1)} title={t('moveForward')} aria-label={t('moveForward')}>▶</button>
       <button class="danger" onclick={ondelete}>{t('delete')}</button>
       <button class="primary" onclick={onclose}>{t('done')}</button>
     </div>
@@ -163,7 +163,7 @@
     cursor: pointer;
     font-weight: 600;
     font-size: 0.9rem;
-    padding: 4px 0;
+    padding: 10px 0;
   }
   .macro .count {
     display: inline-grid;
@@ -221,7 +221,7 @@
     gap: 8px;
   }
   .row3 label {
-    font-size: 0.72rem;
+    font-size: 0.75rem;
   }
   .row3 label {
     min-width: 0;
@@ -269,7 +269,7 @@
   .hint {
     margin: -4px 0 0;
     font-size: 0.75rem;
-    opacity: 0.6;
+    color: var(--label-2);
   }
   .actions {
     display: flex;
@@ -309,6 +309,7 @@
   }
   .x {
     padding: 2px 8px;
+    min-width: 44px;
   }
   .action ul,
   .step ul {

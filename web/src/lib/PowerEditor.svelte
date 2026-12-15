@@ -106,7 +106,7 @@
   th {
     text-align: left;
     font-weight: 500;
-    opacity: 0.7;
+    color: var(--label-2);
     padding: 4px;
   }
   td {
@@ -134,7 +134,7 @@
     padding: 6px 10px;
   }
   .hint {
-    opacity: 0.6;
+    color: var(--label-2);
     font-size: 0.75rem;
   }
 </style>
