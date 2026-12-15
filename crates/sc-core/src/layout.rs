@@ -69,6 +69,9 @@ pub struct Page {
     /// Anzahl Spalten im Knopf-Raster.
     #[serde(default = "default_columns")]
     pub columns: u32,
+    /// Spalten der Handy-Ansicht (quadratisches Raster). Ohne Angabe wie `columns`, höchstens 4.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub phone_columns: Option<u32>,
     pub groups: Vec<Group>,
 }
 
@@ -231,6 +234,9 @@ pub struct Button {
     pub col: Option<u32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub row: Option<u32>,
+    /// Eigene Position und Größe in der Handy-Ansicht.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub phone: Option<Place>,
     /// Aktion im Spiel (z. B. `v_toggle_landing_system`). Beim Import der Tastenbelegung
     /// wird daraus `key` (und bei Bedarf `mode`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -238,6 +244,16 @@ pub struct Button {
     /// Makro: weitere Tasten, die nach `key` der Reihe nach gedrückt werden.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub then: Vec<MacroStep>,
+}
+
+/// Platz eines Knopfs in einem Raster (Spalte/Zeile ab 1).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Place {
+    pub col: u32,
+    pub row: u32,
+    pub span: u32,
+    pub rows: u32,
 }
 
 /// Ein weiterer Schritt eines Makros.
@@ -376,7 +392,7 @@ impl Layout {
             if !pages.insert(page.id.as_str()) {
                 return Err(LayoutError::DuplicatePage(page.id.clone()));
             }
-            if !(1..=12).contains(&page.columns) {
+            if !(1..=12).contains(&page.columns) || page.phone_columns.is_some_and(|c| !(2..=8).contains(&c)) {
                 return Err(LayoutError::Columns(page.id.clone()));
             }
             for group in &page.groups {
@@ -509,8 +525,8 @@ impl PowerModule {
         if !(1..=64).contains(&self.total) {
             return err("total muss zwischen 1 und 64 liegen".into());
         }
-        if self.components.is_empty() || self.components.len() > 12 {
-            return err("1 bis 12 Komponenten erlaubt".into());
+        if self.components.is_empty() || self.components.len() > 16 {
+            return err("1 bis 16 Komponenten erlaubt".into());
         }
         for c in &self.components {
             if !(1..=32).contains(&c.max) {
@@ -536,6 +552,7 @@ impl PowerModule {
             rows: 1,
             col: None,
             row: None,
+            phone: None,
             action: None,
             then: Vec::new(),
         };

@@ -20,6 +20,10 @@
     <circle cx="12" cy="12" r="1.5" /><path d="M12 12l6-6" /><path d="M5.6 18.4a9 9 0 1 1 12.8 0" /><path d="M8.5 15.5a5 5 0 1 1 7 0" />
   {:else if name === 'tractor'}
     <path d="M7 3v8a5 5 0 0 0 10 0V3" /><path d="M7 7h3M14 7h3" /><path d="M12 19v3M9 21l3 1 3-1" />
+  {:else if name === 'fullscreen'}
+    <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />
+  {:else if name === 'fullscreen-exit'}
+    <path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" />
   {:else if name === 'edit'}
     <path d="M4 20h4L19 9l-4-4L4 16z" /><path d="M13.5 6.5l4 4" />
   {:else if name === 'reset'}

@@ -40,3 +40,18 @@ describe('ships', () => {
     expect(ids).toContain('mining');
   });
 });
+
+describe('einzelne Kühler', () => {
+  const ship = { class: 'X', name: 'X', maker: '', total: 18, max: { coolers: 6, weapons: 5 }, items: { coolers: [3, 3] } };
+  it('teilt Kühler ohne Tasten in einzelne Einträge', () => {
+    const m = applyShip(
+      { id: 'p', total: 12, components: [{ id: 'weapons', label: '', icon: 'weapons', max: 6, start: 3, up: 'F5' }, { id: 'coolers', label: '', icon: 'coolers', max: 6, start: 2 }] },
+      ship,
+    );
+    expect(m.components.map((c) => [c.id, c.max])).toEqual([['weapons', 5], ['coolers-1', 3], ['coolers-2', 3]]);
+  });
+  it('legt im Editor einzelne Kühler an', () => {
+    const m = componentsForShip({ id: 'p', total: 12, components: [] }, ship);
+    expect(m.components.map((c) => c.id)).toEqual(['weapons', 'coolers-1', 'coolers-2']);
+  });
+});

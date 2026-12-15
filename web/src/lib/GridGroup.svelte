@@ -1,14 +1,19 @@
 <script lang="ts">
   import PanelButton from './PanelButton.svelte';
-  import { moveTo, resize, rowsUsed } from './grid';
+  import { moveTo, phonePlaces, resize, rowsUsed, type Cell } from './grid';
+  import { prefs } from './prefs.svelte';
   import type { Button } from './types';
 
-  const GAP = 10;
-  const ROW = 84;
+  // Zeilenhöhe am PC/Tablet je nach eingestellter Knopfgröße.
+  const ROWS = { small: 64, medium: 84, large: 104 } as const;
+  // Handy: quadratische Felder, höchstens so groß.
+  const MAX_CELL = { small: 72, medium: 96, large: 160 } as const;
 
   let {
     buttons,
     columns,
+    phoneColumns = 4,
+    phoneEdit = false,
     editing,
     isActive,
     onpress,
@@ -18,6 +23,9 @@
   }: {
     buttons: Button[];
     columns: number;
+    phoneColumns?: number;
+    /** Editor in der Handy-Ansicht: bearbeitet `button.phone`. */
+    phoneEdit?: boolean;
     editing: boolean;
     isActive: (b: Button) => boolean;
     onpress: (b: Button) => void;
@@ -28,25 +36,35 @@
 
   let gridEl: HTMLDivElement;
   let width = $state(typeof window === 'undefined' ? 1200 : window.innerWidth);
-  // Auf schmalen Bildschirmen (Handy hochkant) höchstens 2 Spalten, in Layout-Reihenfolge.
-  const compact = $derived(!editing && width < 640 && columns > 2);
-  const cols = $derived(compact ? 2 : columns);
+  let gridWidth = $state(0);
+  // Handy hochkant oder Handy-Ansicht im Editor: quadratisches Raster mit eigenen Plätzen.
+  const phone = $derived(phoneEdit || (!editing && width < 640));
+  const cols = $derived(phone ? phoneColumns : columns);
+  const GAP = $derived(phone ? 8 : 10);
+  /** Plätze im Raster: am Handy die Handy-Plätze (im Editor direkt, sonst als Kopie). */
+  const cells = $derived<Cell[]>(phone ? (editing ? buttons.map((b) => b.phone ?? { span: 1, rows: 1 }) : phonePlaces(buttons, cols)) : buttons);
+  const cell = $derived.by(() => {
+    if (!phone) return { w: 0, h: ROWS[prefs.buttonSize] };
+    const full = gridWidth > 0 ? (gridWidth - GAP * (cols - 1)) / cols : 80;
+    const w = Math.floor(Math.min(full, MAX_CELL[prefs.buttonSize]));
+    return { w, h: w };
+  });
   let drag = $state<{ index: number; kind: 'move' | 'resize'; x: number; y: number; dx: number; dy: number; active: boolean } | null>(null);
 
-  const rows = $derived(editing ? rowsUsed(buttons) + 1 : 0);
+  const rows = $derived(editing ? rowsUsed(cells) + 1 : 0);
   const emptyCells = $derived.by(() => {
     if (!editing) return [];
     const taken = new Set<string>();
-    for (const b of buttons)
+    for (const b of cells)
       for (let c = 0; c < b.span; c++) for (let r = 0; r < (b.rows ?? 1); r++) taken.add(`${(b.col ?? 1) + c}:${(b.row ?? 1) + r}`);
-    const cells: { col: number; row: number }[] = [];
-    for (let row = 1; row <= rows; row++) for (let col = 1; col <= columns; col++) if (!taken.has(`${col}:${row}`)) cells.push({ col, row });
-    return cells;
+    const out: { col: number; row: number }[] = [];
+    for (let row = 1; row <= rows; row++) for (let col = 1; col <= cols; col++) if (!taken.has(`${col}:${row}`)) out.push({ col, row });
+    return out;
   });
 
   function cellSize() {
     const w = gridEl.getBoundingClientRect().width;
-    return { cw: (w - GAP * (columns - 1)) / columns + GAP, ch: ROW + GAP };
+    return { cw: phone ? cell.w + GAP : (w - GAP * (cols - 1)) / cols + GAP, ch: cell.h + GAP };
   }
 
   function start(e: PointerEvent, index: number, kind: 'move' | 'resize') {
@@ -73,15 +91,14 @@
       return;
     }
     const { cw, ch } = cellSize();
-    const b = buttons[d.index];
+    const b = cells[d.index];
     const dc = Math.round(d.dx / cw);
     const dr = Math.round(d.dy / ch);
-    if (d.kind === 'move') moveTo(buttons, d.index, (b.col ?? 1) + dc, (b.row ?? 1) + dr, columns);
-    else resize(buttons, d.index, b.span + dc, (b.rows ?? 1) + dr, columns);
+    if (d.kind === 'move') moveTo(cells, d.index, (b.col ?? 1) + dc, (b.row ?? 1) + dr, cols);
+    else resize(cells, d.index, b.span + dc, (b.rows ?? 1) + dr, cols);
   }
 
-  function place(b: Button): string {
-    if (compact) return `grid-column:span ${Math.min(b.span, 2)};grid-row:span 1`;
+  function place(b: Cell): string {
     const col = b.col !== undefined ? `${b.col} / span ${b.span}` : `span ${b.span}`;
     const row = b.row !== undefined ? `${b.row} / span ${b.rows ?? 1}` : `span ${b.rows ?? 1}`;
     return `grid-column:${col};grid-row:${row}`;
@@ -90,12 +107,14 @@
 
 <svelte:window bind:innerWidth={width} />
 
+<div class="wrap" bind:clientWidth={gridWidth}>
 <div
   class="grid"
   class:editing
+  class:square={phone}
   bind:this={gridEl}
-  style:grid-template-columns="repeat({cols}, minmax(0, 1fr))"
-  style:grid-auto-rows="{ROW}px"
+  style:grid-template-columns={phone ? `repeat(${cols}, ${cell.w}px)` : `repeat(${cols}, minmax(0, 1fr))`}
+  style:grid-auto-rows="{cell.h}px"
   style:gap="{GAP}px"
 >
   {#each emptyCells as c (`${c.col}:${c.row}`)}
@@ -107,7 +126,7 @@
       class="cell"
       role="presentation"
       class:dragging={!!d}
-      style={place(b)}
+      style={place(cells[i])}
       style:transform={d?.kind === 'move' ? `translate(${d.dx}px, ${d.dy}px)` : null}
       style:width={d?.kind === 'resize' ? `calc(100% + ${d.dx}px)` : null}
       style:height={d?.kind === 'resize' ? `calc(100% + ${d.dy}px)` : null}
@@ -129,8 +148,25 @@
     </div>
   {/each}
 </div>
+</div>
 
 <style>
+  .wrap {
+    min-width: 0;
+  }
+  .grid.square {
+    justify-content: center;
+  }
+  /* Kleine quadratische Knöpfe: etwas kleinere Schrift, weniger Innenabstand. */
+  .square .cell :global(.btn) {
+    padding: 6px 4px;
+    gap: 4px;
+    font-size: 0.82rem;
+  }
+  .square .cell :global(.btn .key) {
+    font-size: 0.75rem;
+    padding: 1px 5px;
+  }
   .grid {
     display: grid;
     grid-auto-flow: row dense;

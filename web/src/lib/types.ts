@@ -25,6 +25,8 @@ export interface Button {
   rows: number;
   col?: number;
   row?: number;
+  /** Eigener Platz in der Handy-Ansicht (quadratisches Raster). */
+  phone?: { col: number; row: number; span: number; rows: number };
   /** Aktion im Spiel, z. B. v_toggle_landing_system. */
   action?: string;
   /** Makro: weitere Tasten nach `key`, der Reihe nach. */
@@ -88,6 +90,8 @@ export interface Page {
   id: string;
   title: string;
   columns: number;
+  /** Spalten der Handy-Ansicht (2–8); ohne Angabe wie `columns`, höchstens 4. */
+  phoneColumns?: number;
   groups: Group[];
 }
 

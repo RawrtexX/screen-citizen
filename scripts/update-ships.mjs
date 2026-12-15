@@ -106,6 +106,37 @@ async function getJson(url) {
   }
 }
 
+// Diese Systeme zeigt das Spiel pro Bauteil einzeln (z. B. „Kühler 1“, „Kühler 2“).
+const SPLIT = { Cooler: 'coolers' };
+
+/** Energiebedarf (Segmente) der einzelnen Bauteile einer Gruppe, z. B. [3, 3] für zwei Kühler. */
+export function splitItems(v) {
+  const out = {};
+  const walk = (ports) => {
+    for (const p of ports ?? []) {
+      const e = p.equipped_item;
+      const id = e && SPLIT[e.type];
+      // Die Liste der API enthält den Verbrauch je Bauteil nicht immer; dann gleich aufteilen (unten).
+      const max = e?.resource_network?.usage?.power?.max ?? e?.resource_network?.usage?.power?.maximum ?? 0;
+      if (id) (out[id] ??= []).push(max > 0 ? Math.round(max) : 0);
+      walk(p.ports);
+      walk(e?.ports);
+    }
+  };
+  walk(v.ports);
+  const grouped = v.power?.used_segments_grouped ?? {};
+  for (const [type, k] of Object.entries(SPLIT)) {
+    const list = out[k];
+    if (!list || list.length < 2) {
+      delete out[k];
+      continue;
+    }
+    const total = Math.ceil((grouped[type] ?? 0) - 0.15);
+    if (list.some((n) => n <= 0)) out[k] = list.map(() => Math.max(1, Math.round(total / list.length)));
+  }
+  return out;
+}
+
 export function toShip(v) {
   const p = v.power;
   if (!p || !(p.generation_segments > 0) || !v.class_name) return null;
@@ -115,12 +146,14 @@ export function toShip(v) {
     if (id && value > 0) max[id] = Math.max(1, Math.ceil(value - 0.15));
   }
   if (Object.keys(max).length === 0) return null;
+  const items = splitItems(v);
   return {
     class: v.class_name,
     name: v.name ?? v.class_name,
     maker: v.manufacturer?.name ?? v.manufacturer?.code ?? '',
     total: p.generation_segments,
     max,
+    ...(Object.keys(items).length ? { items } : {}),
   };
 }
 

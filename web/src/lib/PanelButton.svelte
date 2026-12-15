@@ -16,16 +16,54 @@
   } = $props();
 
   let pressed = $state(false);
+  // Bei Fingern auf Knöpfen ohne „Halten“ erst beim Loslassen auslösen: So kann man
+  // auch auf einem Knopf ansetzen und scrollen, ohne versehentlich eine Taste zu senden.
+  let waiting: { id: number; x: number; y: number } | null = null;
+  const MOVE = 10;
 
-  function down(e: PointerEvent) {
-    e.preventDefault();
-    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-    pressed = true;
+  function fire() {
     feedback();
     onpress();
   }
 
-  function up() {
+  function down(e: PointerEvent) {
+    if (e.button > 0) return;
+    pressed = true;
+    if (e.pointerType === 'touch' && button.mode !== 'hold') {
+      waiting = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      return;
+    }
+    e.preventDefault();
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    fire();
+  }
+
+  function move(e: PointerEvent) {
+    if (waiting?.id === e.pointerId && Math.hypot(e.clientX - waiting.x, e.clientY - waiting.y) > MOVE) cancel();
+  }
+
+  function up(e: PointerEvent) {
+    if (!pressed) return;
+    pressed = false;
+    if (waiting) {
+      const ok = waiting.id === e.pointerId;
+      waiting = null;
+      if (ok) {
+        fire();
+        onrelease();
+      }
+      return;
+    }
+    onrelease();
+  }
+
+  /** Der Browser hat das Scrollen übernommen (oder der Finger ist weggerutscht). */
+  function cancel() {
+    if (waiting) {
+      waiting = null;
+      pressed = false;
+      return;
+    }
     if (!pressed) return;
     pressed = false;
     onrelease();
@@ -37,11 +75,13 @@
   class:pressed
   class:active
   class:hold={button.mode !== 'tap'}
+  class:hold-only={button.mode === 'hold'}
   class:colored={!!button.color}
   style:--btn-accent={button.color ?? 'var(--accent)'}
   onpointerdown={down}
+  onpointermove={move}
   onpointerup={up}
-  onpointercancel={up}
+  onpointercancel={cancel}
   oncontextmenu={(e) => e.preventDefault()}
   title={button.key}
 >
@@ -69,7 +109,8 @@
     align-items: center;
     justify-content: center;
     gap: 7px;
-    touch-action: none;
+    /* Senkrecht scrollen erlaubt; Halten-Knöpfe sperren es (siehe unten). */
+    touch-action: pan-y;
     transition:
       transform 320ms var(--spring),
       background-color 200ms var(--ease),
@@ -161,5 +202,8 @@
     background: var(--btn-accent);
     box-shadow: 0 0 8px var(--btn-accent);
     opacity: 1;
+  }
+  .btn.hold-only {
+    touch-action: none;
   }
 </style>

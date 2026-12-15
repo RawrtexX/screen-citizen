@@ -4,6 +4,7 @@
   import { t, type Key } from './i18n.svelte';
   import { clamp, initialLevels, step, used, type Levels } from './power';
   import type { PowerModule } from './types';
+  import { itemIndex } from './ships';
 
   let {
     module,
@@ -65,14 +66,17 @@
 
   const total = $derived(used(module, levels));
 
-  function compLabel(label: string, icon: string): string {
-    if (label) return label;
-    const k = `comp_${icon || 'other'}` as Key;
+  function compLabel(c: { id: string; label: string; icon: string }): string {
+    if (c.label) return c.label;
+    const n = itemIndex(c);
+    const k = `comp_${c.icon || 'other'}${n !== undefined ? '_one' : ''}` as Key;
+    let name: string;
     try {
-      return t(k);
+      name = t(k);
     } catch {
-      return icon;
+      name = c.icon;
     }
+    return n !== undefined ? `${name} ${n + 1}` : name;
   }
 </script>
 
@@ -92,7 +96,7 @@
     {#each module.components as c (c.id)}
       {@const lvl = levels[c.id] ?? 0}
       <div class="col">
-        <button class="pm" disabled={!c.up} onpointerdown={(e) => { e.preventDefault(); change(c.id, 1); }} aria-label="+ {compLabel(c.label, c.icon)}">+</button>
+        <button class="pm" disabled={!c.up} onclick={() => change(c.id, 1)} aria-label="+ {compLabel(c)}">+</button>
         <div class="bar" class:blink={flash?.startsWith(`${c.id}:`)}>
           {#each Array(c.max) as _, i}
             <span class="seg" class:on={c.max - 1 - i < lvl}></span>
@@ -100,8 +104,8 @@
         </div>
         <div class="lvl">{lvl}/{c.max}</div>
         <Icon name={c.icon} />
-        <div class="name">{compLabel(c.label, c.icon)}</div>
-        <button class="pm" disabled={!c.down} onpointerdown={(e) => { e.preventDefault(); change(c.id, -1); }} aria-label="− {compLabel(c.label, c.icon)}">−</button>
+        <div class="name">{compLabel(c)}</div>
+        <button class="pm" disabled={!c.down} onclick={() => change(c.id, -1)} aria-label="− {compLabel(c)}">−</button>
       </div>
     {/each}
   </div>
@@ -228,7 +232,7 @@
     line-height: 1;
     background: var(--fill-2);
     color: var(--text);
-    touch-action: none;
+    touch-action: manipulation;
     box-shadow: inset 0 0.5px 0 color-mix(in srgb, var(--text) 15%, transparent);
   }
   .pm:active:not(:disabled) {

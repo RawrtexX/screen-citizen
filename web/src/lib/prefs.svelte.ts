@@ -9,6 +9,10 @@ export interface Prefs {
   /** Helligkeit 30–100 %. */
   brightness: number;
   night: boolean;
+  /** Nur Knöpfe zeigen, Werkzeuge (Handel, Mining, Timer …) auf diesem Gerät ausblenden. */
+  buttonsOnly: boolean;
+  /** Knopfgröße auf diesem Gerät. */
+  buttonSize: 'small' | 'medium' | 'large';
 }
 
 const KEY = 'sc-prefs';
@@ -21,6 +25,8 @@ export const DEFAULT_PREFS: Prefs = {
   autoReset: true,
   brightness: 100,
   night: false,
+  buttonsOnly: false,
+  buttonSize: 'medium',
 };
 
 export function parsePrefs(raw: string | null): Prefs {
@@ -31,6 +37,7 @@ export function parsePrefs(raw: string | null): Prefs {
       if (typeof p[k] === typeof DEFAULT_PREFS[k]) (out as Record<string, unknown>)[k] = p[k];
     }
     out.brightness = Math.max(30, Math.min(100, Math.round(out.brightness)));
+    if (!['small', 'medium', 'large'].includes(out.buttonSize)) out.buttonSize = 'medium';
     return out;
   } catch {
     return { ...DEFAULT_PREFS };

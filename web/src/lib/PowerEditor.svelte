@@ -73,7 +73,7 @@
       {/each}
     </tbody>
   </table>
-  <button onclick={add} disabled={module.components.length >= 12}>{t('powerAdd')}</button>
+  <button onclick={add} disabled={module.components.length >= 16}>{t('powerAdd')}</button>
   <p class="hint">{t('powerFittingHint')}</p>
   <p class="hint">{t('shipDataCredit', { version: shipData.gameVersion })}</p>
 </div>

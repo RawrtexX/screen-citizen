@@ -1,12 +1,12 @@
 <script lang="ts">
   import { Api, Connection, resolveToken, themeVars, type ConnectionState } from './lib/api';
-  import type { Button, Info, Layout, LayoutSummary } from './lib/types';
+  import type { Button, Info, Layout, LayoutSummary, Page } from './lib/types';
   import GridGroup from './lib/GridGroup.svelte';
   import Lazy from './lib/Lazy.svelte';
   import { lazy, preloadLazy } from './lib/lazy';
   import PowerPanel from './lib/PowerPanel.svelte';
   import { lang, t } from './lib/i18n.svelte';
-  import { firstFree, placeAll } from './lib/grid';
+  import { firstFree, phoneColumnsOf, phonePlaces, placeAll } from './lib/grid';
   import { powerTemplate } from './lib/power';
   import TimerWidget from './lib/TimerWidget.svelte';
   import NotesWidget from './lib/NotesWidget.svelte';
@@ -70,7 +70,21 @@
   let selected = $state<{ g: number; b: number } | null>(null);
   let saving = $state(false);
   const shown = $derived(draft ?? layout);
-  const page = $derived(shown?.pages.find((p) => p.id === pageId) ?? shown?.pages[0] ?? null);
+  /** Seiten, die dieses Gerät zeigt („Nur Knöpfe“ blendet reine Werkzeug-Seiten aus). */
+  const pages = $derived(
+    draft || !prefs.buttonsOnly ? (shown?.pages ?? []) : (shown?.pages ?? []).filter((p) => p.groups.some((g) => !g.widget)),
+  );
+  const page = $derived(pages.find((p) => p.id === pageId) ?? pages[0] ?? null);
+
+  // Vollbild (Android, Tablets, PC-Browser). Als installierte App ist es ohnehin Vollbild.
+  const standalone = matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches;
+  const canFullscreen = !standalone && !!document.fullscreenEnabled;
+  let isFullscreen = $state(!!document.fullscreenElement);
+  document.addEventListener('fullscreenchange', () => (isFullscreen = !!document.fullscreenElement));
+  function toggleFullscreen() {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+  }
 
   let toastTimer: ReturnType<typeof setTimeout>;
   function notify(msg: string) {
@@ -208,6 +222,7 @@
     // Alle Knöpfe bekommen feste Rasterplätze, damit man sie verschieben kann.
     for (const p of d.pages) for (const g of p.groups) placeAll(g.buttons, p.columns);
     draft = d;
+    editPhone = false;
     if (api && !gameActions.length) api.keybinds().then((k) => (gameActions = k.actions)).catch(() => {});
   }
 
@@ -230,10 +245,34 @@
     page.groups.push({ title: t('power'), buttons: [], power: m });
   }
 
+  /** Editor: Handy-Ansicht bearbeiten (eigene Plätze im quadratischen Raster). */
+  let editPhone = $state(false);
+
+  /** Jeder Knopf bekommt einen festen Handy-Platz (aus der PC-Anordnung, wenn noch keiner da ist). */
+  function fixPhone(p: Page) {
+    const cols = phoneColumnsOf(p);
+    for (const g of p.groups) {
+      const places = phonePlaces(g.buttons, cols);
+      g.buttons.forEach((b, i) => (b.phone = places[i]));
+    }
+  }
+
+  function setEditPhone(on: boolean) {
+    if (on && draft) draft.pages.forEach(fixPhone);
+    editPhone = on;
+    selected = null;
+  }
+
   function addButtonAt(gi: number, col?: number, row?: number) {
     if (!draft || !page) return;
     const g = page.groups[gi];
     const b = newButton(draft, t('newButton'));
+    if (editPhone) {
+      const pc = phoneColumnsOf(page);
+      const ph = col !== undefined && row !== undefined ? { col, row } : firstFree(g.buttons.map((x) => x.phone!), pc);
+      b.phone = { col: ph.col, row: ph.row, span: 1, rows: 1 };
+      col = row = undefined;
+    }
     const pos = col !== undefined && row !== undefined ? { col, row } : firstFree(g.buttons, page.columns);
     b.col = pos.col;
     b.row = pos.row;
@@ -380,7 +419,7 @@
       <option value="__add">＋ {t('addLayout')} …</option>
     </select>
     <nav>
-      {#each shown?.pages ?? [] as p (p.id)}
+      {#each pages as p (p.id)}
         <button class="tab" class:current={p.id === page?.id} onclick={() => selectPage(p.id)}>{p.title}</button>
       {/each}
       {#if draft}<button class="tab" onclick={addPage} title={t('addPage')}>＋</button>{/if}
@@ -390,11 +429,14 @@
         <Icon name="ship" size={14} /> <span class="shipname">{shipClass ? (detected?.name ?? shipClass) : '–'}</span>
       </span>
       {#if !draft}
-        <button class="icon" title={t('editLayout')} aria-label={t('editLayout')} onclick={startEdit}><Icon name="edit" size={20} /></button>
+        <button class="icon desk" title={t('editLayout')} aria-label={t('editLayout')} onclick={startEdit}><Icon name="edit" size={20} /></button>
         <button class="icon optional" title={t('resetDisplay')} aria-label={t('resetDisplay')} onclick={resetToggles}><Icon name="reset" size={20} /></button>
-        <button class="icon" title={t('importKeys')} aria-label={t('importKeys')} onclick={() => (showKeys = true)}><Icon name="keyboard" size={20} /></button>
+        <button class="icon desk" title={t('importKeys')} aria-label={t('importKeys')} onclick={() => (showKeys = true)}><Icon name="keyboard" size={20} /></button>
       {/if}
-      <button class="icon" title={t('connectDevice')} aria-label={t('connectDevice')} onclick={() => (showConnect = true)}><Icon name="connect" size={20} /></button>
+      {#if canFullscreen}
+        <button class="icon" title={isFullscreen ? t('fullscreenExit') : t('fullscreen')} aria-label={isFullscreen ? t('fullscreenExit') : t('fullscreen')} onclick={toggleFullscreen}><Icon name={isFullscreen ? 'fullscreen-exit' : 'fullscreen'} size={20} /></button>
+      {/if}
+      <button class="icon desk" title={t('connectDevice')} aria-label={t('connectDevice')} onclick={() => (showConnect = true)}><Icon name="connect" size={20} /></button>
       <button class="icon" title={t('settings')} aria-label={t('settings')} onclick={() => (showSettings = true)}><Icon name="settings" size={20} /></button>
       <button class="icon optional" title={t('help')} aria-label={t('help')} onclick={() => (showWelcome = true)}><Icon name="help" size={20} /></button>
       <span class="dot {conn}" title={conn === 'online' ? t('connected') : conn === 'connecting' ? t('connecting') : t('disconnected')}></span>
@@ -449,7 +491,27 @@
       {#if page}
         <div class="fields">
           <label>{t('page')} <input bind:value={page.title} maxlength="30" /></label>
-          <label>{t('columns')} <input type="number" min="1" max="12" bind:value={page.columns} onchange={() => page!.groups.forEach((g) => placeAll(g.buttons, page!.columns))} /></label>
+          <div class="segctl" role="group" aria-label={t('editView')}>
+            <button class:sel={!editPhone} onclick={() => setEditPhone(false)}>{t('viewDesktop')}</button>
+            <button class:sel={editPhone} onclick={() => setEditPhone(true)}>{t('viewPhone')}</button>
+          </div>
+          {#if editPhone}
+            <label
+              >{t('phoneColumns')}
+              <input
+                type="number"
+                min="2"
+                max="8"
+                value={phoneColumnsOf(page)}
+                onchange={(e) => {
+                  page!.phoneColumns = Math.max(2, Math.min(8, Number(e.currentTarget.value) || 4));
+                  fixPhone(page!);
+                }}
+              /></label
+            >
+          {:else}
+            <label>{t('columns')} <input type="number" min="1" max="12" bind:value={page.columns} onchange={() => page!.groups.forEach((g) => placeAll(g.buttons, page!.columns))} /></label>
+          {/if}
           <button onclick={() => page!.groups.push(newGroup(t('newGroup')))}>{t('addGroup')}</button>
           <button onclick={addPower}>{t('addPower')}</button>
           <button onclick={() => addWidget({ type: 'timer', presets: [{ label: '5 min', minutes: 5 }, { label: '15 min', minutes: 15 }, { label: '1 h', minutes: 60 }] }, t('newTimerGroup'))}>{t('addTimer')}</button>
@@ -471,13 +533,14 @@
         <button onclick={cancelEdit}>{t('discard')}</button>
         <button class="primary" onclick={saveDraft} disabled={saving}>{saving ? t('saving') : t('save')}</button>
       </div>
-      <p class="hint">{t('dragHint')}</p>
+      <p class="hint">{editPhone ? t('phoneHint') : t('dragHint')}</p>
     </div>
   {/if}
 
-  <main class:editing={!!draft}>
+  <main class:editing={!!draft} class:phoneframe={!!draft && editPhone}>
     {#if page && shown}
       {#each page.groups as group, gi (gi)}
+        {#if draft || !(prefs.buttonsOnly && group.widget)}
         <section>
           {#if draft}
             <div class="grouphead">
@@ -523,6 +586,8 @@
             <GridGroup
               buttons={group.buttons}
               columns={page.columns}
+              phoneColumns={phoneColumnsOf(page)}
+              phoneEdit={!!draft && editPhone}
               editing={!!draft}
               isActive={(b) => !draft && !!toggles[`${shown.id}/${b.id}`]}
               onpress={press}
@@ -532,6 +597,7 @@
             />
           {/if}
         </section>
+        {/if}
       {/each}
     {/if}
   </main>
@@ -544,6 +610,7 @@
       actions={gameActions}
       onclose={() => {
         placeAll(list, page!.columns);
+        if (editPhone) fixPhone(page!);
         selected = null;
       }}
       ondelete={() => {
@@ -674,7 +741,9 @@
       width: 36px;
       height: 36px;
     }
+    /* Handy: Bearbeiten, Tastenimport und QR-Code gehören an den PC. */
     .tools .optional,
+    .tools .desk,
     .ship .shipname {
       display: none;
     }
@@ -785,6 +854,36 @@
     gap: 26px;
     max-width: 1600px;
     margin: 0 auto;
+  }
+  /* Editor: Handy-Ansicht in Handygröße (390 × 844), so wie sie später erscheint. */
+  main.phoneframe {
+    width: 390px;
+    max-width: 100%;
+    min-height: 700px;
+    margin: 12px auto 24px;
+    padding: 16px 12px;
+    border-radius: 44px;
+    box-shadow:
+      0 0 0 10px color-mix(in srgb, var(--text) 10%, transparent),
+      0 20px 60px rgb(0 0 0 / 0.5);
+  }
+  .segctl {
+    display: inline-flex;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--fill);
+  }
+  .segctl button {
+    border-radius: 999px;
+    background: transparent;
+    padding: 6px 14px;
+    color: var(--label-2);
+  }
+  .segctl button.sel {
+    background: color-mix(in srgb, var(--surface) 90%, var(--text) 10%);
+    color: var(--text);
+    font-weight: 600;
   }
   section {
     display: flex;
