@@ -120,9 +120,10 @@ GPL-3.0-or-later, siehe [LICENSE](LICENSE).
 
 Der Installer ist (noch) nicht digital signiert. Windows SmartScreen zeigt deshalb „Der Computer
 wurde durch Windows geschützt“: **Weitere Informationen → Trotzdem ausführen**. Kostenlose Wege zu
-einer Signatur, sobald das Repository öffentlich ist:
+einer Signatur:
 
-- **SignPath Foundation**: kostenlose Code-Signatur für Open-Source-Projekte (öffentliches Repo,
-  OSI-Lizenz wie GPL-3.0, Build über GitHub Actions).
-- **Microsoft Store**: Registrierung für Einzelentwickler ist seit 2025 kostenlos; als MSIX-Paket
-  signiert der Store die App selbst.
+- **SignPath Foundation** (gewählt): kostenlose Code-Signatur für Open-Source-Projekte, braucht ein
+  öffentliches Repo. Anleitung: [docs/signpath.md](docs/signpath.md), Richtlinie:
+  [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md).
+- **Microsoft Store**: Registrierung für Einzelentwickler ist kostenlos; der Store signiert das
+  MSIX-Paket selbst. Anleitung: [docs/microsoft-store.md](docs/microsoft-store.md).
