@@ -8,6 +8,7 @@
 //!
 //! Beide verlangen den Zugangsschlüssel. Details: SECURITY.md.
 
+mod game;
 mod layouts;
 pub mod gamelog;
 pub mod keybinds;
@@ -87,10 +88,16 @@ pub(crate) struct AppState {
     pub lan_base: Option<String>,
     pub local_base: String,
     pub fingerprint: Option<String>,
-    /// Aktuelles Schiff aus der Game.log (Klassenname, z. B. `AEGS_Gladius`).
-    pub ship: tokio::sync::watch::Receiver<Option<String>>,
-    /// Orte, an denen die actionmaps.xml gesucht wird.
-    pub actionmaps: Vec<PathBuf>,
+    /// Spielgeschehen aus der Game.log (Schiff, Ereignisse, Statistik).
+    pub game_state: tokio::sync::watch::Receiver<gamelog::GameState>,
+    /// Wo das Spiel liegt.
+    pub game: game::GameDirs,
+    /// Fest eingestellte actionmaps.xml (Kommandozeile), sonst aus den Spielordnern.
+    pub actionmaps: Option<PathBuf>,
+    /// Schlüssel nur zum Mitlesen (Stream-Overlay). Kann keine Tasten auslösen.
+    pub overlay_token: TokenStore,
+    /// Makros, die gerade laufen (Layout, Knopf), damit Doppeltippen sie nicht doppelt startet.
+    pub running_macros: std::sync::Mutex<std::collections::HashSet<(String, String)>>,
 }
 
 impl AppState {
@@ -110,6 +117,11 @@ impl AppState {
 
     fn local_url(&self) -> String {
         Self::with_token(&self.local_base, &self.token.get())
+    }
+
+    /// Adresse für das Stream-Overlay (nur auf diesem PC, nur lesen).
+    fn overlay_url(&self) -> String {
+        format!("{}/?overlay={}", self.local_base, self.overlay_token.get())
     }
 }
 
@@ -169,7 +181,8 @@ pub async fn start_with_token(
         lan = Some((listener, addr, material, base));
     }
 
-    let (ship_tx, ship_rx) = tokio::sync::watch::channel(None);
+    let (game_tx, game_rx) = tokio::sync::watch::channel(gamelog::GameState::default());
+    let overlay_token = TokenStore::load_or_create(&config.data_dir.join("overlay-token.txt"))?;
     let state = Arc::new(AppState {
         backend,
         layouts_dir: config.layouts_dir.clone(),
@@ -179,8 +192,11 @@ pub async fn start_with_token(
         lan_base: lan.as_ref().and_then(|l| l.3.clone()),
         local_base: format!("http://127.0.0.1:{}", local_addr.port()),
         fingerprint: lan.as_ref().map(|l| l.2.fingerprint.clone()),
-        ship: ship_rx,
-        actionmaps: keybinds::candidates(config.actionmaps.as_deref(), &config.game_log),
+        game_state: game_rx,
+        game: game::GameDirs::load(&config.data_dir, config.game_log.clone()),
+        actionmaps: config.actionmaps.clone(),
+        overlay_token,
+        running_macros: Default::default(),
     });
     state.reload();
     let app = router(state.clone());
@@ -189,14 +205,22 @@ pub async fn start_with_token(
     let local_app = app.clone().into_make_service_with_connect_info::<SocketAddr>();
     tasks.push(tokio::spawn(async move { axum::serve(local_listener, local_app).await }));
 
-    let candidates = match &config.game_log {
-        GameLog::Auto => Some(gamelog::default_candidates()),
-        GameLog::Path(p) => Some(vec![p.clone()]),
-        GameLog::Off => None,
-    };
-    if let Some(c) = candidates {
+    if state.game.enabled() {
+        // Spielordner suchen: sofort beim Start, danach jede Minute, solange keiner gefunden ist.
+        let s = state.clone();
         tasks.push(tokio::spawn(async move {
-            gamelog::watch_log(c, ship_tx, std::time::Duration::from_secs(1)).await;
+            loop {
+                if s.game.needs_scan() {
+                    let s2 = s.clone();
+                    let _ = tokio::task::spawn_blocking(move || s2.game.rescan()).await;
+                }
+                tokio::time::sleep(std::time::Duration::from_secs(60)).await;
+            }
+        }));
+        let s = state.clone();
+        let candidates: gamelog::Candidates = Arc::new(move || s.game.log_candidates());
+        tasks.push(tokio::spawn(async move {
+            gamelog::watch_log(candidates, game_tx, std::time::Duration::from_secs(1)).await;
             Ok(())
         }));
     }
@@ -224,6 +248,9 @@ fn router(state: Arc<AppState>) -> Router {
         .route("/api/token/rotate", post(rotate_token))
         .route("/api/keybinds", get(keybinds::list))
         .route("/api/keybinds/import", post(keybinds::import))
+        .route("/api/game", get(game::get).put(game::put))
+        .route("/api/game/scan", post(game::scan))
+        .route("/api/overlay/rotate", post(rotate_overlay))
         .route("/ws", get(ws::handler))
         .route_layer(axum::middleware::from_fn_with_state(state.clone(), require_token));
     api.fallback(static_file)
@@ -264,6 +291,12 @@ async fn require_token(
         .and_then(|v| v.to_str().ok())
         .map(str::to_string);
     let given = q.token.or(header_token).unwrap_or_default();
+    // Der Overlay-Schlüssel öffnet nur die WebSocket-Verbindung, und die nur zum Mitlesen.
+    if req.uri().path() == "/ws" && state.overlay_token.matches(&given) {
+        let mut req = req;
+        req.extensions_mut().insert(ws::ReadOnly);
+        return next.run(req).await;
+    }
     if !state.token.matches(&given) {
         state.limiter.record_fail(ip);
         tracing::warn!(%ip, "Falscher Zugangsschlüssel");
@@ -283,6 +316,8 @@ struct Info {
     lan_url: Option<String>,
     tls_fingerprint: Option<String>,
     layouts_dir: String,
+    /// Adresse für ein Stream-Overlay in OBS (nur auf diesem PC, nur lesen).
+    overlay_url: String,
 }
 
 async fn info(State(state): State<Arc<AppState>>) -> Json<Info> {
@@ -292,7 +327,16 @@ async fn info(State(state): State<Arc<AppState>>) -> Json<Info> {
         lan_url: state.lan_url(),
         tls_fingerprint: state.fingerprint.clone(),
         layouts_dir: state.layouts_dir.display().to_string(),
+        overlay_url: state.overlay_url(),
     })
+}
+
+/// Neuer Overlay-Schlüssel, z. B. wenn die Adresse im Stream zu sehen war.
+async fn rotate_overlay(State(state): State<Arc<AppState>>) -> Response {
+    match state.overlay_token.rotate() {
+        Ok(_) => Json(serde_json::json!({ "overlayUrl": state.overlay_url() })).into_response(),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response(),
+    }
 }
 
 #[derive(Serialize)]

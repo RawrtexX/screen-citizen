@@ -25,6 +25,9 @@ pub struct Layout {
     /// ohne Sprache oder in der eingestellten Sprache.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub lang: Option<String>,
+    /// Layout für unterwegs zu Fuß: Verlässt man das Schiff, wechselt das Panel hierher.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub on_foot: bool,
     pub pages: Vec<Page>,
 }
 
@@ -104,6 +107,14 @@ pub enum Widget {
         #[serde(default)]
         items: Vec<String>,
     },
+    /// Live-Anzeige aus der Game.log: Schiff, Ereignisse, Session-Statistik.
+    Log {},
+    /// Handelsrouten und Preise (Daten von UEX).
+    Trade {},
+    /// Mining und Raffinerie (Daten von UEX).
+    Mining {},
+    /// Ausstattung des erkannten Schiffs (Daten aus der Star Citizen Wiki API).
+    Loadout {},
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -125,7 +136,7 @@ impl Widget {
                     return err("Timer: 1 Minute bis 7 Tage, Name bis 40 Zeichen");
                 }
             }
-            Widget::Notes {} => {}
+            Widget::Notes {} | Widget::Log {} | Widget::Trade {} | Widget::Mining {} | Widget::Loadout {} => {}
             Widget::Checklist { items } => {
                 if items.len() > 40 || items.iter().any(|i| i.len() > 120) {
                     return err("Checkliste: höchstens 40 Punkte mit je 120 Zeichen");
@@ -224,6 +235,66 @@ pub struct Button {
     /// wird daraus `key` (und bei Bedarf `mode`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub action: Option<String>,
+    /// Makro: weitere Tasten, die nach `key` der Reihe nach gedrückt werden.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub then: Vec<MacroStep>,
+}
+
+/// Ein weiterer Schritt eines Makros.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct MacroStep {
+    /// Pause vor diesem Schritt in Millisekunden.
+    #[serde(default = "default_step_delay")]
+    pub delay_ms: u64,
+    pub key: KeyCombo,
+    /// Wie lange die Taste gehalten wird. Ohne Angabe ein kurzer Tipp.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hold_ms: Option<u64>,
+    /// Aktion im Spiel; beim Import der Tastenbelegung wird daraus `key`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub action: Option<String>,
+    /// Beschriftung für die Anzeige im Editor.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub label: String,
+}
+
+/// Höchstens so viele weitere Schritte pro Makro.
+pub const MAX_STEPS: usize = 20;
+/// Längste Pause bzw. Haltezeit pro Schritt.
+pub const MAX_STEP_MS: u64 = 10_000;
+/// Längste Gesamtdauer eines Makros.
+pub const MAX_MACRO_MS: u64 = 30_000;
+
+fn default_step_delay() -> u64 {
+    300
+}
+
+impl Button {
+    /// Gesamtdauer des Makros (Pausen und Haltezeiten), ohne den ersten Tastendruck.
+    pub fn macro_ms(&self) -> u64 {
+        self.then.iter().map(|s| s.delay_ms + s.hold_ms.unwrap_or(0)).sum()
+    }
+
+    fn validate(&self) -> Result<(), LayoutError> {
+        let err = |m: &str| Err(LayoutError::Macro(self.id.clone(), m.to_string()));
+        if self.then.is_empty() {
+            return Ok(());
+        }
+        if self.mode == PressMode::Hold {
+            return err("ein Makro kann nicht „gedrückt halten“ sein");
+        }
+        if self.then.len() > MAX_STEPS {
+            return err("höchstens 20 weitere Tasten");
+        }
+        if self.then.iter().any(|s| s.delay_ms > MAX_STEP_MS || s.hold_ms.unwrap_or(0) > MAX_STEP_MS || s.label.len() > 60) {
+            return err("Pause und Haltezeit je höchstens 10 Sekunden");
+        }
+        if self.macro_ms() > MAX_MACRO_MS {
+            return err("ein Makro darf höchstens 30 Sekunden dauern");
+        }
+        Ok(())
+    }
 }
 
 fn default_hold_ms() -> u64 {
@@ -265,6 +336,9 @@ pub enum LayoutError {
     Widget(String),
     #[error("ungültiges Farbthema: {0}")]
     Mfd(String),
+    #[error("Makro {0}: {1}")]
+    Macro(String, String),
+
 }
 
 impl Layout {
@@ -316,6 +390,9 @@ impl Layout {
                 }
                 if let Some(widget) = &group.widget {
                     widget.validate()?;
+                }
+                for b in &group.buttons {
+                    b.validate()?;
                 }
             }
         }
@@ -381,8 +458,20 @@ impl Layout {
                     b.key = k;
                     if let Some((mode, ms)) = b.action.as_deref().and_then(|a| actions.get(a)).and_then(|a| crate::bindings::press_mode_for(&a.mode)) {
                         b.mode = mode;
+                        // Ein Makro bleibt ein Tipp bzw. langer Druck; „halten“ geht dort nicht.
+                        if !b.then.is_empty() && b.mode == PressMode::Hold {
+                            b.mode = PressMode::Tap;
+                        }
                         if ms > 0 {
                             b.hold_ms = ms;
+                        }
+                    }
+                }
+                for (i, step) in b.then.iter_mut().enumerate() {
+                    if let Some(Some(k)) = resolve(format!("{}#{}", b.id, i + 2), &step.action, Some(&step.key)) {
+                        step.key = k;
+                        if let Some((PressMode::Long, ms)) = step.action.as_deref().and_then(|a| actions.get(a)).and_then(|a| crate::bindings::press_mode_for(&a.mode)) {
+                            step.hold_ms = Some(ms);
                         }
                     }
                 }
@@ -448,6 +537,7 @@ impl PowerModule {
             col: None,
             row: None,
             action: None,
+            then: Vec::new(),
         };
         if id == format!("{}.reset", self.id) {
             return self.reset.as_ref().map(synth);
@@ -559,6 +649,27 @@ mod tests {
         let bad = json.replace("\"minutes\":90", "\"minutes\":0");
         assert!(matches!(Layout::from_json("w", &bad), Err(LayoutError::Widget(_))));
         assert!(Layout::from_json("w", &json.replace("notes", "spiel")).is_err());
+    }
+
+    #[test]
+    fn macro_steps_validate_and_roundtrip() {
+        let json = r#"{"name":"M","onFoot":true,"pages":[{"id":"p","title":"P","groups":[{"buttons":[
+            {"id":"start","label":"Startklar","key":"U","then":[{"key":"I","delayMs":500},{"key":"N","holdMs":1200,"action":"v_toggle_landing_system"}]}]}]}]}"#;
+        let l = Layout::from_json("m", json).unwrap();
+        assert!(l.on_foot);
+        let b = l.button("start").unwrap();
+        assert_eq!(b.then.len(), 2);
+        assert_eq!(b.then[0].delay_ms, 500);
+        assert_eq!(b.then[1].delay_ms, 300, "Standardpause");
+        assert_eq!(b.macro_ms(), 500 + 300 + 1200);
+        let out = serde_json::to_string(&l).unwrap();
+        assert!(out.contains(r#""onFoot":true"#) && out.contains(r#""then":["#));
+        assert!(matches!(Layout::from_json("m", &json.replace("1200", "20000")), Err(LayoutError::Macro(..))));
+        let hold = json.replace(r#""key":"U","#, r#""key":"U","mode":"hold","#);
+        assert!(matches!(Layout::from_json("m", &hold), Err(LayoutError::Macro(..))));
+        let plain = r#"{"name":"P","pages":[{"id":"p","title":"P","groups":[{"buttons":[{"id":"a","label":"A","key":"U"}]}]}]}"#;
+        let out = serde_json::to_string(&Layout::from_json("p", plain).unwrap()).unwrap();
+        assert!(!out.contains("then") && !out.contains("onFoot"), "leere Felder nicht speichern");
     }
 
     #[test]

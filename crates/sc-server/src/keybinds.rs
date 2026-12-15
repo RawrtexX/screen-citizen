@@ -4,7 +4,7 @@
 //! Wir lesen sie nur. Knöpfe mit einer Aktion (`action`) bekommen die Taste, die der Spieler
 //! im Spiel dafür eingestellt hat (oder die Standardtaste).
 
-use crate::{gamelog, layouts, AppState, GameLog};
+use crate::{gamelog, layouts, AppState};
 use axum::extract::State;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
@@ -22,19 +22,13 @@ fn in_channel(dir: &Path) -> PathBuf {
     PROFILE.iter().fold(dir.to_path_buf(), |p, s| p.join(s))
 }
 
-/// Wo nach der `actionmaps.xml` gesucht wird.
-pub fn candidates(explicit: Option<&Path>, game_log: &GameLog) -> Vec<PathBuf> {
-    if let Some(p) = explicit {
-        return vec![p.to_path_buf()];
+/// Die `actionmaps.xml`: fest eingestellt, sonst die neueste in den Spielordnern.
+pub(crate) fn find(state: &AppState) -> Option<PathBuf> {
+    if let Some(p) = &state.actionmaps {
+        return Some(p.clone()).filter(|p| p.exists());
     }
-    let mut out = Vec::new();
-    if let GameLog::Path(log) = game_log {
-        if let Some(dir) = log.parent() {
-            out.push(in_channel(dir));
-        }
-    }
-    out.extend(gamelog::channel_dirs().iter().map(|d| in_channel(d)));
-    out
+    let candidates: Vec<PathBuf> = state.game.channels().iter().map(|d| in_channel(d)).collect();
+    gamelog::newest(&candidates)
 }
 
 /// Belegung aller Aktionen: Standard plus Änderungen aus der Datei (falls vorhanden).
@@ -47,7 +41,7 @@ pub fn resolve_from(xml: Option<&str>) -> Result<BTreeMap<String, ResolvedAction
 }
 
 fn read_local(state: &AppState) -> Option<(PathBuf, String)> {
-    let path = gamelog::newest(&state.actionmaps)?;
+    let path = find(state)?;
     let meta = std::fs::metadata(&path).ok()?;
     if meta.len() > 4 * 1024 * 1024 {
         return None;
