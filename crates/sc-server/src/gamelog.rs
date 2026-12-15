@@ -200,7 +200,7 @@ fn parse_notification(text: &str) -> Option<LogEvent> {
     None
 }
 
-/// `RSI Constellation Mk V Centaurus : RawrtexX'.` → `RSI Constellation Mk V Centaurus`.
+/// `RSI Constellation Mk V Centaurus : Spieler'.` → `RSI Constellation Mk V Centaurus`.
 /// Andere Kanäle (Gruppe, Org) haben kein „ : “ mit Besitzer und werden ignoriert.
 fn ship_from_channel(ch: &str) -> Option<String> {
     let ch = ch.trim_end_matches(['.', '\'', ' ', ':']);

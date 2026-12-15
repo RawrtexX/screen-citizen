@@ -128,7 +128,7 @@ auf den Spielspeicher, keine Änderung an Spieldateien).
 `StarCitizen\LIVE` (bzw. `PTU`, `EPTU`, `HOTFIX`, `TECH-PREVIEW`): zuerst an den üblichen Orten
 (`Program Files\Roberts Space Industries`, `RSI`, `Games` …), dann bis zu drei Ordnerebenen tief.
 Wird nichts gefunden, sucht es jede Minute erneut und der Willkommensdialog bittet um den Ordner.
-In den **Einstellungen** (Zahnrad) lässt sich der Ordner jederzeit eintragen (z. B. `E:\RSI`,
+In den **Einstellungen** (Zahnrad) lässt sich der Ordner jederzeit eintragen (z. B. `D:\RSI`,
 `D:\Games\StarCitizen` oder direkt `…\LIVE`); der Pfad wird in `settings.json` gespeichert und
 gilt auch für den Tasten-Import. Feste Datei: `--game-log …`, abschalten: `--no-game-log`.
 
