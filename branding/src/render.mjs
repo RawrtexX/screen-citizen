@@ -53,8 +53,8 @@ const css = `
 *{box-sizing:border-box;margin:0}
 body{font-family:'Inter Variable',-apple-system,'Segoe UI',system-ui,sans-serif;color:#f5f5f7;background:#000;overflow:hidden;letter-spacing:-.01em;font-feature-settings:'cv11','ss03';-webkit-font-smoothing:antialiased}
 .bg{position:absolute;inset:0;background:
-  radial-gradient(900px 520px at 50% -180px, #4aa8ff3a, transparent 70%),
-  radial-gradient(700px 420px at 105% 110%, #ff9a2e26, transparent 70%),
+  radial-gradient(900px 520px at 50% -180px, #ff9a2e2e, transparent 70%),
+  radial-gradient(700px 420px at 105% 110%, #4aa8ff1e, transparent 70%),
   radial-gradient(600px 400px at -10% 100%, #7fe08a14, transparent 70%),
   linear-gradient(180deg,#0b0d10,#000)}
 .stars{position:absolute;inset:0;opacity:.6;background-image:
@@ -65,7 +65,7 @@ body{font-family:'Inter Variable',-apple-system,'Segoe UI',system-ui,sans-serif;
 .brand{display:flex;align-items:center;gap:18px}
 .brand svg{width:var(--ls,72px);height:var(--ls,72px);flex:none}
 .name{font-weight:700;letter-spacing:-.03em;font-size:var(--ns,48px);line-height:1}
-.name b{font-weight:700;background:linear-gradient(90deg,#9fd4ff,#4aa8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.name b{font-weight:700;background:linear-gradient(90deg,#ffc47e,#ff9a2e);-webkit-background-clip:text;background-clip:text;color:transparent}
 .tag{font-size:var(--ts,26px);color:#a1a1a6;line-height:1.25;font-weight:500;letter-spacing:-.015em}
 .device{position:absolute;border-radius:30px;padding:12px;background:linear-gradient(180deg,#2a2d31,#0d0e10);box-shadow:0 50px 100px #000e,0 0 0 1px #3a3d42,inset 0 1px 0 #ffffff22}
 .device img{display:block;width:100%;border-radius:19px}
@@ -73,8 +73,8 @@ body{font-family:'Inter Variable',-apple-system,'Segoe UI',system-ui,sans-serif;
 .phone img{border-radius:38px}
 ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:14px}
 li{display:flex;gap:14px;align-items:center;font-size:var(--bs,22px);color:#e8e8ed;font-weight:500}
-li:before{content:'';width:10px;height:10px;border-radius:50%;flex:none;background:var(--c,#4aa8ff);box-shadow:0 0 12px var(--c,#4aa8ff)}
-li:nth-child(2){--c:#ff9a2e}li:nth-child(3){--c:#7fe08a}li:nth-child(4){--c:#e6cf9c}
+li:before{content:'';width:10px;height:10px;border-radius:50%;flex:none;background:var(--c,#ff9a2e);box-shadow:0 0 12px var(--c,#ff9a2e)}
+li:nth-child(2){--c:#4aa8ff}li:nth-child(3){--c:#7fe08a}li:nth-child(4){--c:#e6cf9c}
 .badges{display:flex;gap:10px}
 .badge{background:#ffffff14;color:#f5f5f7;border-radius:999px;padding:8px 16px;font-weight:600;font-size:var(--gs,18px);box-shadow:inset 0 0 0 1px #ffffff1a;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 .disc{position:absolute;font-size:12px;color:#6e6e73}
@@ -113,7 +113,7 @@ const designs = {
   'thumbnail-1280x720': [1280, 720, (t, L) => `
     <div class="bg"></div><div class="stars"></div>
     <div style="position:absolute;left:60px;top:70px;display:flex;flex-direction:column;gap:6px">
-      <div style="font-size:88px;font-weight:800;letter-spacing:-.04em;line-height:.95;background:linear-gradient(90deg,#9fd4ff,#4aa8ff);-webkit-background-clip:text;color:transparent">${t.thumb[0]}</div>
+      <div style="font-size:88px;font-weight:800;letter-spacing:-.04em;line-height:.95;background:linear-gradient(90deg,#ffc47e,#ff9a2e);-webkit-background-clip:text;color:transparent">${t.thumb[0]}</div>
       <div style="font-size:88px;font-weight:800;letter-spacing:-.04em;line-height:.95">${t.thumb[1]}</div>
       <div style="font-size:40px;font-weight:600;color:#a1a1a6;margin-top:12px">${t.thumb[2]}</div>
     </div>

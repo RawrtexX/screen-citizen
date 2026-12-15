@@ -65,7 +65,7 @@ const css = `
 body{font-family:'Inter Variable',-apple-system,'Segoe UI',system-ui,sans-serif;color:#1d1d1f;font-size:10.5pt;line-height:1.55;margin:0;letter-spacing:-.003em;font-feature-settings:'cv11','ss03'}
 h1{font-size:24pt;margin:0 0 8px;font-weight:700;letter-spacing:-.02em}
 h2{font-size:16pt;margin:0 0 8px;font-weight:700;letter-spacing:-.015em;display:flex;align-items:center;gap:10px}
-h2 .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:linear-gradient(180deg,#5cb2ff,#2f86f0);color:#fff;font-size:11.5pt;font-weight:700;box-shadow:0 2px 6px #2f86f055}
+h2 .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:linear-gradient(180deg,#ffb45c,#f08a1c);color:#fff;font-size:11.5pt;font-weight:700;box-shadow:0 2px 6px #f08a1c55}
 h3{font-size:12pt;margin:16px 0 4px;font-weight:650;letter-spacing:-.01em}
 p{margin:4px 0 8px}
 b{font-weight:650}
@@ -93,10 +93,10 @@ table{border-collapse:collapse;width:100%;margin:6px 0 10px;font-size:9.5pt}
 td,th{border-bottom:0.5px solid #d2d2d7;padding:6px 6px;text-align:left;vertical-align:top}
 th{color:#6e6e73;font-weight:600;font-size:8.5pt;text-transform:uppercase;letter-spacing:.05em}
 .cover{page:cover;position:relative;box-sizing:border-box;width:210mm;height:297mm;break-after:page;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:18px;background:
-  radial-gradient(520px 340px at 50% -40px,#4aa8ff40,transparent 70%),radial-gradient(420px 300px at 100% 100%,#ff9a2e22,transparent 70%),linear-gradient(180deg,#0b0d10,#000);color:#f5f5f7;margin:0;padding:0 22mm}
+  radial-gradient(520px 340px at 50% -40px,#ff9a2e33,transparent 70%),radial-gradient(420px 300px at 100% 100%,#4aa8ff1c,transparent 70%),linear-gradient(180deg,#0b0d10,#000);color:#f5f5f7;margin:0;padding:0 22mm}
 .cover svg{width:104px;height:104px}
 .cover h1{color:#f5f5f7;font-size:42pt;line-height:1;letter-spacing:-.03em}
-.cover h1 b{background:linear-gradient(90deg,#7cc4ff,#4aa8ff);-webkit-background-clip:text;color:transparent}
+.cover h1 b{background:linear-gradient(90deg,#ffc47e,#ff9a2e);-webkit-background-clip:text;color:transparent}
 .cover .sub{font-size:16pt;color:#a1a1a6}
 .cover .meta{font-size:10pt;color:#6e6e73;margin-top:40px}
 .cover .disc{position:absolute;left:22mm;bottom:16mm;font-size:8pt;color:#6e6e73;max-width:166mm}
