@@ -80,7 +80,8 @@
     if (!cls || !changed) return;
     notify(t('shipDetected', { ship: shipLabel(cls) }));
     // Passendes Layout öffnen, aber nicht mitten im Bearbeiten.
-    const match = summaries.find((s) => s.ships?.some((c) => sameShip(cls, c)));
+    // Layouts in der eingestellten Sprache zuerst.
+    const match = [...visibleSummaries, ...summaries].find((s) => s.ships?.some((c) => sameShip(cls, c)));
     if (match && !draft && match.id !== layout?.id) selectLayout(match.id);
   }
 

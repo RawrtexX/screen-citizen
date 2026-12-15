@@ -9,6 +9,8 @@ import { TEXT } from './text.mjs';
 const here = dirname(fileURLToPath(import.meta.url));
 const [shots, out] = process.argv.slice(2);
 const logo = readFileSync(join(here, '..', '..', 'branding', 'logo.svg'), 'utf8').replace(/width="\d+" height="\d+"/, '');
+// Schrift Inter (OFL) aus dem Panel einbetten, damit die PDF überall gleich aussieht.
+const inter = readFileSync(join(here, '..', '..', 'web', 'node_modules', '@fontsource-variable', 'inter', 'files', 'inter-latin-wght-normal.woff2')).toString('base64');
 const version = JSON.parse(readFileSync(join(here, '..', '..', 'app', 'src-tauri', 'tauri.conf.json'), 'utf8')).version ?? '';
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -56,46 +58,48 @@ function figure(lang, name, notes, opts = {}) {
 }
 
 const css = `
+@font-face{font-family:'Inter Variable';font-weight:100 900;src:url(data:font/woff2;base64,${inter}) format('woff2')}
 @page{size:A4;margin:16mm 15mm 18mm}
 @page cover{margin:0}
 *{box-sizing:border-box}
-body{font-family:Inter,'Segoe UI',system-ui,sans-serif;color:#15232e;font-size:10.5pt;line-height:1.5;margin:0}
-h1{font-size:22pt;margin:0 0 8px;color:#0b2a3a}
-h2{font-size:15pt;margin:0 0 6px;color:#0b2a3a;display:flex;align-items:center;gap:10px}
-h2 .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#36c6f4;color:#fff;font-size:12pt}
-h3{font-size:11.5pt;margin:14px 0 4px;color:#0b2a3a}
+body{font-family:'Inter Variable',-apple-system,'Segoe UI',system-ui,sans-serif;color:#1d1d1f;font-size:10.5pt;line-height:1.55;margin:0;letter-spacing:-.003em;font-feature-settings:'cv11','ss03'}
+h1{font-size:24pt;margin:0 0 8px;font-weight:700;letter-spacing:-.02em}
+h2{font-size:16pt;margin:0 0 8px;font-weight:700;letter-spacing:-.015em;display:flex;align-items:center;gap:10px}
+h2 .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:linear-gradient(180deg,#5cb2ff,#2f86f0);color:#fff;font-size:11.5pt;font-weight:700;box-shadow:0 2px 6px #2f86f055}
+h3{font-size:12pt;margin:16px 0 4px;font-weight:650;letter-spacing:-.01em}
 p{margin:4px 0 8px}
+b{font-weight:650}
 section{break-before:page}
 section.first{break-before:auto}
-.lead{font-size:11.5pt;color:#38505f}
-figure{margin:10px 0 12px;break-inside:avoid}
-.fig{position:relative;border-radius:10px;overflow:hidden;box-shadow:0 2px 10px #0003;border:1px solid #c9dbe5}
+.lead{font-size:12pt;color:#6e6e73}
+figure{margin:12px 0 14px;break-inside:avoid}
+.fig{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 1px 2px #0002,0 8px 24px #0002;background:#000}
 .fig img{display:block;width:100%}
 .fig svg{position:absolute;inset:0;width:100%;height:100%}
-.ar{stroke:#ffb547;stroke-width:3.5;fill:none}
-.hl{fill:none;stroke:#ffb547;stroke-width:3;stroke-dasharray:8 5}
-.lb{fill:#ffb547;filter:drop-shadow(0 2px 3px #0008)}
-.lt{fill:#1a1206;font-weight:700;text-anchor:middle;dominant-baseline:central;font-family:Inter,'Segoe UI',system-ui,sans-serif}
-figcaption{font-size:9pt;color:#5a7080;margin-top:4px}
+.ar{stroke:#ff9f0a;stroke-width:3.5;fill:none}
+.hl{fill:none;stroke:#ff9f0a;stroke-width:3;stroke-dasharray:8 5}
+.lb{fill:#ff9f0a;filter:drop-shadow(0 2px 4px #0009)}
+.lt{fill:#1a1206;font-weight:700;text-anchor:middle;dominant-baseline:central;font-family:'Inter Variable','Segoe UI',system-ui,sans-serif}
+figcaption{font-size:9pt;color:#86868b;margin-top:6px}
 figure.phone{width:42%;float:right;margin:0 0 10px 16px}
 ol.steps{padding-left:0;list-style:none;counter-reset:s}
-ol.steps li{counter-increment:s;position:relative;padding-left:34px;margin:6px 0}
-ol.steps li:before{content:counter(s);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:#e6f6fd;color:#0b6c90;font-weight:700;display:grid;place-items:center;font-size:9.5pt}
-.tip{background:#eef9fe;border-left:4px solid #36c6f4;padding:8px 12px;border-radius:6px;margin:10px 0;break-inside:avoid}
-.warn{background:#fff6e8;border-left:4px solid #ffb547;padding:8px 12px;border-radius:6px;margin:10px 0;break-inside:avoid}
-kbd{font-family:ui-monospace,Consolas,monospace;font-size:9pt;background:#eef3f6;border:1px solid #c9d6de;border-bottom-width:2px;border-radius:4px;padding:0 5px}
-code{font-family:ui-monospace,Consolas,monospace;font-size:8.8pt;background:#eef3f6;padding:1px 4px;border-radius:4px;word-break:break-all}
+ol.steps li{counter-increment:s;position:relative;padding-left:34px;margin:7px 0}
+ol.steps li:before{content:counter(s);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:#e8f2fe;color:#1d6fd6;font-weight:700;display:grid;place-items:center;font-size:9.5pt}
+.tip{background:#f0f6fe;color:#1d1d1f;padding:10px 14px;border-radius:12px;margin:12px 0;break-inside:avoid}
+.warn{background:#fff5e6;padding:10px 14px;border-radius:12px;margin:12px 0;break-inside:avoid}
+kbd{font-family:ui-monospace,'SF Mono',Consolas,monospace;font-size:8.8pt;background:#f2f2f5;border:0.5px solid #d2d2d7;box-shadow:0 1px 0 #d2d2d7;border-radius:5px;padding:0 5px}
+code{font-family:ui-monospace,'SF Mono',Consolas,monospace;font-size:8.8pt;background:#f2f2f5;padding:1px 5px;border-radius:5px;word-break:break-all}
 table{border-collapse:collapse;width:100%;margin:6px 0 10px;font-size:9.5pt}
-td,th{border-bottom:1px solid #dbe6ec;padding:5px 6px;text-align:left;vertical-align:top}
-th{color:#0b2a3a}
+td,th{border-bottom:0.5px solid #d2d2d7;padding:6px 6px;text-align:left;vertical-align:top}
+th{color:#6e6e73;font-weight:600;font-size:8.5pt;text-transform:uppercase;letter-spacing:.05em}
 .cover{page:cover;position:relative;box-sizing:border-box;width:210mm;height:297mm;break-after:page;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:18px;background:
-  radial-gradient(500px 300px at 85% 15%,#36c6f433,transparent 70%),linear-gradient(160deg,#07121b,#03070b);color:#d7f2ff;margin:0;padding:0 22mm}
-.cover svg{width:96px;height:96px}
-.cover h1{color:#d7f2ff;font-size:38pt;line-height:1}
-.cover h1 b{color:#36c6f4}
-.cover .sub{font-size:16pt;opacity:.85}
-.cover .meta{font-size:10pt;opacity:.6;margin-top:40px}
-.cover .disc{position:absolute;left:22mm;bottom:16mm;font-size:8pt;color:#8fb3c6;max-width:166mm}
+  radial-gradient(520px 340px at 50% -40px,#4aa8ff40,transparent 70%),radial-gradient(420px 300px at 100% 100%,#ff9a2e22,transparent 70%),linear-gradient(180deg,#0b0d10,#000);color:#f5f5f7;margin:0;padding:0 22mm}
+.cover svg{width:104px;height:104px}
+.cover h1{color:#f5f5f7;font-size:42pt;line-height:1;letter-spacing:-.03em}
+.cover h1 b{background:linear-gradient(90deg,#7cc4ff,#4aa8ff);-webkit-background-clip:text;color:transparent}
+.cover .sub{font-size:16pt;color:#a1a1a6}
+.cover .meta{font-size:10pt;color:#6e6e73;margin-top:40px}
+.cover .disc{position:absolute;left:22mm;bottom:16mm;font-size:8pt;color:#6e6e73;max-width:166mm}
 .toc li{margin:3px 0}
 .clear{clear:both}
 `;
@@ -114,7 +118,7 @@ for (const lang of ['de', 'en']) {
   await p.pdf({
     path: file, format: 'A4', printBackground: true, preferCSSPageSize: true,
     displayHeaderFooter: true, headerTemplate: '<span></span>',
-    footerTemplate: `<div style="font-size:8px;width:100%;padding:0 15mm;color:#8aa;display:flex;justify-content:space-between;font-family:sans-serif"><span>Screen Citizen · ${T.title}</span><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>`,
+    footerTemplate: `<div style="font-size:8px;width:100%;padding:0 15mm;color:#86868b;display:flex;justify-content:space-between;font-family:sans-serif"><span>Screen Citizen · ${T.title}</span><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>`,
   });
   await p.close();
   console.log('PDF:', file);

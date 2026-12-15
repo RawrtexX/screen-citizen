@@ -10,6 +10,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const [shots, out] = process.argv.slice(2);
 const logo = readFileSync(join(here, '..', 'logo.svg'), 'utf8');
 const appIcon = readFileSync(join(here, '..', 'app-icon.svg'), 'utf8');
+// Schrift Inter (OFL) aus dem Panel einbetten.
+const inter = readFileSync(join(here, '..', '..', 'web', 'node_modules', '@fontsource-variable', 'inter', 'files', 'inter-latin-wght-normal.woff2')).toString('base64');
 // Als data:-URL einbetten (setContent darf keine file:-Adressen laden).
 const img = (lang, name) => `data:image/png;base64,${readFileSync(join(shots, lang, `${name}.png`)).toString('base64')}`;
 
@@ -17,14 +19,14 @@ const T = {
   de: {
     tagline: 'Dein kostenloses Touch-Panel für Star Citizen',
     short: 'Touch-Panel für Star Citizen',
-    bullets: ['Energieverteilung mit echten Schiffswerten', 'Tastenbelegung mit einem Klick übernehmen', 'Erkennt dein Schiff automatisch', 'Tablet, Handy oder Touch-Monitor'],
+    bullets: ['Energieverteilung mit echten Schiffswerten', 'Tastenbelegung mit einem Klick übernehmen', 'Erkennt dein Schiff, Farben wie seine MFDs', 'Tablet, Handy oder Touch-Monitor'],
     badges: ['Kostenlos', 'Open Source', 'Verschlüsselt'],
     free: 'Kostenlos & Open Source',
     disclaimer: 'Inoffizielles Fan-Projekt. Nicht mit Cloud Imperium Games verbunden. Star Citizen® ist eine Marke von Cloud Imperium Rights LLC.',
     f: [
       ['Energie im Griff', 'Waffen, Schilde, Triebwerke: Segmente per Fingertipp verteilen. Maximalwerte kommen automatisch für über 300 Schiffe.', 'systems'],
       ['Ein Klick, alle Tasten', 'Liest deine Belegung aus Star Citizen und passt alle Knöpfe an. Kein Abtippen von Tasten.', 'keybinds'],
-      ['Dein Schiff, dein Layout', 'Setz dich ins Cockpit: Das Panel erkennt das Schiff und zeigt das passende Layout. Alles frei anpassbar.', 'editor'],
+      ['Dein Schiff, dein Layout', 'Setz dich ins Cockpit: Das Panel erkennt das Schiff, zeigt das passende Layout und leuchtet in den MFD-Farben des Herstellers.', 'editor'],
       ['Mehr als Knöpfe', 'Timer für Raffinerie und Aufträge, Startcheckliste und Notizen direkt auf dem Tablet.', 'tools'],
     ],
     thumb: ['KOSTENLOSES', 'TOUCH-PANEL', 'für Star Citizen'],
@@ -32,14 +34,14 @@ const T = {
   en: {
     tagline: 'Your free touch panel for Star Citizen',
     short: 'Touch panel for Star Citizen',
-    bullets: ['Power distribution with real ship values', 'Import your key bindings in one click', 'Detects your ship automatically', 'Tablet, phone or touch monitor'],
+    bullets: ['Power distribution with real ship values', 'Import your key bindings in one click', 'Detects your ship, colours like its MFDs', 'Tablet, phone or touch monitor'],
     badges: ['Free', 'Open source', 'Encrypted'],
     free: 'Free & open source',
     disclaimer: 'Unofficial fan project. Not affiliated with Cloud Imperium Games. Star Citizen® is a trademark of Cloud Imperium Rights LLC.',
     f: [
       ['Power at your fingertips', 'Weapons, shields, thrusters: assign segments with a tap. Maximum values for 300+ ships are built in.', 'systems'],
       ['One click, all keys', 'Reads your bindings from Star Citizen and updates every button. No typing keys by hand.', 'keybinds'],
-      ['Your ship, your layout', 'Sit in the cockpit: the panel detects your ship and shows the matching layout. Fully customisable.', 'editor'],
+      ['Your ship, your layout', 'Sit in the cockpit: the panel detects your ship, shows the matching layout and glows in the maker\'s MFD colours.', 'editor'],
       ['More than buttons', 'Timers for refining and contracts, a pre-flight checklist and notes right on your tablet.', 'tools'],
     ],
     thumb: ['FREE', 'TOUCH PANEL', 'for Star Citizen'],
@@ -47,33 +49,36 @@ const T = {
 };
 
 const css = `
+@font-face{font-family:'Inter Variable';font-weight:100 900;src:url(data:font/woff2;base64,${inter}) format('woff2')}
 *{box-sizing:border-box;margin:0}
-body{font-family:Inter,'Segoe UI',system-ui,sans-serif;color:#d7f2ff;background:#050b11;overflow:hidden}
+body{font-family:'Inter Variable',-apple-system,'Segoe UI',system-ui,sans-serif;color:#f5f5f7;background:#000;overflow:hidden;letter-spacing:-.01em;font-feature-settings:'cv11','ss03';-webkit-font-smoothing:antialiased}
 .bg{position:absolute;inset:0;background:
-  radial-gradient(1200px 600px at 80% 20%, #0f3d5a55, transparent 60%),
-  radial-gradient(900px 500px at 10% 90%, #36c6f422, transparent 60%),
-  linear-gradient(160deg,#07121b,#03070b)}
-.stars{position:absolute;inset:0;background-image:
+  radial-gradient(900px 520px at 50% -180px, #4aa8ff3a, transparent 70%),
+  radial-gradient(700px 420px at 105% 110%, #ff9a2e26, transparent 70%),
+  radial-gradient(600px 400px at -10% 100%, #7fe08a14, transparent 70%),
+  linear-gradient(180deg,#0b0d10,#000)}
+.stars{position:absolute;inset:0;opacity:.6;background-image:
   radial-gradient(1px 1px at 20% 30%,#fff8,transparent),radial-gradient(1px 1px at 70% 15%,#fff6,transparent),
-  radial-gradient(1.5px 1.5px at 85% 60%,#fff7,transparent),radial-gradient(1px 1px at 40% 80%,#fff5,transparent),
-  radial-gradient(1px 1px at 55% 45%,#fff4,transparent),radial-gradient(1.5px 1.5px at 10% 10%,#fff6,transparent),
-  radial-gradient(1px 1px at 92% 88%,#fff5,transparent),radial-gradient(1px 1px at 30% 55%,#fff3,transparent)}
+  radial-gradient(1.5px 1.5px at 85% 60%,#fff5,transparent),radial-gradient(1px 1px at 40% 80%,#fff4,transparent),
+  radial-gradient(1px 1px at 55% 45%,#fff3,transparent),radial-gradient(1.5px 1.5px at 10% 10%,#fff5,transparent),
+  radial-gradient(1px 1px at 92% 88%,#fff4,transparent),radial-gradient(1px 1px at 30% 55%,#fff3,transparent)}
 .brand{display:flex;align-items:center;gap:18px}
-.brand svg{width:var(--ls,72px);height:var(--ls,72px)}
-.name{font-weight:800;letter-spacing:-.01em;font-size:var(--ns,48px);line-height:1}
-.name b{color:#36c6f4}
-.tag{font-size:var(--ts,26px);opacity:.85;line-height:1.25}
-.device{position:absolute;border-radius:28px;padding:14px;background:linear-gradient(145deg,#1c2a36,#0a1118);box-shadow:0 40px 80px #000c,0 0 0 2px #2a3d4c,0 0 60px #36c6f422}
-.device img{display:block;width:100%;border-radius:16px}
-.phone{border-radius:40px;padding:10px}
-.phone img{border-radius:30px}
-ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:12px}
-li{display:flex;gap:12px;align-items:center;font-size:var(--bs,22px)}
-li:before{content:'';width:12px;height:12px;border-radius:3px;background:#36c6f4;box-shadow:0 0 10px #36c6f4;flex:none}
+.brand svg{width:var(--ls,72px);height:var(--ls,72px);flex:none}
+.name{font-weight:700;letter-spacing:-.03em;font-size:var(--ns,48px);line-height:1}
+.name b{font-weight:700;background:linear-gradient(90deg,#9fd4ff,#4aa8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{font-size:var(--ts,26px);color:#a1a1a6;line-height:1.25;font-weight:500;letter-spacing:-.015em}
+.device{position:absolute;border-radius:30px;padding:12px;background:linear-gradient(180deg,#2a2d31,#0d0e10);box-shadow:0 50px 100px #000e,0 0 0 1px #3a3d42,inset 0 1px 0 #ffffff22}
+.device img{display:block;width:100%;border-radius:19px}
+.phone{border-radius:46px;padding:9px}
+.phone img{border-radius:38px}
+ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:14px}
+li{display:flex;gap:14px;align-items:center;font-size:var(--bs,22px);color:#e8e8ed;font-weight:500}
+li:before{content:'';width:10px;height:10px;border-radius:50%;flex:none;background:var(--c,#4aa8ff);box-shadow:0 0 12px var(--c,#4aa8ff)}
+li:nth-child(2){--c:#ff9a2e}li:nth-child(3){--c:#7fe08a}li:nth-child(4){--c:#e6cf9c}
 .badges{display:flex;gap:10px}
-.badge{border:1.5px solid #36c6f4;color:#36c6f4;border-radius:999px;padding:6px 14px;font-weight:600;font-size:var(--gs,18px)}
-.disc{position:absolute;font-size:12px;opacity:.45}
-.arrow{color:#36c6f4}
+.badge{background:#ffffff14;color:#f5f5f7;border-radius:999px;padding:8px 16px;font-weight:600;font-size:var(--gs,18px);box-shadow:inset 0 0 0 1px #ffffff1a;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.disc{position:absolute;font-size:12px;color:#6e6e73}
+.arrow{color:#4aa8ff}
 `;
 
 const brand = (n = 48, l = 72) => `<div class="brand" style="--ns:${n}px;--ls:${l}px">${logo}<div class="name">Screen <b>Citizen</b></div></div>`;
@@ -108,9 +113,9 @@ const designs = {
   'thumbnail-1280x720': [1280, 720, (t, L) => `
     <div class="bg"></div><div class="stars"></div>
     <div style="position:absolute;left:60px;top:70px;display:flex;flex-direction:column;gap:6px">
-      <div style="font-size:84px;font-weight:900;color:#36c6f4;line-height:.95;text-shadow:0 0 40px #36c6f466">${t.thumb[0]}</div>
-      <div style="font-size:84px;font-weight:900;line-height:.95">${t.thumb[1]}</div>
-      <div style="font-size:40px;font-weight:600;opacity:.85;margin-top:10px">${t.thumb[2]}</div>
+      <div style="font-size:88px;font-weight:800;letter-spacing:-.04em;line-height:.95;background:linear-gradient(90deg,#9fd4ff,#4aa8ff);-webkit-background-clip:text;color:transparent">${t.thumb[0]}</div>
+      <div style="font-size:88px;font-weight:800;letter-spacing:-.04em;line-height:.95">${t.thumb[1]}</div>
+      <div style="font-size:40px;font-weight:600;color:#a1a1a6;margin-top:12px">${t.thumb[2]}</div>
     </div>
     <div style="position:absolute;left:60px;bottom:60px">${brand(40, 60)}</div>
     <div class="device" style="left:720px;top:300px;width:640px;transform:rotate(-6deg)"><img src="${img(L, 'systems')}"></div>`],
@@ -134,8 +139,8 @@ for (let i = 0; i < 4; i++) {
     <div class="bg"></div><div class="stars"></div>
     <div style="position:absolute;left:70px;top:64px">${brand(34, 52)}</div>
     <div style="position:absolute;left:70px;top:160px;right:70px;display:flex;flex-direction:column;gap:18px">
-      <div style="font-size:64px;font-weight:800;line-height:1.05">${title}</div>
-      <div style="font-size:28px;opacity:.85;line-height:1.35">${text}</div>
+      <div style="font-size:64px;font-weight:700;letter-spacing:-.035em;line-height:1.05">${title}</div>
+      <div style="font-size:28px;color:#a1a1a6;line-height:1.35;font-weight:500">${text}</div>
     </div>
     <div class="device" style="left:90px;top:470px;width:900px;transform:rotate(-2deg)"><img src="${img(L, shot)}"></div>
     <div class="badge" style="position:absolute;right:70px;top:68px;--gs:20px">${t.free}</div>`;
@@ -162,9 +167,9 @@ for (const [name, svg, sizes] of [['logo', logo, [64, 128, 256, 512, 1024]], ['a
   }
 }
 // Wortmarke hell/dunkel
-for (const [bg, fg, suffix] of [['#050b11', '#d7f2ff', 'dark'], ['#ffffff', '#0b2a3a', 'light']]) {
+for (const [bg, fg, suffix] of [['#000000', '#f5f5f7', 'dark'], ['#ffffff', '#1d1d1f', 'light']]) {
   const p = await b.newPage({ viewport: { width: 1200, height: 300 }, deviceScaleFactor: 2 });
-  const mark = suffix === 'light' ? logo.replaceAll('#d7f2ff', '#0b2a3a') : logo;
+  const mark = suffix === 'light' ? readFileSync(join(here, '..', 'logo-light.svg'), 'utf8') : logo;
   await p.setContent(`<html><head><style>${css}</style></head><body style="width:1200px;height:300px;background:${bg};color:${fg};display:grid;place-items:center">${brand(110, 160).replace(logo, mark)}</body></html>`);
   await p.screenshot({ path: join(out, `wordmark-${suffix}.png`) });
   await p.close();
