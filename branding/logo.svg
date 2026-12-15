@@ -1,38 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="512" height="512">
-  <title>Screen Citizen</title>
-  <defs>
-    <filter id="gl" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation=".8"/></filter>
-    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1f23"/><stop offset="1" stop-color="#101214"/></linearGradient>
-  </defs>
-  <rect x="5" y="5" width="54" height="54" rx="11" fill="url(#glass)"/>
-  <rect x="14.45" y="45.31" width="7.33" height="4.24" rx="1" fill="#ff9a2e" opacity="1"/>
-  <rect x="14.45" y="39.14" width="7.33" height="4.24" rx="1" fill="#ff9a2e" opacity="1"/>
-  <rect x="14.45" y="32.96" width="7.33" height="4.24" rx="1" fill="#ff9a2e" opacity="0.13"/>
-  <rect x="14.45" y="26.79" width="7.33" height="4.24" rx="1" fill="#ff9a2e" opacity="0.13"/>
-  <rect x="14.45" y="20.62" width="7.33" height="4.24" rx="1" fill="#ff9a2e" opacity="0.13"/>
-  <rect x="14.45" y="14.45" width="7.33" height="4.24" rx="1" fill="#ff9a2e" opacity="0.13"/>
-  <rect x="23.71" y="45.31" width="7.33" height="4.24" rx="1" fill="#ff9a2e" opacity="1"/>
-  <rect x="23.71" y="39.14" width="7.33" height="4.24" rx="1" fill="#ff9a2e" opacity="1"/>
-  <rect x="23.71" y="32.96" width="7.33" height="4.24" rx="1" fill="#ff9a2e" opacity="1"/>
-  <rect x="23.71" y="26.79" width="7.33" height="4.24" rx="1" fill="#ff9a2e" opacity="1"/>
-  <rect x="23.71" y="20.62" width="7.33" height="4.24" rx="1" fill="#ff9a2e" opacity="0.13"/>
-  <rect x="23.71" y="14.45" width="7.33" height="4.24" rx="1" fill="#ff9a2e" opacity="0.13"/>
-  <rect x="32.96" y="45.31" width="7.33" height="4.24" rx="1" fill="#ff9a2e" filter="url(#gl)" opacity=".3"/>
-  <rect x="32.96" y="45.31" width="7.33" height="4.24" rx="1" fill="#ff9a2e" opacity="1"/>
-  <rect x="32.96" y="39.14" width="7.33" height="4.24" rx="1" fill="#ff9a2e" filter="url(#gl)" opacity=".3"/>
-  <rect x="32.96" y="39.14" width="7.33" height="4.24" rx="1" fill="#ff9a2e" opacity="1"/>
-  <rect x="32.96" y="32.96" width="7.33" height="4.24" rx="1" fill="#ff9a2e" filter="url(#gl)" opacity=".3"/>
-  <rect x="32.96" y="32.96" width="7.33" height="4.24" rx="1" fill="#ff9a2e" opacity="1"/>
-  <rect x="32.96" y="26.79" width="7.33" height="4.24" rx="1" fill="#ff9a2e" filter="url(#gl)" opacity=".3"/>
-  <rect x="32.96" y="26.79" width="7.33" height="4.24" rx="1" fill="#ff9a2e" opacity="1"/>
-  <rect x="32.96" y="20.62" width="7.33" height="4.24" rx="1" fill="#ff9a2e" filter="url(#gl)" opacity=".3"/>
-  <rect x="32.96" y="20.62" width="7.33" height="4.24" rx="1" fill="#ff9a2e" opacity="1"/>
-  <rect x="32.96" y="14.45" width="7.33" height="4.24" rx="1" fill="#ff9a2e" filter="url(#gl)" opacity=".3"/>
-  <rect x="32.96" y="14.45" width="7.33" height="4.24" rx="1" fill="#ff9a2e" opacity="1"/>
-  <rect x="42.22" y="45.31" width="7.33" height="4.24" rx="1" fill="#ff9a2e" opacity="1"/>
-  <rect x="42.22" y="39.14" width="7.33" height="4.24" rx="1" fill="#ff9a2e" opacity="1"/>
-  <rect x="42.22" y="32.96" width="7.33" height="4.24" rx="1" fill="#ff9a2e" opacity="1"/>
-  <rect x="42.22" y="26.79" width="7.33" height="4.24" rx="1" fill="#ff9a2e" opacity="0.13"/>
-  <rect x="42.22" y="20.62" width="7.33" height="4.24" rx="1" fill="#ff9a2e" opacity="0.13"/>
-  <rect x="42.22" y="14.45" width="7.33" height="4.24" rx="1" fill="#ff9a2e" opacity="0.13"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="512" height="512"><title>Screen Citizen</title><defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f1113"/><stop offset="1" stop-color="#000"/></linearGradient>
+<linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1f23"/><stop offset="1" stop-color="#101214"/></linearGradient>
+<linearGradient id="orb" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ff9a2e" stop-opacity="0"/><stop offset=".55" stop-color="#ff9a2e" stop-opacity=".85"/><stop offset="1" stop-color="#ffc47e"/></linearGradient>
+<radialGradient id="pl" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#25292e"/><stop offset="1" stop-color="#08090b"/></radialGradient>
+</defs><g transform="translate(32 32) scale(1.15) translate(-32.8 -36)"><rect x="13" y="14" width="38" height="34" rx="8" fill="url(#glass)"/><rect x="18" y="19" width="12.5" height="10.5" rx="3" fill="#ff9a2e"/><rect x="33.5" y="19" width="12.5" height="10.5" rx="3" fill="#fff" fill-opacity=".07"/><rect x="18" y="32.5" width="12.5" height="10.5" rx="3" fill="#fff" fill-opacity=".07"/><rect x="33.5" y="32.5" width="12.5" height="10.5" rx="3" fill="#fff" fill-opacity=".07"/><path d="M8 41 C 15 57, 47 58, 55.5 25" fill="none" stroke="url(#orb)" stroke-width="1.8" stroke-linecap="round"/><circle cx="55.5" cy="25" r="2.2" fill="#ffd9a8"/></g></svg>
