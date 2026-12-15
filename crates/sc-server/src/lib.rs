@@ -248,6 +248,7 @@ fn router(state: Arc<AppState>) -> Router {
         .route("/api/token/rotate", post(rotate_token))
         .route("/api/keybinds", get(keybinds::list))
         .route("/api/keybinds/import", post(keybinds::import))
+        .route("/api/templates", get(templates))
         .route("/api/game", get(game::get).put(game::put))
         .route("/api/game/scan", post(game::scan))
         .route("/api/overlay/rotate", post(rotate_overlay))
@@ -439,6 +440,17 @@ async fn delete_layout(State(state): State<Arc<AppState>>, Path(id): Path<String
     tracing::info!(%id, "Layout gelöscht");
     state.layouts.write().unwrap().remove(&id);
     StatusCode::NO_CONTENT.into_response()
+}
+
+/// Mitgelieferte Vorlagen für die Galerie im Panel (immer verfügbar, auch wenn der Nutzer
+/// seine Kopien längst geändert oder gelöscht hat).
+async fn templates() -> Json<Vec<Layout>> {
+    Json(
+        layouts::BUNDLED
+            .iter()
+            .filter_map(|(file, json)| Layout::from_json(file.trim_end_matches(".json"), json).ok())
+            .collect(),
+    )
 }
 
 async fn qr_svg(State(state): State<Arc<AppState>>) -> Response {

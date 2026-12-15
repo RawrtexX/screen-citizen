@@ -42,6 +42,22 @@
               "action": "v_atc_request"
             },
             {
+              "id": "depart",
+              "label": "Ready + clearance",
+              "key": "RAlt+R",
+              "action": "v_flightready",
+              "span": 2,
+              "color": "#3ddc84",
+              "then": [
+                {
+                  "delayMs": 3000,
+                  "key": "LAlt+N",
+                  "action": "v_atc_request",
+                  "label": "Request landing"
+                }
+              ]
+            },
+            {
               "id": "vtol",
               "label": "VTOL",
               "key": "K",
@@ -405,6 +421,38 @@
               "color": "#ff3b30"
             }
           ]
+        }
+      ]
+    },
+    {
+      "id": "info",
+      "title": "Info",
+      "columns": 4,
+      "groups": [
+        {
+          "title": "Game activity",
+          "widget": {
+            "type": "log"
+          }
+        },
+        {
+          "title": "Ship",
+          "widget": {
+            "type": "loadout"
+          }
+        }
+      ]
+    },
+    {
+      "id": "trade",
+      "title": "Trade",
+      "columns": 4,
+      "groups": [
+        {
+          "title": "Trade routes",
+          "widget": {
+            "type": "trade"
+          }
         }
       ]
     },

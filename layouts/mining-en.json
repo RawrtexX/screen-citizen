@@ -169,6 +169,38 @@
           ]
         }
       ]
+    },
+    {
+      "id": "refinery",
+      "title": "Refinery",
+      "columns": 4,
+      "groups": [
+        {
+          "title": "Ore and refinery",
+          "widget": {
+            "type": "mining"
+          }
+        }
+      ]
+    },
+    {
+      "id": "info",
+      "title": "Info",
+      "columns": 4,
+      "groups": [
+        {
+          "title": "Game activity",
+          "widget": {
+            "type": "log"
+          }
+        },
+        {
+          "title": "Ship",
+          "widget": {
+            "type": "loadout"
+          }
+        }
+      ]
     }
   ]
 }

@@ -13,6 +13,8 @@ pub const BUNDLED: &[(&str, &str)] = &[
     ("mining-en.json", include_str!("../../../layouts/mining-en.json")),
     ("salvage.json", include_str!("../../../layouts/salvage.json")),
     ("salvage-en.json", include_str!("../../../layouts/salvage-en.json")),
+    ("zu-fuss.json", include_str!("../../../layouts/zu-fuss.json")),
+    ("on-foot.json", include_str!("../../../layouts/on-foot.json")),
 ];
 
 /// Ordner für Schlüssel, Zertifikat und Layouts.

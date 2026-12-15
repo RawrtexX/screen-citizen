@@ -381,3 +381,13 @@ async fn game_folder_can_be_set_and_cleared() {
     assert_eq!(status, 200);
     assert!(body.contains(r#""folder":null"#), "{body}");
 }
+
+#[tokio::test]
+async fn templates_are_listed_and_valid() {
+    let srv = start_test_server(false).await;
+    let (status, _, body) = http_get(&srv.base, &format!("/api/templates?token={TOKEN}")).await;
+    assert_eq!(status, 200);
+    let list: Vec<serde_json::Value> = serde_json::from_str(&body).unwrap();
+    assert_eq!(list.len(), layouts::BUNDLED.len(), "alle Vorlagen gültig");
+    assert!(list.iter().any(|l| l["onFoot"] == true));
+}

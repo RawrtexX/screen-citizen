@@ -42,6 +42,22 @@
               "action": "v_atc_request"
             },
             {
+              "id": "depart",
+              "label": "Startklar + Freigabe",
+              "key": "RAlt+R",
+              "action": "v_flightready",
+              "span": 2,
+              "color": "#3ddc84",
+              "then": [
+                {
+                  "delayMs": 3000,
+                  "key": "LAlt+N",
+                  "action": "v_atc_request",
+                  "label": "Landeerlaubnis"
+                }
+              ]
+            },
+            {
               "id": "vtol",
               "label": "VTOL",
               "key": "K",
@@ -405,6 +421,38 @@
               "color": "#ff3b30"
             }
           ]
+        }
+      ]
+    },
+    {
+      "id": "info",
+      "title": "Info",
+      "columns": 4,
+      "groups": [
+        {
+          "title": "Spielgeschehen",
+          "widget": {
+            "type": "log"
+          }
+        },
+        {
+          "title": "Schiff",
+          "widget": {
+            "type": "loadout"
+          }
+        }
+      ]
+    },
+    {
+      "id": "trade",
+      "title": "Handel",
+      "columns": 4,
+      "groups": [
+        {
+          "title": "Handelsrouten",
+          "widget": {
+            "type": "trade"
+          }
         }
       ]
     },

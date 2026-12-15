@@ -1,0 +1,158 @@
+{
+  "lang": "de",
+  "name": "Zu Fuß",
+  "description": "Wechselt automatisch hierher, wenn du dein Schiff verlässt.",
+  "onFoot": true,
+  "theme": {
+    "background": "#04070a",
+    "surface": "#1d242c",
+    "accent": "#5ac8fa",
+    "text": "#e7eff8",
+    "radius": 14,
+    "font": "-apple-system, BlinkMacSystemFont, 'Inter Variable', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif"
+  },
+  "pages": [
+    {
+      "id": "foot",
+      "title": "Zu Fuß",
+      "columns": 4,
+      "groups": [
+        {
+          "title": "Ausrüstung",
+          "buttons": [
+            {
+              "id": "helmet",
+              "label": "Helm",
+              "key": "RAlt+H",
+              "action": "toggleEquipHelmet",
+              "toggle": true
+            },
+            {
+              "id": "flashlight",
+              "label": "Taschenlampe",
+              "key": "T",
+              "action": "toggle_flashlight",
+              "toggle": true
+            },
+            {
+              "id": "visor_wipe",
+              "label": "Visier wischen",
+              "key": "LAlt+X",
+              "action": "visor_wipe"
+            },
+            {
+              "id": "holster",
+              "label": "Waffe weg",
+              "key": "R",
+              "mode": "long",
+              "holdMs": 1500,
+              "action": "holster"
+            },
+            {
+              "id": "inventory",
+              "label": "Inventar",
+              "key": "I",
+              "action": "pc_pit_inventory",
+              "span": 2
+            },
+            {
+              "id": "mobiglas",
+              "label": "mobiGlas",
+              "key": "F1",
+              "action": "mobiglas",
+              "span": 2
+            }
+          ]
+        },
+        {
+          "title": "Waffen",
+          "buttons": [
+            {
+              "id": "primary",
+              "label": "Primär",
+              "key": "1",
+              "action": "select_primary_pit"
+            },
+            {
+              "id": "secondary",
+              "label": "Sekundär",
+              "key": "2",
+              "action": "select_secondary_pit"
+            },
+            {
+              "id": "sidearm",
+              "label": "Pistole",
+              "key": "3",
+              "action": "select_sidearm_pit"
+            },
+            {
+              "id": "gadget",
+              "label": "Gadget",
+              "key": "5",
+              "action": "select_gadget_pit"
+            },
+            {
+              "id": "firemode",
+              "label": "Feuermodus",
+              "key": "B",
+              "action": "weapon_change_firemode"
+            },
+            {
+              "id": "stance",
+              "label": "Haltung",
+              "key": "LAlt+R",
+              "action": "toggle_lowered"
+            }
+          ]
+        },
+        {
+          "title": "Sonstiges",
+          "buttons": [
+            {
+              "id": "starmap",
+              "label": "Sternkarte",
+              "key": "F2",
+              "action": "v_starmap",
+              "span": 2
+            },
+            {
+              "id": "third_person",
+              "label": "3. Person",
+              "key": "F4",
+              "action": "thirdperson",
+              "toggle": true
+            },
+            {
+              "id": "rescue",
+              "label": "Rettung rufen",
+              "key": "M",
+              "mode": "long",
+              "holdMs": 2500,
+              "action": "downedRevivalRequest",
+              "color": "#ff6b5b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "info",
+      "title": "Info",
+      "columns": 4,
+      "groups": [
+        {
+          "title": "Spielgeschehen",
+          "widget": {
+            "type": "log"
+          }
+        },
+        {
+          "title": "Schiff",
+          "widget": {
+            "type": "loadout"
+          }
+        }
+      ]
+    }
+  ]
+}

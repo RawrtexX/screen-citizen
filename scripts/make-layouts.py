@@ -93,6 +93,8 @@ def standard(lang):
                     B("flight_ready", "Flight Ready", "Flight Ready", "v_flightready", span=2, color="#3ddc84"),
                     B("landing_gear", "Fahrwerk", "Landing gear", "v_toggle_landing_system", toggle=True),
                     B("request_landing", "Landeerlaubnis", "Request landing", "v_atc_request"),
+                    B("depart", "Startklar + Freigabe", "Ready + clearance", "v_flightready", span=2, color="#3ddc84",
+                      then=[step("v_atc_request", "Landeerlaubnis" if lang == "de" else "Request landing", 3000)]),
                     B("vtol", "VTOL", "VTOL", "v_vtol_toggle", toggle=True),
                     B("autoland", "Autoland (halten)", "Autoland (hold)", "v_autoland"),
                     B("docking", "Andocken", "Docking", "v_toggle_docking_request"),
@@ -152,7 +154,71 @@ def standard(lang):
                     B("eject", "Schleudersitz", "Eject", "v_eject", color="#ff3b30"),
                 ]),
             ]},
+            info(lang),
+            trade(lang),
             tools(lang),
+        ],
+    }
+
+
+def step(action, label, delay=300):
+    """Weiterer Schritt eines Makros."""
+    st = {"delayMs": delay, "key": key_of(action), "action": action, "label": label}
+    m = mode_of(action)
+    if m.get("mode") == "long":
+        st["holdMs"] = m["holdMs"]
+    return st
+
+
+def info(lang):
+    de = lang == "de"
+    return {"id": "info", "title": "Info", "columns": 4, "groups": [
+        {"title": "Spielgeschehen" if de else "Game activity", "widget": {"type": "log"}},
+        {"title": "Schiff" if de else "Ship", "widget": {"type": "loadout"}},
+    ]}
+
+
+def trade(lang):
+    de = lang == "de"
+    return {"id": "trade", "title": "Handel" if de else "Trade", "columns": 4, "groups": [
+        {"title": "Handelsrouten" if de else "Trade routes", "widget": {"type": "trade"}},
+    ]}
+
+
+def on_foot(lang):
+    B = lambda *a, **k: btn(*a, lang=lang, **k)
+    de = lang == "de"
+    return {
+        "name": "Zu Fuß" if de else "On foot",
+        "description": ("Wechselt automatisch hierher, wenn du dein Schiff verlässt." if de
+                        else "Switches here automatically when you leave your ship."),
+        "onFoot": True,
+        "theme": {"background": "#04070a", "surface": "#1d242c", "accent": "#5ac8fa", "text": "#e7eff8", "radius": 14, "font": "-apple-system, BlinkMacSystemFont, 'Inter Variable', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif"},
+        "pages": [
+            {"id": "foot", "title": "Zu Fuß" if de else "On foot", "columns": 4, "groups": [
+                group("Ausrüstung", "Gear", lang, [
+                    B("helmet", "Helm", "Helmet", "toggleEquipHelmet", toggle=True),
+                    B("flashlight", "Taschenlampe", "Flashlight", "toggle_flashlight", toggle=True),
+                    B("visor_wipe", "Visier wischen", "Wipe visor", "visor_wipe"),
+                    B("holster", "Waffe weg", "Holster", "holster"),
+                    B("inventory", "Inventar", "Inventory", "pc_pit_inventory", span=2),
+                    B("mobiglas", "mobiGlas", "mobiGlas", "mobiglas", span=2),
+                ]),
+                group("Waffen", "Weapons", lang, [
+                    B("primary", "Primär", "Primary", "select_primary_pit"),
+                    B("secondary", "Sekundär", "Secondary", "select_secondary_pit"),
+                    B("sidearm", "Pistole", "Sidearm", "select_sidearm_pit"),
+                    B("gadget", "Gadget", "Gadget", "select_gadget_pit"),
+                    B("firemode", "Feuermodus", "Fire mode", "weapon_change_firemode"),
+                    B("stance", "Haltung", "Stance", "toggle_lowered"),
+                ]),
+                group("Sonstiges", "Other", lang, [
+                    B("starmap", "Sternkarte", "Star map", "v_starmap", span=2),
+                    B("third_person", "3. Person", "Third person", "thirdperson", toggle=True),
+                    B("rescue", "Rettung rufen", "Call rescue", "downedRevivalRequest", color="#ff6b5b"),
+                ]),
+            ]},
+            info(lang),
         ],
     }
 
@@ -204,6 +270,10 @@ def mining(lang):
                     B("exit_seat", "Aussteigen", "Exit seat", key="Y", mode="long", holdMs=1000, action="pl_exit"),
                 ]),
             ]},
+            {"id": "refinery", "title": "Raffinerie" if lang == "de" else "Refinery", "columns": 4, "groups": [
+                {"title": "Erz und Raffinerie" if lang == "de" else "Ore and refinery", "widget": {"type": "mining"}},
+            ]},
+            info(lang),
         ],
     }
 
@@ -248,9 +318,10 @@ def main():
     out = ROOT / "layouts"
     for f in out.glob("*.json"):
         f.unlink()
-    for name, fn in [("standard", standard), ("mining", mining), ("salvage", salvage)]:
+    for name, fn in [("standard", standard), ("mining", mining), ("salvage", salvage), ("zu-fuss", on_foot)]:
         for lang in ("de", "en"):
-            file = out / (f"{name}.json" if lang == "de" else f"{name}-en.json")
+            stem = "on-foot" if name == "zu-fuss" and lang == "en" else name
+            file = out / (f"{stem}.json" if lang == "de" or stem == "on-foot" else f"{stem}-en.json")
             data = fn(lang)
             data = {"lang": lang, **data}
             file.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
