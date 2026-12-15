@@ -1,6 +1,6 @@
 // Nimmt die Bilder für die Anleitung auf und merkt sich, wo die erklärten Elemente liegen.
 // Aufruf: node capture.mjs <Panel-URL> <Ausgabe-Ordner> <de|en>   (braucht playwright-core + Chrome)
-import { chromium } from 'playwright-core';
+import { chromium, devices } from 'playwright-core';
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,6 +20,7 @@ async function open(welcomed = true, w = W, h = H) {
   return p;
 }
 async function box(p, loc) {
+  if (!(await loc.count())) return null;
   const r = await loc.first().boundingBox();
   return r ? { x: r.x, y: r.y, w: r.width, h: r.height } : null;
 }
@@ -32,7 +33,11 @@ async function snap(p, name, targets) {
   await p.screenshot({ path: `${out}/${name}.png` });
 }
 const tab = (p, de, en) => p.locator('nav .tab', { hasText: DE ? de : en }).first();
-const tool = (p, i) => p.locator('.tools .icon').nth(i);
+// Kopfzeilen-Knöpfe über ihren Namen finden (die Reihenfolge ändert sich mit dem Gerät).
+const LABEL = DE
+  ? { edit: 'Layout bearbeiten', reset: 'Anzeigen zurücksetzen', keys: 'Tastenbelegung importieren', connect: 'Gerät verbinden', settings: 'Einstellungen', help: 'Hilfe', phone: 'Handy gestalten' }
+  : { edit: 'Edit layout', reset: 'Reset indicators', keys: 'Import key bindings', connect: 'Connect device', settings: 'Settings', help: 'Help', phone: 'Design phone view' };
+const tool = (p, k) => p.locator(`.tools button[aria-label="${LABEL[k]}"]`);
 async function pick(p, text) {
   const v = await p.locator('header select option', { hasText: text }).first().getAttribute('value');
   await p.locator('header select').first().selectOption(v);
@@ -62,7 +67,7 @@ await p.waitForTimeout(4500);
 await p.locator('.btn', { hasText: DE ? 'Fahrwerk' : 'Landing gear' }).first().click();
 await snap(p, 'overview', {
   layout: p.locator('header select'), tabs: p.locator('nav'), ship: p.locator('.ship'),
-  edit: tool(p, 0), reset: tool(p, 1), keys: tool(p, 2), connect: tool(p, 3), settings: tool(p, 4), help: tool(p, 5), dot: p.locator('.dot'),
+  phone: tool(p, 'phone'), edit: tool(p, 'edit'), reset: tool(p, 'reset'), keys: tool(p, 'keys'), connect: tool(p, 'connect'), settings: tool(p, 'settings'), help: tool(p, 'help'), dot: p.locator('.dot'),
   button: p.locator('.btn', { hasText: DE ? 'Fahrwerk' : 'Landing gear' }), key: p.locator('.btn .key').nth(2),
 });
 
@@ -86,7 +91,7 @@ await snap(p, 'tools', { presets: p.locator('.presets'), custom: p.locator('.cus
 
 // 5 Editor
 await tab(p, 'Flug', 'Flight').click();
-await tool(p, 0).click();
+await tool(p, 'edit').click();
 await p.waitForTimeout(500);
 await snap(p, 'editor', {
   colors: p.locator('.editbar .fields').first(), ships: p.locator('.editbar .fields').nth(1),
@@ -144,7 +149,7 @@ await snap(p, 'mining', {
 });
 
 // 5d Einstellungen und Layout hinzufügen
-await tool(p, 4).click();
+await tool(p, 'settings').click();
 await p.waitForTimeout(800);
 await snap(p, 'settings', { folder: p.locator('.dialog section').nth(0), touch: p.locator('.dialog section').nth(1), display: p.locator('.dialog section').nth(2) });
 await p.mouse.click(5, H - 5);
@@ -157,7 +162,7 @@ await p.close();
 // 6 Tasten importieren
 p = await open();
 await p.waitForTimeout(4500);
-await tool(p, 2).click();
+await tool(p, 'keys').click();
 await p.locator('.dialog .primary').click();
 await snap(p, 'keys', { btn: p.locator('.dialog .primary'), result: p.locator('.dialog .result'), other: p.locator('.dialog .more summary') });
 await p.close();
@@ -165,16 +170,45 @@ await p.close();
 // 7 Verbinden
 p = await open();
 await p.waitForTimeout(4500);
-await tool(p, 3).click();
+await tool(p, 'connect').click();
 await p.waitForTimeout(500);
 await snap(p, 'connect', { qr: p.locator('.dialog img').first(), fp: p.locator('.dialog .fp'), rotate: p.locator('.dialog .rotate button').first() });
 await p.close();
 
-// 8 Handy
-p = await open(true, 390, 820);
+// 8 Handy gestalten (am PC)
+p = await open(true, 1280, 800);
 await p.waitForTimeout(4500);
-await snap(p, 'phone', { header: p.locator('header'), grid: p.locator('main section').first() });
+await tool(p, 'phone').click();
+await p.locator('.designer .canvas').waitFor();
+await p.waitForTimeout(600);
+await p.locator('.kit input').fill('shield');
+await p.waitForTimeout(400);
+// Einen Knopf auswählen und ihm Symbol und Farblinie geben
+await p.locator('.canvas .item').nth(1).click();
+await p.locator('.icons button[aria-label="shield"]').click();
+await p.locator('.colors .sw').nth(1).click();
+await snap(p, 'designer', {
+  pages: p.locator('.top .pages'), grid: p.locator('.top .seg'), kit: p.locator('.kit .list'), blank: p.locator('.kit .blank'),
+  canvas: p.locator('.canvas'), item: p.locator('.canvas .item.sel'), handle: p.locator('.canvas .handle'),
+  label: p.locator('.inspect label'), icons: p.locator('.inspect .icons'), colors: p.locator('.inspect .colors'),
+  size: p.locator('.inspect .steps'), save: p.locator('.bottom .primary'),
+});
 await p.close();
+
+// 9 Handy: quer, Menü und hochkant
+async function phone(name, dev, act) {
+  const ctx = await b.newContext({ ...dev, locale: DE ? 'de-DE' : 'en-US' });
+  await ctx.addInitScript(() => localStorage.setItem('sc-welcomed', '1'));
+  const q = await ctx.newPage();
+  await q.goto(url);
+  await q.waitForTimeout(4500);
+  if (act) await act(q);
+  await snap(q, name, { menu: q.locator('.bar .menu'), dots: q.locator('.dots'), grid: q.locator('.stage .grid'), hdr: q.locator('header.open'), tools: q.locator('header.open .tools') });
+  await ctx.close();
+}
+await phone('phone-land', devices['Pixel 7 landscape']);
+await phone('phone-menu', devices['Pixel 7 landscape'], async (q) => { await q.locator('.bar .menu').click(); await q.waitForTimeout(500); });
+await phone('phone-port', devices['Pixel 7']);
 
 writeFileSync(`${out}/boxes.json`, JSON.stringify(boxes, null, 1));
 await b.close();

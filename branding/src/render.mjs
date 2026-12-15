@@ -19,7 +19,7 @@ const T = {
   de: {
     tagline: 'Dein kostenloses Touch-Panel für Star Citizen',
     short: 'Touch-Panel für Star Citizen',
-    bullets: ['Energieverteilung mit echten Schiffswerten', 'Tastenbelegung mit einem Klick übernehmen', 'Erkennt dein Schiff, Farben wie seine MFDs', 'Tablet, Handy oder Touch-Monitor'],
+    bullets: ['Energieverteilung mit echten Schiffswerten', 'Tastenbelegung mit einem Klick übernehmen', 'Erkennt dein Schiff, Farben wie seine MFDs', 'Handy-Raster frei gestalten, per Drag and Drop'],
     badges: ['Kostenlos', 'Open Source', 'Verschlüsselt'],
     free: 'Kostenlos & Open Source',
     disclaimer: 'Inoffizielles Fan-Projekt. Nicht mit Cloud Imperium Games verbunden. Star Citizen® ist eine Marke von Cloud Imperium Rights LLC.',
@@ -27,14 +27,14 @@ const T = {
       ['Energie im Griff', 'Waffen, Schilde, Triebwerke: Segmente per Fingertipp verteilen. Maximalwerte kommen automatisch für über 300 Schiffe.', 'systems'],
       ['Ein Klick, alle Tasten', 'Liest deine Belegung aus Star Citizen und passt alle Knöpfe an. Kein Abtippen von Tasten.', 'keybinds'],
       ['Dein Schiff, dein Layout', 'Setz dich ins Cockpit: Das Panel erkennt das Schiff, zeigt das passende Layout und leuchtet in den MFD-Farben des Herstellers.', 'editor'],
-      ['Mehr als Knöpfe', 'Timer für Raffinerie und Aufträge, Startcheckliste und Notizen direkt auf dem Tablet.', 'tools'],
+      ['Dein Handy, dein Raster', 'Zieh Funktionen aus dem Baukasten auf ein freies Raster. Eigene Symbole, Farblinie und mehrere Seiten, zum Wischen.', 'designer'],
     ],
     thumb: ['KOSTENLOSES', 'TOUCH-PANEL', 'für Star Citizen'],
   },
   en: {
     tagline: 'Your free touch panel for Star Citizen',
     short: 'Touch panel for Star Citizen',
-    bullets: ['Power distribution with real ship values', 'Import your key bindings in one click', 'Detects your ship, colours like its MFDs', 'Tablet, phone or touch monitor'],
+    bullets: ['Power distribution with real ship values', 'Import your key bindings in one click', 'Detects your ship, colours like its MFDs', 'Design your phone grid with drag and drop'],
     badges: ['Free', 'Open source', 'Encrypted'],
     free: 'Free & open source',
     disclaimer: 'Unofficial fan project. Not affiliated with Cloud Imperium Games. Star Citizen® is a trademark of Cloud Imperium Rights LLC.',
@@ -42,7 +42,7 @@ const T = {
       ['Power at your fingertips', 'Weapons, shields, thrusters: assign segments with a tap. Maximum values for 300+ ships are built in.', 'systems'],
       ['One click, all keys', 'Reads your bindings from Star Citizen and updates every button. No typing keys by hand.', 'keybinds'],
       ['Your ship, your layout', 'Sit in the cockpit: the panel detects your ship, shows the matching layout and glows in the maker\'s MFD colours.', 'editor'],
-      ['More than buttons', 'Timers for refining and contracts, a pre-flight checklist and notes right on your tablet.', 'tools'],
+      ['Your phone, your grid', 'Drag functions from the toolbox onto a free grid. Own icons, colour line and several pages to swipe through.', 'designer'],
     ],
     thumb: ['FREE', 'TOUCH PANEL', 'for Star Citizen'],
   },
@@ -101,14 +101,14 @@ const designs = {
       <div class="badges">${t.badges.map((b) => `<span class="badge">${b}</span>`).join('')}</div>
     </div>
     <div class="device" style="left:760px;top:60px;width:560px;transform:rotate(-5deg)"><img src="${img(L, 'flight')}"></div>
-    <div class="device phone" style="left:1240px;top:110px;width:190px;transform:rotate(6deg)"><img src="${img(L, 'phone-systems')}"></div>`],
+    <div class="device phone" style="left:1090px;top:250px;width:360px;transform:rotate(5deg)"><img src="${img(L, 'phone-systems')}"></div>`],
   'square-1080': [1080, 1080, (t, L) => `
     <div class="bg"></div><div class="stars"></div>
     <div style="position:absolute;left:70px;top:70px;right:70px;display:flex;flex-direction:column;gap:22px">
       ${brand(64, 92)}<div class="tag" style="--ts:34px">${t.tagline}</div>
     </div>
     <div class="device" style="left:60px;top:360px;width:760px;transform:rotate(-3deg)"><img src="${img(L, 'systems')}"></div>
-    <div class="device phone" style="left:760px;top:420px;width:270px;transform:rotate(5deg)"><img src="${img(L, 'phone-flight')}"></div>
+    <div class="device phone" style="left:610px;top:700px;width:420px;transform:rotate(5deg)"><img src="${img(L, 'phone-flight')}"></div>
     <div class="badges" style="position:absolute;left:70px;bottom:70px;--gs:22px">${t.badges.map((b) => `<span class="badge">${b}</span>`).join('')}</div>`],
   'thumbnail-1280x720': [1280, 720, (t, L) => `
     <div class="bg"></div><div class="stars"></div>
@@ -127,7 +127,7 @@ const designs = {
       <div class="badges" style="--gs:22px">${t.badges.map((b) => `<span class="badge">${b}</span>`).join('')}</div>
     </div>
     <div class="device" style="left:900px;top:170px;width:900px;transform:rotate(-3deg)"><img src="${img(L, 'systems')}"></div>
-    <div class="device phone" style="left:1600px;top:500px;width:250px;transform:rotate(6deg)"><img src="${img(L, 'phone-flight')}"></div>
+    <div class="device phone" style="left:1420px;top:640px;width:430px;transform:rotate(5deg)"><img src="${img(L, 'phone-flight')}"></div>
     <div class="disc" style="left:110px;bottom:30px;font-size:15px">${t.disclaimer}</div>`],
 };
 
