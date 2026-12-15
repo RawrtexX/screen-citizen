@@ -332,7 +332,7 @@ impl Button {
 
     fn validate(&self) -> Result<(), LayoutError> {
         let err = |m: &str| Err(LayoutError::Macro(self.id.clone(), m.to_string()));
-        if self.icon.as_ref().is_some_and(|i| i.chars().count() > 8) {
+        if self.icon.as_deref().is_some_and(|i| !valid_icon(i)) {
             return Err(LayoutError::Icon(self.id.clone()));
         }
         if self.then.is_empty() {
@@ -351,6 +351,14 @@ impl Button {
             return err("ein Makro darf höchstens 30 Sekunden dauern");
         }
         Ok(())
+    }
+}
+
+/// Symbol: `ic:<name>` aus dem mitgelieferten Set oder höchstens 8 Zeichen (z. B. ein Emoji).
+fn valid_icon(i: &str) -> bool {
+    match i.strip_prefix("ic:") {
+        Some(name) => (1..=24).contains(&name.len()) && name.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-'),
+        None => i.chars().count() <= 8,
     }
 }
 
@@ -813,5 +821,9 @@ mod tests {
         assert!(Layout::from_json("t", &cols).is_err());
         let icon = with(r#"{ "pages": [{ "id": "p1", "title": "x", "buttons": [{ "id": "i", "label": "a", "key": "N", "icon": "123456789" }]}]}"#);
         assert!(Layout::from_json("t", &icon).is_err());
+        let set = |v: &str| with(&format!(r#"{{ "pages": [{{ "id": "p1", "title": "x", "buttons": [{{ "id": "i", "label": "a", "key": "N", "icon": "{v}" }}]}}]}}"#));
+        assert!(Layout::from_json("t", &set("ic:landing-gear")).is_ok());
+        assert!(Layout::from_json("t", &set("ic:Bad Name")).is_err());
+        assert!(Layout::from_json("t", &set("ic:")).is_err());
     }
 }

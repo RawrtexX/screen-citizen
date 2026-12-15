@@ -3,6 +3,8 @@
   // Funktionen aus dem Baukasten auf das Raster ziehen (oder antippen), Knöpfe verschieben,
   // an der Ecke vergrößern, rechts Beschriftung, Symbol und Farblinie einstellen.
   import PanelButton from './PanelButton.svelte';
+  import Glyph from './Glyph.svelte';
+  import { GLYPH_NAMES, suggestGlyph } from './glyphs';
   import Lazy from './Lazy.svelte';
   import { lazy } from './lazy';
   import { t } from './i18n.svelte';
@@ -70,6 +72,7 @@
         apply: (b) => {
           b.label = '';
           assignAction(b, a);
+          b.icon = suggestGlyph(b.label, a.action);
         },
       },
     })),
@@ -240,7 +243,6 @@
     const s = Array.from(v).slice(0, 8).join('');
     sel.icon = s || undefined;
   }
-  const ICONS = ['⚡', '🛡️', '🚀', '🛬', '🛫', '🔫', '💥', '🎯', '🔒', '🔓', '💡', '🔦', '📡', '🧭', '⛽', '🔧', '🔥', '❄️', '⚙️', '🔄', '➕', '➖', '⏻', '⏸', '▶', '⏹', '🔔', '👁', '🧲', '🛠️', '🚪', '🔑', '⛏️', '📦', '💰', '🗺️'];
   const COLORS = ['#ff9a2e', '#36c6f4', '#4ade80', '#fbbf24', '#f87171', '#c084fc', '#f472b6', '#e7eff8'];
 
   // ---------- Seiten und Raster ----------
@@ -399,15 +401,15 @@
         <span class="lbl">{t('pdIcon')}</span>
         <input
           class="iconin"
-          value={sel.icon ?? ''}
+          value={sel.icon?.startsWith('ic:') ? '' : (sel.icon ?? '')}
           oninput={(e) => setIcon((e.currentTarget as HTMLInputElement).value)}
           placeholder={t('pdIconHint')}
           aria-label={t('pdIcon')}
         />
         <div class="icons">
           <button class:cur={!sel.icon} onclick={() => (sel!.icon = undefined)}>{t('pdNone')}</button>
-          {#each ICONS as ic (ic)}
-            <button class:cur={sel.icon === ic} onclick={() => (sel!.icon = ic)} aria-label={ic}>{ic}</button>
+          {#each GLYPH_NAMES as g (g)}
+            <button class:cur={sel.icon === `ic:${g}`} onclick={() => (sel!.icon = `ic:${g}`)} aria-label={g} title={g}><Glyph name={g} size="20" /></button>
           {/each}
         </div>
       </div>
@@ -777,12 +779,20 @@
     gap: 4px;
     align-items: center;
   }
+  .icons {
+    max-height: 190px;
+    overflow-y: auto;
+  }
   .icons button {
     min-width: 34px;
+    height: 34px;
     padding: 5px 6px;
     background: var(--fill);
     border-radius: var(--r-sm);
     font-size: 1.05rem;
+    display: grid;
+    place-items: center;
+    color: var(--text);
   }
   .icons button:first-child,
   .colors .none {

@@ -2,6 +2,8 @@
   import { feedback } from './prefs.svelte';
   import type { Button } from './types';
   import { t } from './i18n.svelte';
+  import Glyph from './Glyph.svelte';
+  import { glyphName } from './glyphs';
 
   let {
     button,
@@ -93,7 +95,10 @@
   oncontextmenu={(e) => e.preventDefault()}
   title={button.key}
 >
-  {#if button.icon}<span class="glyph" aria-hidden="true">{button.icon}</span>{/if}
+  {#if button.icon}
+    {@const g = glyphName(button.icon)}
+    <span class="glyph" class:svg={!!g} aria-hidden="true">{#if g}<Glyph name={g} />{:else}{button.icon}{/if}</span>
+  {/if}
   {#if button.label}<span class="label">{button.label}</span>{/if}
   {#if !compact}<span class="key">{button.key}{button.mode === 'hold' ? ` · ${t('hold')}` : ''}{button.mode === 'long' ? ` · ${t('long')}` : ''}{button.then?.length ? ` · ${t('macroBadge')} ${button.then.length + 1}` : ''}</span>{/if}
 </button>
@@ -218,6 +223,10 @@
   .glyph {
     font-size: 1.7em;
     line-height: 1;
+    display: inline-flex;
+  }
+  .glyph.svg {
+    color: var(--btn-accent);
   }
   /* Handy-Raster: Schrift und Symbol wachsen und schrumpfen mit dem Knopf. */
   .btn.compact {
