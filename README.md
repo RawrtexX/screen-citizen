@@ -50,6 +50,9 @@ starten. Windows lässt Programme ohne Adminrechte keine Tasten an Programme mit
 
 ## Layouts anpassen
 
+Im Panel auf **✎** tippen: Knöpfe, Gruppen, Seiten, Farben und Tasten lassen sich direkt bearbeiten,
+„Als neues Schiff kopieren“ legt ein eigenes Layout pro Schiff an.
+
 Layouts sind JSON-Dateien, eine pro Schiff. Beim ersten Start werden zwei Beispiele angelegt
 (`standard.json`, `mining.json`). Format und Tastennamen: [docs/layouts.md](docs/layouts.md).
 Die Beispiel-Tasten sind Standard-Belegungen und sollten mit der eigenen Belegung im Spiel abgeglichen werden.

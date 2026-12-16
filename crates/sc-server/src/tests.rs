@@ -54,6 +54,19 @@ async fn raw_get<S: AsyncRead + AsyncWrite + Unpin>(mut s: S, host: &str, path: 
     (status, head.to_lowercase(), body.to_string())
 }
 
+async fn http_send(base: &str, method: &str, path: &str, body: &str) -> (u16, String) {
+    let mut s = tokio::net::TcpStream::connect(base).await.unwrap();
+    let req = format!(
+        "{method} {path} HTTP/1.1\r\nHost: {base}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+        body.len()
+    );
+    s.write_all(req.as_bytes()).await.unwrap();
+    let mut buf = Vec::new();
+    s.read_to_end(&mut buf).await.unwrap();
+    let buf = String::from_utf8_lossy(&buf).to_string();
+    (buf[9..12].parse().unwrap(), buf.split_once("\r\n\r\n").map(|(_, b)| b.to_string()).unwrap_or_default())
+}
+
 async fn http_get(base: &str, path: &str) -> (u16, String, String) {
     let s = tokio::net::TcpStream::connect(base).await.unwrap();
     raw_get(s, base, path, "").await
@@ -229,4 +242,33 @@ async fn lan_access_is_tls13_only() {
     let mut buf = Vec::new();
     let _ = tokio::time::timeout(Duration::from_secs(2), tcp.read_to_end(&mut buf)).await;
     assert!(!String::from_utf8_lossy(&buf).contains("\"version\""));
+}
+
+#[tokio::test]
+async fn layouts_can_be_saved_and_deleted() {
+    let srv = start_test_server(false).await;
+    let t = format!("?token={TOKEN}");
+    let json = r#"{"name":"Cutlass","pages":[{"id":"p","title":"P","groups":[{"buttons":[{"id":"g","label":"Gear","key":"N"}]}]}]}"#;
+
+    assert_eq!(http_send(&srv.base, "PUT", &format!("/api/layouts/cutlass{t}"), json).await.0, 200);
+    assert!(srv.dir.join("layouts/cutlass.json").exists());
+    let (_, _, list) = http_get(&srv.base, &format!("/api/layouts{t}")).await;
+    assert!(list.contains("Cutlass"), "{list}");
+
+    // Ungültig: falsche Taste, unsichere ID, ohne Schlüssel.
+    let (status, body) = http_send(&srv.base, "PUT", &format!("/api/layouts/cutlass{t}"), &json.replace("\"N\"", "\"Hyper\"")).await;
+    assert_eq!(status, 400);
+    assert!(body.contains("Hyper"), "{body}");
+    assert_eq!(http_send(&srv.base, "PUT", &format!("/api/layouts/..%2Fx{t}"), json).await.0, 400);
+    assert_eq!(http_send(&srv.base, "PUT", "/api/layouts/cutlass", json).await.0, 401);
+
+    // Neuer Knopf ist sofort per WebSocket nutzbar.
+    let (mut ws, _) = tokio_tungstenite::connect_async(format!("ws://{}/ws{t}", srv.base)).await.unwrap();
+    ws.send(TMsg::text(r#"{"t":"down","layout":"cutlass","button":"g"}"#)).await.unwrap();
+    tokio::time::sleep(Duration::from_millis(ws::TAP_MS + 100)).await;
+    assert_eq!(srv.rec.0.lock().unwrap().len(), 2);
+
+    assert_eq!(http_send(&srv.base, "DELETE", &format!("/api/layouts/cutlass{t}"), "").await.0, 204);
+    assert!(!srv.dir.join("layouts/cutlass.json").exists());
+    assert_eq!(http_send(&srv.base, "DELETE", &format!("/api/layouts/cutlass{t}"), "").await.0, 404);
 }

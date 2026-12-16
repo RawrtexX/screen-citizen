@@ -1,5 +1,12 @@
 # Layout-Format
 
+Am einfachsten bearbeitet man Layouts direkt im Panel: **✎** antippen, dann Knöpfe antippen zum
+Bearbeiten, „＋ Knopf“, „＋ Gruppe“ und „＋“ bei den Reitern zum Hinzufügen, Farben oben in der
+Leiste. „Als neues Schiff kopieren“ legt ein eigenes Layout pro Schiff an. Erst **Speichern**
+schreibt die Datei; ungültige Tasten werden dabei mit Fehlermeldung abgelehnt.
+
+Alles, was der Editor kann, steht auch in der JSON-Datei und lässt sich dort von Hand ändern:
+
 Jede `.json`-Datei im Layout-Ordner ist ein Layout, meist eines pro Schiff. Der Dateiname
 (ohne `.json`) ist die ID. Änderungen wirken, sobald man im Panel das Layout neu wählt oder die
 Seite neu lädt. Fehlerhafte Dateien werden im Panel rot mit Fehlermeldung angezeigt.

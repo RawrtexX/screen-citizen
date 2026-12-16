@@ -54,6 +54,22 @@ export class Api {
     if (!res.ok) throw new Error(await res.text());
     return ((await res.json()) as { token: string }).token;
   }
+  async saveLayout(id: string, layout: Layout): Promise<Layout> {
+    const res = await fetch(`/api/layouts/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      headers: { 'x-screen-citizen-token': this.token, 'content-type': 'application/json' },
+      body: JSON.stringify({ ...layout, id }),
+    });
+    if (!res.ok) throw new Error(await res.text());
+    return res.json() as Promise<Layout>;
+  }
+  async deleteLayout(id: string): Promise<void> {
+    const res = await fetch(`/api/layouts/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      headers: { 'x-screen-citizen-token': this.token },
+    });
+    if (!res.ok) throw new Error(await res.text());
+  }
   qrUrl() {
     return `/api/qr.svg?token=${encodeURIComponent(this.token)}`;
   }
