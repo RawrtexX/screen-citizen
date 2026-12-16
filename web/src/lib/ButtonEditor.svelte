@@ -7,18 +7,13 @@
   let {
     button,
     actions = [],
-    phone = false,
     onclose,
     ondelete,
-    onmove = () => {},
   }: {
     button: Button;
     actions?: KeybindAction[];
-    /** Aus dem Handy-Gestalter: Größe und Reihenfolge stellt dort das Raster ein. */
-    phone?: boolean;
     onclose: () => void;
     ondelete: () => void;
-    onmove?: (delta: number) => void;
   } = $props();
 
   let query = $state('');
@@ -139,7 +134,6 @@
       <button onclick={addStep} disabled={(button.then?.length ?? 0) >= 20}>{t('macroAdd')}</button>
     </details>
     <label class="row"><input type="checkbox" bind:checked={button.toggle} /> {t('showOnOff')}</label>
-    {#if !phone}<div class="row2"><label>{t('width')} <input type="number" min="1" max="12" bind:value={button.span} /></label><label>{t('height')} <input type="number" min="1" max="6" bind:value={button.rows} /></label></div>{/if}
     <div class="row">
       <label class="row">
         <input type="checkbox" checked={!!button.color} onchange={(e) => (button.color = (e.currentTarget as HTMLInputElement).checked ? '#36c6f4' : undefined)} />
@@ -148,10 +142,6 @@
       {#if button.color}<input type="color" bind:value={button.color} />{/if}
     </div>
     <div class="actions">
-      {#if !phone}
-        <button onclick={() => onmove(-1)} title={t('moveBack')} aria-label={t('moveBack')}>◀</button>
-        <button onclick={() => onmove(1)} title={t('moveForward')} aria-label={t('moveForward')}>▶</button>
-      {/if}
       <button class="danger" onclick={ondelete}>{t('delete')}</button>
       <button class="primary" onclick={onclose}>{t('done')}</button>
     </div>
@@ -263,13 +253,6 @@
   input:not([type='checkbox']):not([type='color']),
   select {
     padding: 8px;
-  }
-  .row2 {
-    display: flex;
-    gap: 12px;
-  }
-  .row2 label {
-    flex: 1;
   }
   .hint {
     margin: -4px 0 0;

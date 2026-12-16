@@ -89,8 +89,8 @@
             <div class="preview" aria-hidden="true">
               <div class="ptabs">{#each e.layout.pages.slice(0, 6) as p, i}<span class:cur={i === 0}>{p.title}</span>{/each}</div>
               {#each first.groups.slice(0, 3) as g}
-                {#if g.power || g.widget}
-                  <div class="block">{g.title || (g.power ? T.tools.power : T.tools[g.widget?.type ?? ''] ?? '')}</div>
+                {#if g.power}
+                  <div class="block">{g.title || T.tools.power}</div>
                 {:else}
                   <div class="pg" style:grid-template-columns="repeat({first.columns}, 1fr)">
                     {#each (g.buttons ?? []).slice(0, 12) as b}

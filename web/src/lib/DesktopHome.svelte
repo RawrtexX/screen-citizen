@@ -18,7 +18,6 @@
     gameFound,
     shipClass,
     shipCargo,
-    onedit,
     ondesign,
     onkeys,
     onlibrary,
@@ -31,7 +30,6 @@
     gameFound: boolean | null;
     shipClass: string | null;
     shipCargo: number | null;
-    onedit: () => void;
     ondesign: () => void;
     onkeys: () => void;
     onlibrary: () => void;
@@ -63,15 +61,10 @@
   <section class="editors" aria-label={t('dhEditors')}>
     <h2>{t('dhEditors')}</h2>
     <div class="cards">
-      <button class="card main" onclick={onedit}>
-        <Icon name="edit" size={28} />
-        <strong>{t('editLayout')}</strong>
-        <span>{t('dhEditSub', { name: layoutName })}</span>
-      </button>
-      <button class="card" onclick={ondesign}>
+      <button class="card main" onclick={ondesign}>
         <Icon name="phone" size={28} />
-        <strong>{t('phoneDesign')}</strong>
-        <span>{t('dhDesignSub')}</span>
+        <strong>{t('dhDesign')}</strong>
+        <span>{t('dhDesignSub', { name: layoutName })}</span>
       </button>
       <button class="card" onclick={onlibrary}>
         <Icon name="plus" size={28} />

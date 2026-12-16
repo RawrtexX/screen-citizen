@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyShip, componentsForShip, findShip, sameShip, searchShips, shipData } from './ships';
+import { applyShip, componentsForShip, findShip, powerFor, sameShip, searchShips, shipData } from './ships';
 import { powerTemplate } from './power';
 
 describe('ships', () => {
@@ -53,5 +53,20 @@ describe('einzelne Kühler', () => {
   it('legt im Editor einzelne Kühler an', () => {
     const m = componentsForShip({ id: 'p', total: 12, components: [] }, ship);
     expect(m.components.map((c) => c.id)).toEqual(['weapons', 'coolers-1', 'coolers-2']);
+  });
+  it('teilt auch Einträge mit Vorsilbe in der ID, aber nur einmal', () => {
+    const base = { id: 'p', total: 12, components: [{ id: 'pw_coolers', label: '', icon: 'coolers', max: 6, start: 2 }] };
+    const once = applyShip(base, ship);
+    expect(once.components.map((c) => c.id)).toEqual(['coolers-1', 'coolers-2']);
+    expect(applyShip(once, ship).components.map((c) => c.id)).toEqual(['coolers-1', 'coolers-2']);
+  });
+  it('powerFor zeigt mit auto alle Systeme des Schiffs, sonst das Modul wie gespeichert', () => {
+    const m = { id: 'p', total: 12, auto: true, components: [{ id: 'weapons', label: '', icon: 'weapons', max: 6, start: 3, up: 'F5' }] };
+    const full = powerFor(m, { ...ship, max: { ...ship.max, radar: 8, lifesupport: 2 } });
+    const ids = full.components.map((c) => c.id);
+    for (const id of ['weapons', 'radar', 'lifesupport', 'coolers-1', 'coolers-2']) expect(ids).toContain(id);
+    const fixed = { ...m, auto: false };
+    expect(powerFor(fixed, ship)).toBe(fixed);
+    expect(powerFor(m, undefined)).toBe(m);
   });
 });

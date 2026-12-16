@@ -13,7 +13,6 @@ export const lazy = {
   welcome: once(() => import('./WelcomeDialog.svelte')),
   buttonEditor: once(() => import('./ButtonEditor.svelte')),
   powerEditor: once(() => import('./PowerEditor.svelte')),
-  widgetEditor: once(() => import('./WidgetEditor.svelte')),
   phoneDesigner: once(() => import('./PhoneDesigner.svelte')),
   shipPicker: once(() => import('./ShipPicker.svelte')),
 };

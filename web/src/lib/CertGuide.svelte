@@ -3,7 +3,7 @@
   // Browser nicht mehr, und das Panel lässt sich als App auf den Startbildschirm legen.
   import { t } from './i18n.svelte';
 
-  let { fingerprint }: { fingerprint: string | null } = $props();
+  let { fingerprint, qr = null }: { fingerprint: string | null; qr?: string | null } = $props();
   const ua = navigator.userAgent;
   const apple = /iPhone|iPad|iPod|Macintosh/.test(ua) && 'ontouchend' in document;
   let os = $state<'android' | 'ios'>(apple ? 'ios' : 'android');
@@ -16,7 +16,14 @@
     <button class:sel={os === 'ios'} onclick={() => (os = 'ios')}>iPhone / iPad</button>
   </div>
   <ol>
-    <li><a class="dl" href="/ca.crt" download="screen-citizen.crt">{t('certDownload')}</a></li>
+    <li>
+      {#if qr}
+        {t('certScan')}
+        <img class="qr" src={qr} alt="QR" width="160" height="160" />
+      {:else}
+        <a class="dl" href="/ca.crt" download="screen-citizen.crt">{t('certDownload')}</a>
+      {/if}
+    </li>
     {#if os === 'android'}
       <li>{t('certAndroid1')}</li>
       <li>{t('certAndroid2')}</li>
@@ -37,6 +44,12 @@
   .guide {
     text-align: left;
     font-size: 0.9rem;
+  }
+  .qr {
+    display: block;
+    margin: 6px 0;
+    background: white;
+    border-radius: 6px;
   }
   .guide p {
     margin: 6px 0;

@@ -134,25 +134,6 @@
           ]
         }
       ]
-    },
-    {
-      "id": "info",
-      "title": "Info",
-      "columns": 4,
-      "groups": [
-        {
-          "title": "Game activity",
-          "widget": {
-            "type": "log"
-          }
-        },
-        {
-          "title": "Ship",
-          "widget": {
-            "type": "loadout"
-          }
-        }
-      ]
     }
   ]
 }

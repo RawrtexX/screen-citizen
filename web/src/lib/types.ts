@@ -70,20 +70,10 @@ export interface TimerPreset {
   minutes: number;
 }
 
-export type Widget =
-  | { type: 'timer'; presets: TimerPreset[] }
-  | { type: 'notes' }
-  | { type: 'checklist'; items: string[] }
-  | { type: 'log' }
-  | { type: 'trade' }
-  | { type: 'mining' }
-  | { type: 'loadout' };
-
 export interface Group {
   title: string;
   buttons: Button[];
   power?: PowerModule;
-  widget?: Widget;
 }
 
 export interface Page {
@@ -219,4 +209,14 @@ export interface ImportResult {
   source: string | null;
   changed: number;
   layouts: { id: string; name: string; lang?: string | null; report: BindingReport }[];
+}
+
+/** Ein eigenes Preset: gesicherter Stand eines Layouts. */
+export interface PresetSummary {
+  id: string;
+  name: string;
+  layoutId: string;
+  layoutName: string;
+  /** Sekunden seit 1970. */
+  savedAt: number;
 }

@@ -467,3 +467,35 @@ async fn active_layout_is_shared_and_announced() {
     assert!(list.contains(r#""active":"standard""#), "{list}");
     assert!(srv.dir.join("active-layout.txt").exists());
 }
+
+#[tokio::test]
+async fn presets_can_be_saved_listed_restored_and_deleted() {
+    let srv = start_test_server(false).await;
+    let t = format!("?token={TOKEN}");
+    let layout = r#"{"name":"Mein Stand","pages":[{"id":"p","title":"P","groups":[{"buttons":[{"id":"g","label":"Gear","key":"N"}]}]}]}"#;
+    let body = format!(r#"{{"name":"Vor dem Umbau","layoutId":"cutlass","layout":{layout}}}"#);
+
+    let (status, created) = http_send(&srv.base, "POST", &format!("/api/presets{t}"), &body).await;
+    assert_eq!(status, 200, "{created}");
+    assert!(created.contains(r#""id":"vor-dem-umbau""#), "{created}");
+    // Gleicher Name: eigene ID, nichts wird überschrieben.
+    let (_, again) = http_send(&srv.base, "POST", &format!("/api/presets{t}"), &body).await;
+    assert!(again.contains(r#""id":"vor-dem-umbau-2""#), "{again}");
+
+    let (_, _, list) = http_get(&srv.base, &format!("/api/presets{t}")).await;
+    assert!(list.contains("Vor dem Umbau") && list.contains("Mein Stand"), "{list}");
+    assert!(srv.dir.join("presets/vor-dem-umbau.json").exists());
+
+    let (status, _, got) = http_get(&srv.base, &format!("/api/presets/vor-dem-umbau{t}")).await;
+    assert_eq!(status, 200);
+    assert!(got.contains(r#""name":"Mein Stand""#) && !got.contains(r#""id":"cutlass""#), "{got}");
+
+    // Ungültig: leerer Name, kaputtes Layout, ohne Schlüssel, Pfadtricks.
+    assert_eq!(http_send(&srv.base, "POST", &format!("/api/presets{t}"), &body.replace("Vor dem Umbau", " ")).await.0, 400);
+    assert_eq!(http_send(&srv.base, "POST", &format!("/api/presets{t}"), &body.replace("\"N\"", "\"Hyper\"")).await.0, 400);
+    assert_eq!(http_send(&srv.base, "POST", "/api/presets", &body).await.0, 401);
+    assert_eq!(http_get(&srv.base, &format!("/api/presets/..%2Fx{t}")).await.0, 404);
+
+    assert_eq!(http_send(&srv.base, "DELETE", &format!("/api/presets/vor-dem-umbau{t}"), "").await.0, 204);
+    assert_eq!(http_send(&srv.base, "DELETE", &format!("/api/presets/vor-dem-umbau{t}"), "").await.0, 404);
+}

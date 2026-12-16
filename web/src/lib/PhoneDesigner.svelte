@@ -10,8 +10,12 @@
   import { t } from './i18n.svelte';
   import { assignAction, searchActions } from './actions';
   import { fits, moveTo, placeAll, resize, rowsUsed } from './grid';
-  import { PHONE_MAX_PAGES, defaultSize, derivePhone, fontFor, phoneButton, phoneRows, rescale } from './phone';
+  import { PHONE_MAX_PAGES, defaultSize, fontFor, phoneButton, phoneRows, rescale } from './phone';
   import { allIds, uniqueId } from './editor';
+  import LayoutSettings from './LayoutSettings.svelte';
+  import PresetDialog from './PresetDialog.svelte';
+  import type { Api } from './api';
+  import type { ShipPower } from './ships';
   import type { Button, KeybindAction, Layout, PhoneLayout, PhonePage } from './types';
 
   let {
@@ -20,13 +24,30 @@
     saving,
     onsave,
     oncancel,
+    api,
+    detected,
+    canDelete,
+    oncopy,
+    onshare,
+    ondelete,
+    onrestore,
   }: {
     layout: Layout;
     actions: KeybindAction[];
     saving: boolean;
     onsave: () => void;
     oncancel: () => void;
+    api: Api;
+    detected: ShipPower | null;
+    canDelete: boolean;
+    oncopy: () => void;
+    onshare: () => void;
+    ondelete: () => void;
+    /** Stand aus einem Preset oder dem Original in den Gestalter übernehmen. */
+    onrestore: (l: Layout) => void;
   } = $props();
+  let showSettings = $state(false);
+  let showPresets = $state(false);
 
   const ph = $derived(layout.phone as PhoneLayout);
   let pageIdx = $state(0);
@@ -286,15 +307,6 @@
     }
     selected = null;
   }
-  function restart() {
-    if (!confirm(t('pdRestartConfirm'))) return;
-    const columns = ph.columns;
-    layout.phone = undefined;
-    layout.phone = derivePhone(layout, columns);
-    pageIdx = 0;
-    selected = null;
-  }
-
   function key(e: KeyboardEvent) {
     const tag = (e.target as HTMLElement)?.tagName;
     if (showMore || tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
@@ -312,7 +324,9 @@
 
 <div class="designer" role="dialog" aria-label={t('pdTitle')} class:dragging={!!drag?.active}>
   <header class="top">
-    <h2>{t('pdTitle')}</h2>
+    <h2>{layout.name}</h2>
+    <button onclick={() => (showSettings = true)}>{t('layoutSettings')}</button>
+    <button onclick={() => (showPresets = true)}>{t('presets')}</button>
     <div class="pages" role="tablist" aria-label={t('page')}>
       {#each ph.pages as p, i (p.id)}
         <button role="tab" aria-selected={p === page} class:cur={p === page} onclick={() => ((pageIdx = i), (selected = null))}>{p.title}</button>
@@ -398,7 +412,7 @@
             style:transform={moving && drag ? `translate(${drag.x - drag.x0}px, ${drag.y - drag.y0}px)` : null}
             onpointerdown={(e) => startMove(e, i)}
           >
-            <PanelButton button={b} compact fs={fontFor(b.span * cell, b.rows * cell)} onpress={() => {}} onrelease={() => {}} />
+            <PanelButton button={b}  fs={fontFor(b.span * cell, b.rows * cell)} onpress={() => {}} onrelease={() => {}} />
             {#if selected === i && !moving}
               <span class="handle" role="presentation" onpointerdown={(e) => startResize(e, i)}></span>
             {/if}
@@ -461,7 +475,6 @@
     {:else}
       <h3>{t('pdProps')}</h3>
       <p class="hint">{t('pdNoSelection')}</p>
-      <button onclick={restart}>{t('pdRestart')}</button>
     {/if}
   </aside>
 
@@ -482,7 +495,6 @@
     load={lazy.buttonEditor}
     button={sel}
     {actions}
-    phone
     onclose={() => {
       showMore = false;
       if (sel) {
@@ -492,6 +504,12 @@
     }}
     ondelete={() => removeSelected()}
   />
+{/if}
+{#if showSettings}
+  <LayoutSettings {layout} {detected} {canDelete} {oncopy} {onshare} {ondelete} onclose={() => (showSettings = false)} />
+{/if}
+{#if showPresets}
+  <PresetDialog {api} {layout} {onrestore} onclose={() => (showPresets = false)} />
 {/if}
 
 <style>

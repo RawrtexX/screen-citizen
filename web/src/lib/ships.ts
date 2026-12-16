@@ -71,7 +71,7 @@ function splitItems(list: PowerComponent[], ship: ShipPower): PowerComponent[] {
   const out: PowerComponent[] = [];
   for (const c of list) {
     const items = ship.items?.[c.icon];
-    if (items && items.length > 1 && c.id === c.icon && !c.up && !c.down) {
+    if (items && items.length > 1 && itemIndex(c) === undefined && !c.up && !c.down) {
       items.forEach((max, i) =>
         out.push({ ...c, id: `${c.icon}-${i + 1}`, max, start: Math.min(max, Math.ceil(c.start / items.length)) }),
       );
@@ -113,4 +113,12 @@ export function componentsForShip(m: PowerModule, ship: ShipPower): PowerModule 
     return [{ id, label: '', icon: ICON[id] ?? id, max: Math.min(32, ship.max[id]), start: 0 }];
   });
   return { ...applied, components: [...applied.components, ...extra].slice(0, 16) };
+}
+
+/**
+ * Energieanzeige für das erkannte (oder eingetragene) Schiff: mit „auto“ alle Systeme des Schiffs,
+ * einzelne Bauteile getrennt, mit den Maxima aus den Schiffsdaten. Ohne Schiff bleibt das Modul wie gespeichert.
+ */
+export function powerFor(m: PowerModule, ship: ShipPower | undefined): PowerModule {
+  return m.auto && ship ? componentsForShip(m, ship) : m;
 }

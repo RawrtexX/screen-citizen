@@ -69,13 +69,6 @@ export function placeAll(buttons: Cell[], columns: number): void {
   }
 }
 
-/** Erste freie Zelle für einen neuen Knopf der Größe 1×1. */
-export function firstFree(buttons: Cell[], columns: number): { col: number; row: number } {
-  const others = buttons.map(rect);
-  for (let row = 1; ; row++)
-    for (let col = 1; col <= columns; col++) if (free({ col, row, w: 1, h: 1 }, others, columns)) return { col, row };
-}
-
 /** Ist der Platz `r` im Raster (mit Zeilenobergrenze) frei? */
 export function fits(buttons: Cell[], r: { col: number; row: number; span: number; rows: number }, columns: number, maxRows: number, ignore = -1): boolean {
   return free({ col: r.col, row: r.row, w: r.span, h: r.rows }, buttons.filter((_, i) => i !== ignore).map(rect), columns, maxRows);
@@ -121,22 +114,4 @@ export function resize(buttons: Cell[], index: number, w: number, h: number, col
 /** Anzahl genutzter Zeilen. */
 export function rowsUsed(buttons: Cell[]): number {
   return buttons.reduce((n, b) => Math.max(n, (b.row ?? 1) + (b.rows ?? 1) - 1), 0);
-}
-
-/** Spalten der Handy-Ansicht im klassischen Panel: wie die Seite, höchstens 4. */
-export function phoneColumnsOf(page: { columns: number }): number {
-  return Math.min(page.columns, 4);
-}
-
-/**
- * Plätze für das klassische Panel am Handy: aus der PC-Anordnung abgeleitet (gleiche
- * Reihenfolge, Breite höchstens die Spaltenzahl). Liefert Kopien.
- */
-export function phonePlaces(buttons: { col?: number; row?: number; span: number; rows?: number }[], columns: number): Required<Cell>[] {
-  const order = buttons
-    .map((b, i) => ({ b, i }))
-    .sort((x, y) => (x.b.row ?? 0) - (y.b.row ?? 0) || (x.b.col ?? 0) - (y.b.col ?? 0) || x.i - y.i);
-  const cells: Cell[] = buttons.map((b) => ({ span: Math.min(b.span, columns), rows: b.rows ?? 1 }));
-  placeAll(order.map(({ i }) => cells[i]), columns);
-  return cells as Required<Cell>[];
 }

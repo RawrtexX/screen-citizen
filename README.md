@@ -1,11 +1,11 @@
 # Screen Citizen
 
 Ein freies, quelloffenes Touch-Panel für **Star Citizen**: Knöpfe für Fahrwerk, Quantum, Energie,
-Mining und alles andere auf einem Touch-Monitor, Tablet oder Handy. Jedes Schiff kann ein eigenes
+Mining und alles andere auf Tablet oder Handy. Jedes Schiff kann ein eigenes
 Layout mit eigenen Farben und eigener Anordnung bekommen.
 
 > Status: **Vorabversion**. Noch offen ist der Praxistest im Spiel: nimmt Star Citizen die
-> Tastendrücke an, und lässt der Touch-Monitor dem Spiel den Fokus?
+> Tastendrücke an?
 
 **Anleitung:** [Deutsch (PDF)](docs/Screen-Citizen-Anleitung.pdf) · [English (PDF)](docs/Screen-Citizen-Manual.pdf)
 
@@ -16,19 +16,19 @@ Was drin ist:
   alle Knöpfe an die eigene Belegung an.
 - **Energieverteilung** mit Maximalwerten für über 300 Schiffe.
 - **Schiffserkennung** über die `Game.log`: das passende Layout öffnet sich von selbst.
-- Werkzeuge: Timer (z. B. Raffinerie), Checklisten, Notizen.
-- Editor im Panel: Knöpfe auf einem Raster verschieben und skalieren, Farben, Seiten, Gruppen.
-- Tablet und Handy per QR-Code, verschlüsselt mit TLS 1.3.
+- **Baukasten am PC**: Oberfläche für Handy und Tablet aus Spielfunktionen auf einem 16:9-Raster zusammenstellen, mit eigenen Symbolen, Farblinien und Presets zum Sichern und Wiederherstellen.
+- Zusatzfunktionen in der Desktop-App: Handelsrouten, Mining, Schiffsdaten, Spielgeschehen, Timer, Notizen, Checkliste.
+- Handy und Tablet zeigen nur die fertige Oberfläche (plus Vollbild-Knopf), per QR-Code, verschlüsselt mit TLS 1.3.
 
 Inoffizielles Fan-Projekt, nicht mit Cloud Imperium Games verbunden.
 
 ## Wie es funktioniert
 
 ```
-Touch-Monitor / Tablet / Handy ── Browser ── WebSocket ──► Screen Citizen (PC) ──► Tastendruck ──► Star Citizen
+Tablet / Handy ── Browser ── WebSocket ──► Screen Citizen (PC) ──► Tastendruck ──► Star Citizen
 ```
 
-- Die PC-App startet einen kleinen Webserver. Das Panel ist eine Web-Seite und läuft in jedem Browser.
+- Die PC-App startet einen kleinen Webserver. Gestaltet wird in der Desktop-App; Handy und Tablet zeigen die fertige Oberfläche als Web-Seite in jedem Browser.
 - Ein Knopf schickt nur seine ID. Die PC-App schaut im Layout nach, welche Taste dazugehört, und
   drückt sie über Windows `SendInput` (Scancodes), genau wie eine echte Tastatur.
 - Es wird **nichts** aus dem Spiel gelesen und nichts ins Spiel eingeschleust. Deshalb kennt das
@@ -40,37 +40,35 @@ Touch-Monitor / Tablet / Handy ── Browser ── WebSocket ──► Screen 
 
 Fertige Dateien gibt es bei jedem Lauf unter **Actions → CI → Artefakt `screen-citizen-windows`**:
 
-- `Screen Citizen_…_x64-setup.exe`: Installer der Desktop-App mit Panel-Fenster
+- `Screen Citizen_…_x64-setup.exe`: Installer der Desktop-App (Baukasten und Zusatzfunktionen)
 - `screen-citizen-server.exe`: nur der Server mit QR-Code in der Konsole, für Tablet/Handy
 
-### Test 1: Tablet oder Handy
+### Test: Handy oder Tablet
 
-1. `screen-citizen-server.exe` starten. Windows fragt nach der Firewall: **Private Netzwerke** erlauben.
-2. QR-Code aus der Konsole mit dem Handy scannen (gleiches WLAN).
+1. Desktop-App installieren und starten. Windows fragt nach der Firewall: **Private Netzwerke** erlauben.
+2. **Gerät verbinden** öffnen und den QR-Code mit dem Handy scannen (gleiches WLAN).
 3. Der Browser warnt einmalig vor dem Zertifikat („nicht privat“), weil es vom eigenen PC stammt.
-   Fingerabdruck mit der Konsole vergleichen, dann „Erweitert → Weiter“. Damit die Warnung für
-   immer verschwindet (und das Panel als App installierbar wird): im Panel **Einstellungen →
-   Sicherheitswarnung dauerhaft entfernen** folgen.
+   Fingerabdruck vergleichen, dann „Erweitert → Weiter“. Damit die Warnung für immer verschwindet
+   (und die Seite als App installierbar wird): in **Gerät verbinden** den Abschnitt zum Zertifikat
+   aufklappen und den Schritten folgen.
 4. Star Citizen starten, ins Schiff setzen, auf dem Handy „Fahrwerk“ oder „Licht“ tippen.
 
-### Test 2: Touch-Monitor am selben PC
-
-1. Desktop-App installieren und starten. Das Panel-Fenster auf den Touch-Monitor schieben.
-2. Star Citizen im Fenster- oder randlosen Modus auf dem Hauptmonitor starten.
-3. Auf dem Touch-Monitor tippen. **Zu prüfen:** Bleibt Star Citizen das aktive Fenster, und kommen
-   die Tasten an? (Das Panel-Fenster ist so eingestellt, dass es beim Antippen nicht aktiv werden soll.)
+Am Handy wird nichts eingestellt: Das Layout wählt man am PC (oder die Schiffserkennung tut es),
+das Handy folgt sofort. Unten rechts gibt es einen Vollbild-Knopf.
 
 Falls die Tasten in Star Citizen nicht ankommen: Screen Citizen einmal **als Administrator**
 starten. Windows lässt Programme ohne Adminrechte keine Tasten an Programme mit Adminrechten schicken.
 
 ## Layouts anpassen
 
-Im Panel auf **✎** tippen: Knöpfe, Gruppen, Seiten, Farben und Tasten lassen sich direkt bearbeiten,
-„Als neues Schiff kopieren“ legt ein eigenes Layout pro Schiff an.
+In der Desktop-App auf **Oberfläche gestalten** klicken: Funktionen aus dem Baukasten auf das Raster
+ziehen, Beschriftung, Symbol und Farblinie einstellen. Unter **Layout-Einstellungen** stehen Name,
+Farben, Schiffe, Energieverteilung und „Als neues Schiff kopieren“, unter **Eigene Presets** kann man
+einen Stand sichern und später wiederherstellen.
 
 Layouts sind JSON-Dateien, eine pro Schiff. Beim ersten Start werden die Beispiele angelegt
 (Standard, Mining, Bergung, jeweils Deutsch und Englisch). Format und Tastennamen: [docs/layouts.md](docs/layouts.md).
-Die Beispiel-Tasten sind Standard-Belegungen. Mit dem Tastatur-Symbol im Panel übernimmt man die eigene
+Die Beispiel-Tasten sind Standard-Belegungen. Mit **Tastenbelegung importieren** in der Desktop-App übernimmt man die eigene
 Belegung aus dem Spiel mit einem Klick (`…\StarCitizen\LIVE\user\client\0\Profiles\default\actionmaps.xml`).
 
 ## Layout-Galerie
@@ -95,7 +93,7 @@ Desktop-App (Windows): `cd app/src-tauri && npx @tauri-apps/cli@2 dev`
 |---|---|
 | `crates/sc-core` | Layout-Format, Tastennamen, Eingabe-Backends |
 | `crates/sc-server` | Webserver, WebSocket, Layout-Ordner, `screen-citizen-server` |
-| `app/src-tauri` | Desktop-App (Tauri 2) mit Panel-Fenster |
+| `app/src-tauri` | Desktop-App (Tauri 2): Baukasten und Zusatzfunktionen |
 | `web` | Panel-Oberfläche (Svelte + TypeScript) |
 | `layouts` | Mitgelieferte Beispiel-Layouts (erzeugt von `scripts/make-layouts.py`) |
 | `branding` | Logo, App-Icon, Werbegrafiken (`branding/src/render.mjs`) |

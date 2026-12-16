@@ -34,10 +34,6 @@
     <rect x="6" y="2.5" width="12" height="19" rx="2.5" /><path d="M10.5 18.5h3" /><path d="M9 7h2v2H9zM13 7h2v2h-2zM9 11h2v2H9zM13 11h2v2h-2z" />
   {:else if name === 'phone'}
     <rect x="2.5" y="7" width="19" height="10.5" rx="2.5" /><path d="M18.5 12h.01" /><path d="M6 10.5h5M6 13.5h3" />
-  {:else if name === 'tools'}
-    <path d="M14.5 5.5a4 4 0 0 0-4.8 5.2L3.5 17l3.5 3.5 6.3-6.2a4 4 0 0 0 5.2-4.8l-2.5 2.5-2.4-.6-.6-2.4z" />
-  {:else if name === 'menu'}
-    <path d="M4 7h16M4 12h16M4 17h16" />
   {:else if name === 'help'}
     <circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6" /><path d="M12 17h.01" />
   {:else if name === 'ship'}

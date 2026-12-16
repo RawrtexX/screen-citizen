@@ -14,11 +14,13 @@
     onpress,
     onrelease,
     conn = 'online',
-    onmenu,
     ontitle,
     power,
     powerKey = '',
     sendId = () => false,
+    resetCount = 0,
+    onfullscreen,
+    isFullscreen = false,
   }: {
     phone: PhoneLayout;
     index?: number;
@@ -27,13 +29,17 @@
     onpress: (b: Button) => void;
     onrelease: (b: Button) => void;
     conn?: string;
-    onmenu: () => void;
     /** Seitenname kurz einblenden, wenn die Seite wechselt. */
     ontitle?: (title: string) => void;
     /** Energieverteilung des Layouts: erscheint als Seite 2 und füllt die ganze Seite. */
     power?: PowerModule;
     powerKey?: string;
     sendId?: (buttonId: string) => boolean;
+    /** Erhöht sich beim Zurücksetzen (Tod, neues Schiff): Energieanzeige lädt neu. */
+    resetCount?: number;
+    /** Vollbild-Knopf unten rechts; fehlt, wo das Gerät kein Vollbild kann. */
+    onfullscreen?: () => void;
+    isFullscreen?: boolean;
   } = $props();
 
   let w = $state(0);
@@ -98,7 +104,7 @@
   {#if slide && !page && power}
     {#key slide.id}
       <div class="powerpage" style:--dir={dir}>
-        <PowerPanel module={power} storageKey={powerKey} send={sendId} fill />
+        {#key resetCount}<PowerPanel module={power} storageKey={powerKey} send={sendId} fill />{/key}
       </div>
     {/key}
   {:else if page && cell}
@@ -115,7 +121,6 @@
           <div class="cell" style="grid-column:{c.col} / span {c.span};grid-row:{c.row} / span {c.rows}">
             <PanelButton
               button={b}
-              compact
               fs={fontFor(size(c.span), size(c.rows))}
               active={isActive(b)}
               onpress={() => onpress(b)}
@@ -128,7 +133,7 @@
   {/if}
 </div>
   <div class="bar">
-    <button class="menu" onclick={onmenu} aria-label={t('phoneMenu')} title={t('phoneMenu')}><Icon name="menu" size={18} /></button>
+    <span class="link {conn}" title={conn}></span>
     <div class="dots" role="tablist">
       {#if slides.length > 1}
         {#each slides as p, i (p.id)}
@@ -136,7 +141,11 @@
         {/each}
       {/if}
     </div>
-    <span class="link {conn}" title={conn}></span>
+    {#if onfullscreen}
+      <button class="fs" onclick={onfullscreen} aria-label={isFullscreen ? t('fullscreenExit') : t('fullscreen')} title={isFullscreen ? t('fullscreenExit') : t('fullscreen')}>
+        <Icon name={isFullscreen ? 'fullscreen-exit' : 'fullscreen'} size={18} />
+      </button>
+    {:else}<span class="fs"></span>{/if}
   </div>
 </div>
 
@@ -196,11 +205,11 @@
     display: flex;
     align-items: center;
     padding: 0 max(8px, env(safe-area-inset-right)) max(0px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
-    height: 28px;
+    height: 32px;
   }
-  .menu {
-    width: 28px;
-    height: 24px;
+  .fs {
+    width: 40px;
+    height: 30px;
     padding: 0;
     border-radius: 8px;
     background: transparent;
@@ -217,7 +226,7 @@
   .link {
     width: 8px;
     height: 8px;
-    margin: 0 10px;
+    margin: 0 16px;
     border-radius: 50%;
     background: var(--label-3);
   }

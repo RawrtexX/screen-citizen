@@ -25,7 +25,7 @@ a release is approved manually by an approver.
 This program will not transfer any information to other networked systems unless specifically
 requested by the user or the person installing or operating it. See [PRIVACY.md](PRIVACY.md):
 it connects only to devices in the user's own home network and, for the optional trade/mining
-widgets, fetches public price data from UEX.
+tools, fetches public price data from UEX.
 
 ---
 

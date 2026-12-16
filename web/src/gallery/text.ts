@@ -26,7 +26,7 @@ export const G = {
     submitText: 'Im Editor auf „Teilen“ tippen, Code kopieren und über GitHub einreichen. Nach einer kurzen Prüfung erscheint es hier.',
     submit: 'Layout einreichen',
     download: 'Screen Citizen herunterladen',
-    tools: { power: 'Energie', timer: 'Timer', checklist: 'Checkliste', notes: 'Notizen', log: 'Spielgeschehen', trade: 'Handel', mining: 'Mining', loadout: 'Loadout' } as Record<string, string>,
+    tools: { power: 'Energie' } as Record<string, string>,
     foot: 'Inoffizielles Fan-Projekt. Nicht mit Cloud Imperium Games verbunden. Star Citizen® ist eine Marke von Cloud Imperium Rights LLC.',
   },
   en: {
@@ -53,7 +53,7 @@ export const G = {
     submitText: 'Tap “Share” in the editor, copy the code and submit it on GitHub. After a short check it appears here.',
     submit: 'Submit layout',
     download: 'Download Screen Citizen',
-    tools: { power: 'Power', timer: 'Timer', checklist: 'Checklist', notes: 'Notes', log: 'Game activity', trade: 'Trade', mining: 'Mining', loadout: 'Loadout' } as Record<string, string>,
+    tools: { power: 'Power' } as Record<string, string>,
     foot: 'Unofficial fan project. Not affiliated with Cloud Imperium Games. Star Citizen® is a trademark of Cloud Imperium Rights LLC.',
   },
 };

@@ -154,9 +154,6 @@ def standard(lang):
                     B("eject", "Schleudersitz", "Eject", "v_eject", color="#ff3b30"),
                 ]),
             ]},
-            info(lang),
-            trade(lang),
-            tools(lang),
         ],
     }
 
@@ -168,21 +165,6 @@ def step(action, label, delay=300):
     if m.get("mode") == "long":
         st["holdMs"] = m["holdMs"]
     return st
-
-
-def info(lang):
-    de = lang == "de"
-    return {"id": "info", "title": "Info", "columns": 4, "groups": [
-        {"title": "Spielgeschehen" if de else "Game activity", "widget": {"type": "log"}},
-        {"title": "Schiff" if de else "Ship", "widget": {"type": "loadout"}},
-    ]}
-
-
-def trade(lang):
-    de = lang == "de"
-    return {"id": "trade", "title": "Handel" if de else "Trade", "columns": 4, "groups": [
-        {"title": "Handelsrouten" if de else "Trade routes", "widget": {"type": "trade"}},
-    ]}
 
 
 def on_foot(lang):
@@ -218,27 +200,8 @@ def on_foot(lang):
                     B("rescue", "Rettung rufen", "Call rescue", "downedRevivalRequest", color="#ff6b5b"),
                 ]),
             ]},
-            info(lang),
         ],
     }
-
-
-def tools(lang):
-    de = lang == "de"
-    return {"id": "tools", "title": "Werkzeuge" if de else "Tools", "columns": 4, "groups": [
-        {"title": "Timer" if de else "Timers", "widget": {"type": "timer", "presets": [
-            {"label": "5 min", "minutes": 5},
-            {"label": "15 min", "minutes": 15},
-            {"label": "30 min", "minutes": 30},
-            {"label": "1 h", "minutes": 60},
-            {"label": "Raffinerie" if de else "Refinery", "minutes": 180},
-        ]}},
-        {"title": "Startcheckliste" if de else "Pre-flight checklist", "widget": {"type": "checklist", "items": (
-            ["Helm auf", "Türen und Rampe zu", "Flight Ready", "Quantum-Treibstoff geprüft", "Ziel in der Sternkarte gesetzt", "Abflug angefragt"]
-            if de else
-            ["Helmet on", "Doors and ramp closed", "Flight Ready", "Quantum fuel checked", "Destination set in star map", "Departure requested"])}},
-        {"title": "Notizen" if de else "Notes", "widget": {"type": "notes"}},
-    ]}
 
 
 def mining(lang):
@@ -270,10 +233,6 @@ def mining(lang):
                     B("exit_seat", "Aussteigen", "Exit seat", key="Y", mode="long", holdMs=1000, action="pl_exit"),
                 ]),
             ]},
-            {"id": "refinery", "title": "Raffinerie" if lang == "de" else "Refinery", "columns": 4, "groups": [
-                {"title": "Erz und Raffinerie" if lang == "de" else "Ore and refinery", "widget": {"type": "mining"}},
-            ]},
-            info(lang),
         ],
     }
 

@@ -169,38 +169,6 @@
           ]
         }
       ]
-    },
-    {
-      "id": "refinery",
-      "title": "Raffinerie",
-      "columns": 4,
-      "groups": [
-        {
-          "title": "Erz und Raffinerie",
-          "widget": {
-            "type": "mining"
-          }
-        }
-      ]
-    },
-    {
-      "id": "info",
-      "title": "Info",
-      "columns": 4,
-      "groups": [
-        {
-          "title": "Spielgeschehen",
-          "widget": {
-            "type": "log"
-          }
-        },
-        {
-          "title": "Schiff",
-          "widget": {
-            "type": "loadout"
-          }
-        }
-      ]
     }
   ]
 }

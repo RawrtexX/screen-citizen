@@ -39,7 +39,6 @@ export function stats(l: Layout): { buttons: number; pages: number; tools: strin
       buttons += g.buttons?.length ?? 0;
       macros += (g.buttons ?? []).filter((b) => b.then?.length).length;
       if (g.power) tools.add('power');
-      if (g.widget) tools.add(g.widget.type);
     }
   return { buttons, pages: l.pages.length, tools: [...tools], macros };
 }

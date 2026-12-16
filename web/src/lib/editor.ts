@@ -1,5 +1,5 @@
 // Hilfsfunktionen für den Layout-Editor. Ändern immer eine Kopie des Layouts.
-import type { Button, Group, Layout, Page } from './types';
+import type { Layout } from './types';
 
 /** Aus einem Namen eine gültige ID machen: „Cutlass Black“ → „cutlass-black“. */
 export function slugify(name: string): string {
@@ -22,7 +22,7 @@ export function uniqueId(base: string, taken: Iterable<string>): string {
   for (let i = 2; ; i++) if (!set.has(`${base}-${i}`)) return `${base}-${i}`;
 }
 
-export function allButtonIds(layout: Layout): string[] {
+function allButtonIds(layout: Layout): string[] {
   return [
     ...layout.pages.flatMap((p) => p.groups.flatMap((g) => g.buttons.map((b) => b.id))),
     ...(layout.phone?.pages ?? []).flatMap((p) => p.buttons.map((b) => b.id)),
@@ -34,35 +34,6 @@ export function allIds(layout: Layout): string[] {
     ...allButtonIds(layout),
     ...layout.pages.flatMap((p) => p.groups.flatMap((g) => (g.power ? [g.power.id, ...g.power.components.map((c) => c.id)] : []))),
   ];
-}
-
-export function newButton(layout: Layout, label = 'Neuer Knopf'): Button {
-  return {
-    id: uniqueId('knopf', allIds(layout)),
-    label,
-    key: 'F1',
-    mode: 'tap',
-    holdMs: 1000,
-    toggle: false,
-    span: 1,
-    rows: 1,
-  };
-}
-
-export function newGroup(title = 'Neue Gruppe'): Group {
-  return { title, buttons: [] };
-}
-
-export function newPage(layout: Layout, title = 'Neue Seite', groupTitle = 'Neue Gruppe'): Page {
-  return { id: uniqueId('seite', layout.pages.map((p) => p.id)), title, columns: 4, groups: [newGroup(groupTitle)] };
-}
-
-/** Verschiebt ein Element um `delta` Plätze, innerhalb der Grenzen. */
-export function move<T>(list: T[], index: number, delta: number): void {
-  const to = Math.max(0, Math.min(list.length - 1, index + delta));
-  if (to === index) return;
-  const [item] = list.splice(index, 1);
-  list.splice(to, 0, item);
 }
 
 /** Kopie eines Layouts als neues Schiff. */

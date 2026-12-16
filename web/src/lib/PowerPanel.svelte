@@ -61,13 +61,10 @@
   function change(id: string, delta: 1 | -1) {
     const c = module.components.find((c) => c.id === id)!;
     const key = delta > 0 ? c.up : c.down;
-    if (!key) {
-      blink(id, t('powerNoKey'));
-      return;
-    }
     const r = step(module, levels, id, delta);
-    // Taste wird immer gesendet: der echte Stand im Spiel kann von der Anzeige abweichen.
-    if (!send(`${id}.${delta > 0 ? 'up' : 'down'}`)) return;
+    // Mit Taste: sie wird immer gesendet, denn der echte Stand im Spiel kann von der Anzeige abweichen.
+    // Ohne Taste (z. B. einzelne Kühler, Radar): nur mitzählen, was man im Spiel selbst verstellt hat.
+    if (key && !send(`${id}.${delta > 0 ? 'up' : 'down'}`)) return;
     feedback();
     if (r.changed) {
       levels = r.levels;
@@ -126,7 +123,7 @@
     {#each module.components as c (c.id)}
       {@const lvl = levels[c.id] ?? 0}
       <div class="col">
-        <button class="pm" disabled={!c.up} onclick={() => change(c.id, 1)} aria-label="+ {compLabel(c)}">+</button>
+        <button class="pm" onclick={() => change(c.id, 1)} aria-label="+ {compLabel(c)}">+</button>
         <div class="bar" class:blink={flash?.startsWith(`${c.id}:`)}>
           {#each Array(c.max) as _, i}
             <span class="seg" class:on={c.max - 1 - i < lvl}></span>
@@ -135,7 +132,7 @@
         <div class="lvl">{lvl}/{c.max}</div>
         {#if !small}<Icon name={c.icon} />{/if}
         <div class="name">{compLabel(c)}</div>
-        <button class="pm" disabled={!c.down} onclick={() => change(c.id, -1)} aria-label="− {compLabel(c)}">−</button>
+        <button class="pm" onclick={() => change(c.id, -1)} aria-label="− {compLabel(c)}">−</button>
       </div>
     {/each}
   </div>

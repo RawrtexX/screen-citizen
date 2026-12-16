@@ -1,11 +1,9 @@
 <script lang="ts">
-  import CertGuide from './CertGuide.svelte';
-  // Einstellungen: Spielordner (für den ganzen PC), Bedienung und Anzeige (für dieses Gerät),
-  // Sprache und Stream-Overlay.
+  // Einstellungen am PC: Spielordner, automatische Layout-Wahl, Sprache und Stream-Overlay.
   import type { Api } from './api';
   import Icon from './Icon.svelte';
   import { lang, setLang, t } from './i18n.svelte';
-  import { prefs, savePrefs, wakeLockSupported, applyWakeLock, feedback } from './prefs.svelte';
+  import { prefs, savePrefs } from './prefs.svelte';
   import { copyText } from './share';
   import type { GameStatus, Info } from './types';
 
@@ -56,8 +54,6 @@
   function set<K extends keyof typeof prefs>(k: K, v: (typeof prefs)[K]) {
     prefs[k] = v;
     savePrefs();
-    if (k === 'wakeLock') applyWakeLock(!!v);
-    if (k === 'vibrate' || k === 'sound') feedback();
   }
 
   async function copy(text: string, what: string) {
@@ -81,13 +77,6 @@
       <h2>{t('settings')}</h2>
       <button class="icon" onclick={onclose} aria-label={t('close')}><Icon name="close" size={18} /></button>
     </div>
-
-    {#if location.protocol === 'https:'}
-      <section>
-        <h3>{t('certTitle')}</h3>
-        <CertGuide fingerprint={info?.caFingerprint ?? null} />
-      </section>
-    {/if}
 
     <section>
       <h3>{t('setGame')}</h3>
@@ -117,29 +106,8 @@
     </section>
 
     <section>
-      <h3>{t('setTouch')}</h3>
-      <label class="sw"><input type="checkbox" checked={prefs.vibrate} onchange={(e) => set('vibrate', e.currentTarget.checked)} /> {t('setVibrate')}</label>
-      <label class="sw"><input type="checkbox" checked={prefs.sound} onchange={(e) => set('sound', e.currentTarget.checked)} /> {t('setSound')}</label>
-      <label class="sw" class:disabled={!wakeLockSupported}
-        ><input type="checkbox" checked={prefs.wakeLock} disabled={!wakeLockSupported} onchange={(e) => set('wakeLock', e.currentTarget.checked)} />
-        {t('setWake')}{#if !wakeLockSupported}<small> ({t('setWakeUnsupported')})</small>{/if}</label
-      >
+      <h3>{t('setLayouts')}</h3>
       <label class="sw"><input type="checkbox" checked={prefs.autoLayout} onchange={(e) => set('autoLayout', e.currentTarget.checked)} /> {t('setAutoLayout')}</label>
-      <label class="sw"><input type="checkbox" checked={prefs.autoReset} onchange={(e) => set('autoReset', e.currentTarget.checked)} /> {t('setAutoReset')}</label>
-    </section>
-
-    <section>
-      <h3>{t('setDisplay')}</h3>
-      <label class="slider">{t('setBrightness')} <input type="range" min="30" max="100" step="5" value={prefs.brightness} oninput={(e) => set('brightness', Number(e.currentTarget.value))} /> <span>{prefs.brightness} %</span></label>
-      <label class="sw"><input type="checkbox" checked={prefs.night} onchange={(e) => set('night', e.currentTarget.checked)} /> {t('setNight')}</label>
-      <div class="row lang">
-        {t('setButtonSize')}:
-        {#each [['small', 'sizeSmall'], ['medium', 'sizeMedium'], ['large', 'sizeLarge']] as const as [v, k] (v)}
-          <button class:sel={prefs.buttonSize === v} onclick={() => set('buttonSize', v)}>{t(k)}</button>
-        {/each}
-      </div>
-      <label class="sw"><input type="checkbox" checked={prefs.phoneClassic} onchange={(e) => set('phoneClassic', e.currentTarget.checked)} /> {t('setPhoneClassic')}</label>
-      <label class="sw"><input type="checkbox" checked={prefs.buttonsOnly} onchange={(e) => set('buttonsOnly', e.currentTarget.checked)} /> {t('setButtonsOnly')}</label>
       <div class="row lang">
         {t('language')}:
         <button class:sel={lang() === 'de'} onclick={() => setLang('de')}>Deutsch</button>
@@ -261,24 +229,6 @@
     width: 22px;
     height: 22px;
     accent-color: var(--accent);
-  }
-  .sw.disabled {
-    color: var(--label-3);
-  }
-  .slider {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .slider input {
-    flex: 1;
-    accent-color: var(--accent);
-  }
-  .slider span {
-    width: 3.5em;
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-    color: var(--label-2);
   }
   .lang button.sel {
     background: var(--tint-2);

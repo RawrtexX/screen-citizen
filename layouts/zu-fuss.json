@@ -134,25 +134,6 @@
           ]
         }
       ]
-    },
-    {
-      "id": "info",
-      "title": "Info",
-      "columns": 4,
-      "groups": [
-        {
-          "title": "Spielgeschehen",
-          "widget": {
-            "type": "log"
-          }
-        },
-        {
-          "title": "Schiff",
-          "widget": {
-            "type": "loadout"
-          }
-        }
-      ]
     }
   ]
 }

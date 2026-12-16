@@ -10,6 +10,7 @@
 
 mod game;
 mod layouts;
+mod presets;
 pub mod gamelog;
 pub mod keybinds;
 pub mod security;
@@ -104,6 +105,8 @@ pub(crate) struct AppState {
     /// Das Layout, das gerade auf allen Geräten gezeigt wird (Handy folgt dem PC und umgekehrt).
     pub active: RwLock<Option<String>>,
     active_file: PathBuf,
+    /// Eigene Presets (gesicherte Layout-Stände).
+    pub presets_dir: PathBuf,
     /// Zählt jede Änderung an Layouts oder am aktiven Layout; Geräte laden dann neu.
     pub layouts_rev: tokio::sync::watch::Sender<u64>,
 }
@@ -231,6 +234,7 @@ pub async fn start_with_token(
         running_macros: Default::default(),
         active: RwLock::new(std::fs::read_to_string(config.data_dir.join("active-layout.txt")).ok().map(|s| s.trim().to_string()).filter(|s| layouts::valid_id(s))),
         active_file: config.data_dir.join("active-layout.txt"),
+        presets_dir: config.data_dir.join("presets"),
         layouts_rev: tokio::sync::watch::channel(0).0,
     });
     state.reload();
@@ -281,6 +285,8 @@ fn router(state: Arc<AppState>) -> Router {
         .route("/api/layouts", get(list_layouts))
         .route("/api/layouts/{id}", get(get_layout).put(put_layout).delete(delete_layout))
         .route("/api/active", axum::routing::put(put_active))
+        .route("/api/presets", get(presets::list).post(presets::create))
+        .route("/api/presets/{id}", get(presets::get).delete(presets::delete))
         .route("/api/qr.svg", get(qr_svg))
         .route("/api/token/rotate", post(rotate_token))
         .route("/api/keybinds", get(keybinds::list))
@@ -524,8 +530,19 @@ async fn templates() -> Json<Vec<Layout>> {
     )
 }
 
-async fn qr_svg(State(state): State<Arc<AppState>>) -> Response {
-    let Some(url) = state.lan_url() else {
+#[derive(Deserialize)]
+struct QrQuery {
+    /// `ca`: Adresse des Zertifikats statt der Panel-Adresse (zum Installieren auf dem Handy).
+    what: Option<String>,
+}
+
+async fn qr_svg(State(state): State<Arc<AppState>>, Query(q): Query<QrQuery>) -> Response {
+    let url = if q.what.as_deref() == Some("ca") {
+        state.lan_base.as_ref().map(|b| format!("{b}/ca.crt"))
+    } else {
+        state.lan_url()
+    };
+    let Some(url) = url else {
         return (StatusCode::NOT_FOUND, "Kein Netzwerkzugriff aktiviert").into_response();
     };
     match qrcode::QrCode::new(url.as_bytes()) {

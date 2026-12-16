@@ -1,6 +1,7 @@
 <script lang="ts">
   import { TOKEN_KEY, type Api } from './api';
   import type { Info } from './types';
+  import CertGuide from './CertGuide.svelte';
   import { lang, setLang, t } from './i18n.svelte';
 
   let { api, info, onclose }: { api: Api; info: Info | null; onclose: () => void } = $props();
@@ -33,6 +34,10 @@
         {#if info.caFingerprint ?? info.tlsFingerprint}<code class="fp">{info.caFingerprint ?? info.tlsFingerprint}</code>{/if}
       </div>
       <p class="hint">{t('homescreenTip')}</p>
+      <details class="cert">
+        <summary>{t('certTitle')}</summary>
+        <CertGuide fingerprint={info.caFingerprint ?? null} qr={api.qrUrl('ca')} />
+      </details>
     {:else}
       <p>{t('localOnly')}</p>
     {/if}

@@ -13,7 +13,7 @@ Cloud Imperium Games betrieben oder unterstützt.
   gespeichert.
 - Das Programm liest die Datei `Game.log` von Star Citizen auf deinem PC, um Schiff und
   Spielgeschehen anzuzeigen. Diese Daten verlassen den PC nicht.
-- Nur das Handels- und Mining-Widget fragt öffentliche Preisdaten bei **UEX** (api.uexcorp.uk) ab.
+- Nur die Werkzeuge für Handel und Mining fragen öffentliche Preisdaten bei **UEX** (api.uexcorp.uk) ab.
   Dabei werden keine Daten über dich gesendet; UEX sieht wie jede Webseite die IP-Adresse.
 - Kontakt: über die Issues im GitHub-Repository des Projekts.
 
@@ -25,6 +25,6 @@ Cloud Imperium Games betrieben oder unterstützt.
 - Settings, layouts and keys are stored **locally only**, on the PC or in the device's browser.
 - The app reads Star Citizen's `Game.log` on your PC to show your ship and game events. This data
   never leaves the PC.
-- Only the trade and mining widgets fetch public price data from **UEX** (api.uexcorp.uk). No data
+- Only the trade and mining tools fetch public price data from **UEX** (api.uexcorp.uk). No data
   about you is sent; like any website, UEX sees the IP address.
 - Contact: via the issues of the project's GitHub repository.

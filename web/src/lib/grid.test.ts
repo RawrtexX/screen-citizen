@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { firstFree, fits, moveTo, placeAll, resize, rowsUsed, phonePlaces } from './grid';
+import { fits, moveTo, placeAll, resize, rowsUsed } from './grid';
 import { clamp, initialLevels, step, used } from './power';
 import type { Button, PowerModule } from './types';
 
@@ -37,7 +37,6 @@ describe('grid', () => {
     expect(resize(list, 0, 2, 1, 3)).toBe(false); // b steht daneben
     expect(resize(list, 0, 1, 2, 3)).toBe(true);
     expect(rowsUsed(list)).toBe(2);
-    expect(firstFree(list, 3)).toEqual({ col: 3, row: 1 });
   });
 });
 
@@ -65,23 +64,6 @@ describe('power', () => {
 
   it('clamp passt alte Stände an neue Werte an', () => {
     expect(clamp({ ...m, total: 3 }, { w: 3, s: 3 })).toEqual({ w: 3, s: 0 });
-  });
-});
-
-describe('Handy-Plätze', () => {
-  it('leitet Plätze aus der PC-Anordnung ab', () => {
-    const bs = [
-      { span: 2, rows: 1, col: 1, row: 1 },
-      { span: 1, rows: 1, col: 3, row: 1 },
-      { span: 1, rows: 1, col: 1, row: 2 },
-    ];
-    const p = phonePlaces(bs, 3);
-    expect(p[0]).toMatchObject({ col: 1, row: 1, span: 2 });
-    expect(p[1]).toMatchObject({ col: 3, row: 1, span: 1 });
-    expect(p[2]).toMatchObject({ col: 1, row: 2 });
-  });
-  it('kürzt zu breite Knöpfe auf die Spaltenzahl', () => {
-    expect(phonePlaces([{ span: 6, rows: 1 }], 4)[0].span).toBe(4);
   });
 });
 

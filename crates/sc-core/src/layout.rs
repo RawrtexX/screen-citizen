@@ -104,9 +104,9 @@ pub struct Page {
     /// Anzahl Spalten im Knopf-Raster.
     #[serde(default = "default_columns")]
     pub columns: u32,
-    /// Spalten der Handy-Ansicht (quadratisches Raster). Ohne Angabe wie `columns`, höchstens 4.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub phone_columns: Option<u32>,
+    /// Frühere Spaltenzahl der Handy-Ansicht. Wird ignoriert und nicht mehr gespeichert.
+    #[serde(default, skip_serializing, rename = "phoneColumns")]
+    pub _legacy_phone_columns: Option<serde_json::Value>,
     pub groups: Vec<Group>,
 }
 
@@ -124,65 +124,10 @@ pub struct Group {
     /// Optionales Power-Modul (Energieverteilung) in dieser Gruppe.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub power: Option<PowerModule>,
-    /// Optionales Hilfsmittel ohne Tasten (Timer, Notizen, Checkliste).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub widget: Option<Widget>,
-}
-
-/// Hilfsmittel im Panel. Sie senden keine Tasten; ihr Zustand bleibt auf dem Gerät.
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(tag = "type", rename_all = "camelCase", deny_unknown_fields)]
-pub enum Widget {
-    /// Countdown-Timer mit Schnellwahl in Minuten.
-    Timer {
-        #[serde(default)]
-        presets: Vec<TimerPreset>,
-    },
-    /// Freies Notizfeld.
-    Notes {},
-    /// Abhakliste, z. B. für den Start.
-    Checklist {
-        #[serde(default)]
-        items: Vec<String>,
-    },
-    /// Live-Anzeige aus der Game.log: Schiff, Ereignisse, Session-Statistik.
-    Log {},
-    /// Handelsrouten und Preise (Daten von UEX).
-    Trade {},
-    /// Mining und Raffinerie (Daten von UEX).
-    Mining {},
-    /// Ausstattung des erkannten Schiffs (Daten aus der Star Citizen Wiki API).
-    Loadout {},
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct TimerPreset {
-    pub label: String,
-    pub minutes: u32,
-}
-
-impl Widget {
-    fn validate(&self) -> Result<(), LayoutError> {
-        let err = |m: &str| Err(LayoutError::Widget(m.to_string()));
-        match self {
-            Widget::Timer { presets } => {
-                if presets.len() > 12 {
-                    return err("höchstens 12 Timer-Vorlagen");
-                }
-                if presets.iter().any(|p| p.minutes == 0 || p.minutes > 7 * 24 * 60 || p.label.len() > 40) {
-                    return err("Timer: 1 Minute bis 7 Tage, Name bis 40 Zeichen");
-                }
-            }
-            Widget::Notes {} | Widget::Log {} | Widget::Trade {} | Widget::Mining {} | Widget::Loadout {} => {}
-            Widget::Checklist { items } => {
-                if items.len() > 40 || items.iter().any(|i| i.len() > 120) {
-                    return err("Checkliste: höchstens 40 Punkte mit je 120 Zeichen");
-                }
-            }
-        }
-        Ok(())
-    }
+    /// Frühere Hilfsmittel (Timer, Notizen …) im Layout. Gibt es nicht mehr: alte Dateien werden
+    /// gelesen, das Feld wird ignoriert und beim nächsten Speichern weggelassen.
+    #[serde(default, skip_serializing, rename = "widget")]
+    pub _legacy_widget: Option<serde_json::Value>,
 }
 
 /// Energieverteilung: eine Säule pro Komponente mit + und −.
@@ -272,9 +217,9 @@ pub struct Button {
     pub col: Option<u32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub row: Option<u32>,
-    /// Eigene Position und Größe in der Handy-Ansicht.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub phone: Option<Place>,
+    /// Frühere eigene Handy-Position am Knopf. Wird ignoriert und nicht mehr gespeichert.
+    #[serde(default, skip_serializing, rename = "phone")]
+    pub _legacy_phone: Option<serde_json::Value>,
     /// Aktion im Spiel (z. B. `v_toggle_landing_system`). Beim Import der Tastenbelegung
     /// wird daraus `key` (und bei Bedarf `mode`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -282,16 +227,6 @@ pub struct Button {
     /// Makro: weitere Tasten, die nach `key` der Reihe nach gedrückt werden.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub then: Vec<MacroStep>,
-}
-
-/// Platz eines Knopfs in einem Raster (Spalte/Zeile ab 1).
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct Place {
-    pub col: u32,
-    pub row: u32,
-    pub span: u32,
-    pub rows: u32,
 }
 
 /// Ein weiterer Schritt eines Makros.
@@ -397,8 +332,6 @@ pub enum LayoutError {
     Power(String, String),
     #[error("ungültiger Schiffsname: {0}")]
     Ship(String),
-    #[error("Hilfsmittel: {0}")]
-    Widget(String),
     #[error("ungültiges Farbthema: {0}")]
     Mfd(String),
     #[error("Makro {0}: {1}")]
@@ -445,7 +378,7 @@ impl Layout {
             if !pages.insert(page.id.as_str()) {
                 return Err(LayoutError::DuplicatePage(page.id.clone()));
             }
-            if !(1..=12).contains(&page.columns) || page.phone_columns.is_some_and(|c| !(2..=8).contains(&c)) {
+            if !(1..=12).contains(&page.columns) {
                 return Err(LayoutError::Columns(page.id.clone()));
             }
             for group in &page.groups {
@@ -456,9 +389,6 @@ impl Layout {
                 }
                 if let Some(power) = &group.power {
                     power.validate()?;
-                }
-                if let Some(widget) = &group.widget {
-                    widget.validate()?;
                 }
                 for b in &group.buttons {
                     b.validate()?;
@@ -650,7 +580,7 @@ impl PowerModule {
             rows: 1,
             col: None,
             row: None,
-            phone: None,
+            _legacy_phone: None,
             action: None,
             then: Vec::new(),
         };
@@ -753,17 +683,13 @@ mod tests {
     }
 
     #[test]
-    fn widgets_roundtrip_and_validate() {
-        let json = r#"{"name":"W","pages":[{"id":"p","title":"P","groups":[
+    fn legacy_widgets_and_phone_places_are_ignored_and_dropped() {
+        let json = r#"{"name":"W","pages":[{"id":"p","title":"P","phoneColumns":3,"groups":[
             {"title":"T","widget":{"type":"timer","presets":[{"label":"Raffinerie","minutes":90}]}},
-            {"title":"N","widget":{"type":"notes"}},
-            {"title":"C","widget":{"type":"checklist","items":["Tür zu","Flight Ready"]}}]}]}"#;
+            {"buttons":[{"id":"a","label":"A","key":"N","phone":{"col":1,"row":1,"span":2,"rows":2}}]}]}]}"#;
         let l = Layout::from_json("w", json).unwrap();
         let out = serde_json::to_string(&l).unwrap();
-        assert!(out.contains(r#""type":"timer""#) && out.contains(r#""type":"notes""#));
-        let bad = json.replace("\"minutes\":90", "\"minutes\":0");
-        assert!(matches!(Layout::from_json("w", &bad), Err(LayoutError::Widget(_))));
-        assert!(Layout::from_json("w", &json.replace("notes", "spiel")).is_err());
+        assert!(!out.contains("widget") && !out.contains("phone") && !out.contains("timer"), "{out}");
     }
 
     #[test]

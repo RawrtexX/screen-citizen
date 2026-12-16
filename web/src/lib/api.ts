@@ -1,4 +1,4 @@
-import type { GameState, GameStatus, ImportResult, Info, KeybindList, Layout, LayoutList, Theme } from './types';
+import type { GameState, GameStatus, ImportResult, Info, KeybindList, Layout, LayoutList, PresetSummary, Theme } from './types';
 
 export const TOKEN_KEY = 'screen-citizen-token';
 
@@ -78,6 +78,29 @@ export class Api {
     if (!res.ok) throw new Error(await res.text());
     return res.json() as Promise<Layout>;
   }
+  /** Eigene Presets (gesicherte Layout-Stände). */
+  presets() {
+    return this.get<PresetSummary[]>('/api/presets');
+  }
+  preset(id: string) {
+    return this.get<Layout>(`/api/presets/${encodeURIComponent(id)}`);
+  }
+  async createPreset(name: string, layout: Layout): Promise<PresetSummary> {
+    const res = await fetch('/api/presets', {
+      method: 'POST',
+      headers: { 'x-screen-citizen-token': this.token, 'content-type': 'application/json' },
+      body: JSON.stringify({ name, layoutId: layout.id, layout }),
+    });
+    if (!res.ok) throw new Error(await res.text());
+    return res.json() as Promise<PresetSummary>;
+  }
+  async deletePreset(id: string): Promise<void> {
+    const res = await fetch(`/api/presets/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      headers: { 'x-screen-citizen-token': this.token },
+    });
+    if (!res.ok) throw new Error(await res.text());
+  }
   /** Dieses Layout auf allen Geräten zeigen (Handy und PC folgen einander). */
   async setActive(id: string): Promise<void> {
     const res = await fetch('/api/active', {
@@ -124,8 +147,8 @@ export class Api {
     if (!res.ok) throw new Error(await res.text());
     return res.json() as Promise<T>;
   }
-  qrUrl() {
-    return `/api/qr.svg?token=${encodeURIComponent(this.token)}`;
+  qrUrl(what?: 'ca') {
+    return `/api/qr.svg?token=${encodeURIComponent(this.token)}${what ? `&what=${what}` : ''}`;
   }
 }
 
