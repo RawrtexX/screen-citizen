@@ -445,6 +445,13 @@ impl Layout {
                 }
             }
         }
+        // Solange keine Handy-Oberfläche gestaltet wurde, leitet die Oberfläche sie aus den Seiten
+        // ab. Die abgeleiteten Knöpfe heißen `ph-<Original>` und lösen denselben Knopf aus.
+        if self.phone.is_none() {
+            if let Some(original) = id.strip_prefix("ph-") {
+                return self.button(original);
+            }
+        }
         None
     }
 }
@@ -724,6 +731,18 @@ mod tests {
         assert!(matches!(Layout::from_json("m", &bad), Err(LayoutError::Mfd(_))));
         let none = json.replace(r#","mfd":"drake""#, "");
         assert!(Layout::from_json("m", &none).unwrap().theme.mfd.is_none());
+    }
+
+    #[test]
+    fn derived_phone_buttons_resolve_until_a_phone_view_is_designed() {
+        let l = Layout::from_json("t", MINIMAL).unwrap();
+        assert_eq!(l.button("ph-gear").unwrap().label, "Fahrwerk");
+        assert!(l.button("ph-nope").is_none());
+        // mit eigener Handy-Oberfläche zählen nur deren Knöpfe
+        let with = MINIMAL.replace("\"pages\"", r#""phone": { "columns": 16, "pages": [{ "id": "p1", "title": "x", "buttons": [{ "id": "ph-own", "label": "a", "key": "F2" }]}]}, "pages""#);
+        let l = Layout::from_json("t", &with).unwrap();
+        assert!(l.button("ph-gear").is_none());
+        assert_eq!(l.button("ph-own").unwrap().label, "a");
     }
 
     #[test]

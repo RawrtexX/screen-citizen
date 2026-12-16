@@ -1,5 +1,6 @@
 // Nimmt die Bilder für die Anleitung auf und merkt sich, wo die erklärten Elemente liegen.
 // Aufruf: node capture.mjs <Panel-URL> <Ausgabe-Ordner> <de|en>   (braucht playwright-core + Chrome)
+// Gezeigt wird die Desktop-App (Adresse mit app=1) und das Handy (nur Anzeige und Vollbild-Knopf).
 import { chromium, devices } from 'playwright-core';
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -7,19 +8,20 @@ import { fileURLToPath } from 'node:url';
 const [url, out, lang] = process.argv.slice(2);
 const DE = lang === 'de';
 const log = process.env.GAME_LOG ?? '/tmp/e2e/sc/Game.log';
-const W = 1180, H = 780;
+const W = 1280, H = 800;
 const b = await chromium.launch({ executablePath: process.env.CHROME ?? '/usr/bin/google-chrome', args: ['--no-sandbox'] });
 const boxes = {};
+const appUrl = url + (url.includes('?') ? '&' : '?') + 'app=1';
 
 async function open(welcomed = true, w = W, h = H) {
   const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1.5, locale: DE ? 'de-DE' : 'en-US' });
   if (welcomed) await ctx.addInitScript(() => localStorage.setItem('sc-welcomed', '1'));
   const p = await ctx.newPage();
-  await p.goto(url);
-  await p.waitForTimeout(800);
+  await p.goto(appUrl);
+  await p.waitForTimeout(900);
   return p;
 }
-async function box(p, loc) {
+async function box(loc) {
   if (!(await loc.count())) return null;
   const r = await loc.first().boundingBox();
   return r ? { x: r.x, y: r.y, w: r.width, h: r.height } : null;
@@ -28,20 +30,26 @@ async function snap(p, name, targets) {
   await p.waitForTimeout(350);
   const vp = p.viewportSize();
   const t = {};
-  for (const [k, loc] of Object.entries(targets)) t[k] = await box(p, loc);
+  for (const [k, loc] of Object.entries(targets)) t[k] = await box(loc);
+  const missing = Object.entries(t).filter(([, v]) => !v).map(([k]) => k);
+  if (missing.length) console.warn(`! ${name}: nicht gefunden: ${missing.join(', ')}`);
   boxes[name] = { w: vp.width, h: vp.height, t };
   await p.screenshot({ path: `${out}/${name}.png` });
 }
-const tab = (p, de, en) => p.locator('nav .tab', { hasText: DE ? de : en }).first();
-// Kopfzeilen-Knöpfe über ihren Namen finden (die Reihenfolge ändert sich mit dem Gerät).
-const LABEL = DE
-  ? { edit: 'Layout bearbeiten', reset: 'Anzeigen zurücksetzen', keys: 'Tastenbelegung importieren', connect: 'Gerät verbinden', settings: 'Einstellungen', help: 'Hilfe', phone: 'Handy gestalten' }
-  : { edit: 'Edit layout', reset: 'Reset indicators', keys: 'Import key bindings', connect: 'Connect device', settings: 'Settings', help: 'Help', phone: 'Design phone view' };
-const tool = (p, k) => p.locator(`.tools button[aria-label="${LABEL[k]}"]`);
-async function pick(p, text) {
+const L = DE
+  ? { settings: 'Einstellungen', help: 'Hilfe', layoutSettings: 'Layout-Einstellungen', presets: 'Eigene Presets', more: 'Taste & Aktion ändern', saveBtn: 'Sichern', share: 'Teilen', copy: 'Als neues Schiff kopieren' }
+  : { settings: 'Settings', help: 'Help', layoutSettings: 'Layout settings', presets: 'My presets', more: 'Change key & action', saveBtn: 'Save', share: 'Share', copy: 'Copy as new ship' };
+const card = (p, i) => p.locator('.home .card').nth(i);
+const htab = (p, i) => p.locator('.home .tabs button').nth(i);
+async function pickLayout(p, text) {
   const v = await p.locator('header select option', { hasText: text }).first().getAttribute('value');
   await p.locator('header select').first().selectOption(v);
   await p.waitForTimeout(600);
+}
+// Dialog schließen: ein Klick auf den abgedunkelten Rand.
+async function closeDialog(p) {
+  await p.mouse.click(4, 4);
+  await p.waitForTimeout(350);
 }
 const now = () => new Date().toISOString();
 const notify = (text) => `<${now()}> [Notice] <SHUDEvent_OnNotification> Added notification "${text}" [1] to queue. New queue size: 1, MissionId: [00000000-0000-0000-0000-000000000000], ObjectiveId: [] [Team_CoreGameplayFeatures][Missions][Comms]\n`;
@@ -60,86 +68,95 @@ let p = await open(false);
 await snap(p, 'welcome', { steps: p.locator('.dialog ol'), lang: p.locator('.dialog .lang'), go: p.locator('.dialog .primary') });
 await p.close();
 
-// 2 Oberfläche
+// 2 Startseite der Desktop-App
 appendFileSync(log, notify("You have joined channel 'Aegis Gladius : Pilot'. "));
 p = await open();
 await p.waitForTimeout(4500);
-await p.locator('.btn', { hasText: DE ? 'Fahrwerk' : 'Landing gear' }).first().click();
+await pickLayout(p, DE ? 'Standard (alle' : 'Standard (all ships');
 await snap(p, 'overview', {
-  layout: p.locator('header select'), tabs: p.locator('nav'), ship: p.locator('.ship'),
-  phone: tool(p, 'phone'), edit: tool(p, 'edit'), reset: tool(p, 'reset'), keys: tool(p, 'keys'), connect: tool(p, 'connect'), settings: tool(p, 'settings'), help: tool(p, 'help'), dot: p.locator('.dot'),
-  button: p.locator('.btn', { hasText: DE ? 'Fahrwerk' : 'Landing gear' }), key: p.locator('.btn .key').nth(2),
+  layout: p.locator('header select'), ship: p.locator('header .ship'), settings: p.locator(`header button[aria-label="${L.settings}"]`),
+  help: p.locator(`header button[aria-label="${L.help}"]`), dot: p.locator('header .dot'),
+  design: card(p, 0), library: card(p, 1), keys: card(p, 2), connect: card(p, 3),
+  tabs: p.locator('.home .tabs'), tool: p.locator('.home .body'),
 });
 
-// 3 Energie
-await tab(p, 'Systeme', 'Systems').click();
-const plus = p.locator('.power .col .pm:first-child');
-for (const i of [0, 2, 2]) await plus.nth(i).click();
-await snap(p, 'power', {
-  source: p.locator('.autohint'), bar: p.locator('.power .totalbar'), total: p.locator('.power .count'),
-  resetbtn: p.locator('.power .reset'), plus: plus.nth(2), minus: p.locator('.power .col .pm:last-child').nth(2),
-  column: p.locator('.power .col .bar').nth(1), name: p.locator('.power .col .name').nth(0),
+// 3 Gestalter
+await card(p, 0).click();
+await p.locator('.designer .canvas').waitFor();
+await p.waitForTimeout(700);
+await p.locator('.kit input').fill('shield');
+await p.waitForTimeout(400);
+await p.locator('.canvas .item').nth(1).click();
+await p.locator('.icons button[aria-label="shield"]').click();
+await p.locator('.colors .sw').nth(1).click();
+await snap(p, 'designer', {
+  settings: p.locator('.top button', { hasText: L.layoutSettings }), presets: p.locator('.top button', { hasText: L.presets }),
+  pages: p.locator('.top .pages'), grid: p.locator('.top .seg'), kit: p.locator('.kit .list'), blank: p.locator('.kit .blank'),
+  canvas: p.locator('.canvas'), item: p.locator('.canvas .item.sel'), handle: p.locator('.canvas .handle'),
+  label: p.locator('.inspect label').first(), icons: p.locator('.inspect .icons'), colors: p.locator('.inspect .colors'),
+  size: p.locator('.inspect .steps'), more: p.locator('.inspect button', { hasText: L.more }), save: p.locator('.bottom .primary'),
+  power: p.locator('.top .auto'),
 });
 
-// 4 Werkzeuge
-await tab(p, 'Werkzeuge', 'Tools').click();
-await p.locator('.presets button').nth(1).click();
-await p.locator('.presets button').nth(4).click();
-await p.locator('.cl li button').nth(0).click();
-await p.locator('textarea').fill(DE ? 'Hurston: Laranite 34,2 aUEC' : 'Hurston: Laranite 34.2 aUEC');
-await snap(p, 'tools', { presets: p.locator('.presets'), custom: p.locator('.custom'), running: p.locator('.timer ul'), checklist: p.locator('.cl ul'), notes: p.locator('textarea') });
-
-// 5 Editor
-await tab(p, 'Flug', 'Flight').click();
-await tool(p, 'edit').click();
-await p.waitForTimeout(500);
-await snap(p, 'editor', {
-  colors: p.locator('.editbar .fields').first(), ships: p.locator('.editbar .fields').nth(1),
-  addrow: p.locator('.editbar .fields').nth(2), save: p.locator('.editbar .primary'),
-  handle: p.locator('.handle').first(), empty: p.locator('.empty').first(), cell: p.locator('main .cell').nth(1),
-});
-await p.locator('main .cell').nth(1).click();
-await p.waitForTimeout(300);
-await p.locator('.dialog .action input').fill(DE ? 'landing' : 'landing');
+// 3b Knopf bearbeiten und Makro
+await p.locator('.inspect button', { hasText: L.more }).click();
+await p.waitForTimeout(400);
+await p.locator('.dialog .action input').fill('landing');
 await snap(p, 'button-editor', {
-  action: p.locator('.dialog .cur'), search: p.locator('.dialog .action ul'), label: p.locator('.dialog > label').first(),
-  key: p.locator('.dialog > label').nth(1), mode: p.locator('.dialog select'),
+  action: p.locator('.dialog .cur'), search: p.locator('.dialog .action ul'), key: p.locator('.dialog > label').first(), mode: p.locator('.dialog select').first(),
 });
-// Makro: der Knopf „Startklar + Freigabe“
-await p.locator('.dialog .primary').last().click().catch(() => {});
-await p.keyboard.press('Escape');
-await p.waitForTimeout(300);
-await p.locator('main .cell', { hasText: DE ? 'Startklar' : 'Ready +' }).first().click({ force: true });
+await closeDialog(p);
+// Der Knopf „Startklar + Freigabe“ ist ein Makro
+await p.locator('.canvas .item', { hasText: DE ? 'Startklar' : 'Ready +' }).first().click({ force: true });
+await p.locator('.inspect button', { hasText: L.more }).click();
 await p.waitForTimeout(400);
 await p.locator('details.macro').evaluate((d) => { d.open = true; d.scrollIntoView({ block: 'center' }); });
 await snap(p, 'macro', {
   steps: p.locator('details.macro .step').first(), wait: p.locator('details.macro .row3 label').nth(1),
   add: p.locator('details.macro > button').last(),
 });
+await closeDialog(p);
+
+// 3c Layout-Einstellungen
+await p.locator('.top button', { hasText: L.layoutSettings }).click();
+await p.waitForTimeout(500);
+await snap(p, 'layout-settings', {
+  name: p.locator('.dialog .f').first(), colors: p.locator('.dialog section').nth(1), ships: p.locator('.dialog section').nth(2),
+  power: p.locator('.dialog section').nth(3), actions: p.locator('.dialog .actions'),
+});
+await closeDialog(p);
+
+// 3d Eigene Presets: eines sichern
+await p.locator('.top button', { hasText: L.presets }).click();
+await p.waitForTimeout(500);
+await p.locator('.dialog input').first().fill(DE ? 'Mein Mining-Aufbau' : 'My mining setup');
+await p.locator('.dialog .primary').click();
+await p.waitForTimeout(700);
+await snap(p, 'presets', {
+  save: p.locator('.dialog section').first(), list: p.locator('.dialog ul'), restore: p.locator('.dialog ul button').first(),
+  del: p.locator('.dialog ul button').nth(1),
+});
 await p.close();
 
-// 5b Spielgeschehen und Loadout
+// 4 Spielgeschehen, Loadout, Handel, Mining, Werkzeuge (Zusatzfunktionen der Desktop-App)
 replaySession();
 p = await open();
-await p.waitForTimeout(3000);
-await pick(p, 'Standard');
-await tab(p, 'Info', 'Info').click();
+await p.waitForTimeout(3500);
+await pickLayout(p, DE ? 'Standard (alle' : 'Standard (all ships');
+await htab(p, 3).click();
 await p.waitForTimeout(1500);
 await snap(p, 'info', { ship: p.locator('.log .shipcard'), chips: p.locator('.log .chips'), stats: p.locator('.log .stats'), events: p.locator('.log .events') });
 appendFileSync(log, notify("You have joined channel 'RSI Constellation Mk V Centaurus : Pilot'. "));
-await p.waitForTimeout(2500);
+await p.waitForTimeout(3000);
+await htab(p, 2).click();
+await p.waitForTimeout(1200);
 await p.locator('.lo .stats').scrollIntoViewIfNeeded();
-await p.evaluate(() => window.scrollBy(0, 120));
-await p.waitForTimeout(4500);
 await snap(p, 'loadout', { stats: p.locator('.lo .stats'), parts: p.locator('.lo .parts') });
 
-// 5c Handel und Mining (Preise von UEX)
-await pick(p, 'Standard');
-await tab(p, 'Handel', 'Trade').click();
+await htab(p, 0).click();
 await p.locator('.routes li').first().waitFor({ timeout: 30000 });
 await snap(p, 'trade', { form: p.locator('.trade .form'), route: p.locator('.routes li .legs').first(), profit: p.locator('.routes .profit').first() });
-await pick(p, 'Mining');
-await tab(p, 'Raffinerie', 'Refinery').click();
+await htab(p, 1).click();
 await p.locator('.mining .top button').first().waitFor({ timeout: 30000 });
 await p.locator('.mining .top button', { hasText: 'Quantainium' }).first().click();
 await p.waitForTimeout(600);
@@ -147,55 +164,32 @@ await snap(p, 'mining', {
   ore: p.locator('.mining .form label').first(), value: p.locator('.mining .value'),
   refineries: p.locator('.mining .cols section').nth(0), sells: p.locator('.mining .cols section').nth(1),
 });
+await htab(p, 4).click();
+await p.locator('.presets button').nth(1).click();
+await p.locator('.presets button').nth(2).click();
+await snap(p, 'tools', { presets: p.locator('.presets'), custom: p.locator('.custom'), running: p.locator('.timer ul') });
 
-// 5d Einstellungen und Layout hinzufügen
-await tool(p, 'settings').click();
+// 5 Dialoge: Einstellungen, Layout hinzufügen, Tasten, Verbinden
+await p.locator(`header button[aria-label="${L.settings}"]`).click();
 await p.waitForTimeout(800);
-await snap(p, 'settings', { folder: p.locator('.dialog section').nth(0), touch: p.locator('.dialog section').nth(1), display: p.locator('.dialog section').nth(2) });
-await p.mouse.click(5, H - 5);
-await p.waitForTimeout(300);
-await p.locator('header select').first().selectOption('__add');
+await snap(p, 'settings', { folder: p.locator('.dialog section').nth(0), layouts: p.locator('.dialog section').nth(1), overlay: p.locator('.dialog section').nth(2) });
+await closeDialog(p);
+await card(p, 1).click();
 await p.waitForTimeout(600);
 await snap(p, 'library', { cards: p.locator('.dialog .cards'), code: p.locator('.dialog textarea') });
-await p.close();
-
-// 6 Tasten importieren
-p = await open();
-await p.waitForTimeout(4500);
-await tool(p, 'keys').click();
+await closeDialog(p);
+await card(p, 2).click();
 await p.locator('.dialog .primary').click();
 await snap(p, 'keys', { btn: p.locator('.dialog .primary'), result: p.locator('.dialog .result'), other: p.locator('.dialog .more summary') });
-await p.close();
-
-// 7 Verbinden
-p = await open();
-await p.waitForTimeout(4500);
-await tool(p, 'connect').click();
-await p.waitForTimeout(500);
-await snap(p, 'connect', { qr: p.locator('.dialog img').first(), fp: p.locator('.dialog .fp'), rotate: p.locator('.dialog .rotate button').first() });
-await p.close();
-
-// 8 Handy gestalten (am PC)
-p = await open(true, 1280, 800);
-await p.waitForTimeout(4500);
-await tool(p, 'phone').click();
-await p.locator('.designer .canvas').waitFor();
+await closeDialog(p);
+await card(p, 3).click();
 await p.waitForTimeout(600);
-await p.locator('.kit input').fill('shield');
+await p.locator('.dialog details summary').first().click().catch(() => {});
 await p.waitForTimeout(400);
-// Einen Knopf auswählen und ihm Symbol und Farblinie geben
-await p.locator('.canvas .item').nth(1).click();
-await p.locator('.icons button[aria-label="shield"]').click();
-await p.locator('.colors .sw').nth(1).click();
-await snap(p, 'designer', {
-  pages: p.locator('.top .pages'), grid: p.locator('.top .seg'), kit: p.locator('.kit .list'), blank: p.locator('.kit .blank'),
-  canvas: p.locator('.canvas'), item: p.locator('.canvas .item.sel'), handle: p.locator('.canvas .handle'),
-  label: p.locator('.inspect label'), icons: p.locator('.inspect .icons'), colors: p.locator('.inspect .colors'),
-  size: p.locator('.inspect .steps'), save: p.locator('.bottom .primary'),
-});
+await snap(p, 'connect', { qr: p.locator('.dialog img').first(), fp: p.locator('.dialog .fp'), rotate: p.locator('.dialog .rotate button').first(), cert: p.locator('.dialog details').first() });
 await p.close();
 
-// 9 Handy: quer, Menü und hochkant
+// 6 Handy und Tablet: nur Anzeige, unten rechts der Vollbild-Knopf
 async function phone(name, dev, act) {
   const ctx = await b.newContext({ ...dev, locale: DE ? 'de-DE' : 'en-US' });
   await ctx.addInitScript(() => localStorage.setItem('sc-welcomed', '1'));
@@ -203,11 +197,16 @@ async function phone(name, dev, act) {
   await q.goto(url);
   await q.waitForTimeout(4500);
   if (act) await act(q);
-  await snap(q, name, { menu: q.locator('.bar .menu'), dots: q.locator('.dots'), grid: q.locator('.stage .grid'), hdr: q.locator('header.open'), tools: q.locator('header.open .tools') });
+  await snap(q, name, { fs: q.locator('.bar .fs'), dots: q.locator('.dots'), grid: q.locator('.stage .grid'), power: q.locator('.powerpage'), dot: q.locator('.bar .link') });
   await ctx.close();
 }
-await phone('phone-land', devices['Pixel 7 landscape']);
-await phone('phone-menu', devices['Pixel 7 landscape'], async (q) => { await q.locator('.bar .menu').click(); await q.waitForTimeout(500); });
+await phone('phone-land', devices['Pixel 7 landscape'], async (q) => { await q.locator('.btn', { hasText: DE ? 'Fahrwerk' : 'Landing gear' }).first().click().catch(() => {}); });
+await phone('phone-power', devices['Pixel 7 landscape'], async (q) => {
+  await q.locator('.dots button').nth(1).click();
+  await q.waitForTimeout(3500);
+  await q.locator('.powerpage .pm').nth(0).click().catch(() => {});
+  await q.locator('.powerpage .pm').nth(4).click().catch(() => {});
+});
 await phone('phone-port', devices['Pixel 7']);
 
 writeFileSync(`${out}/boxes.json`, JSON.stringify(boxes, null, 1));
