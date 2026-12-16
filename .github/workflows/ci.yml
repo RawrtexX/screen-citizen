@@ -28,7 +28,9 @@ jobs:
       - name: Rust-Tests (Kern + Server)
         run: cargo test
 
+  # Windows-Minuten zählen bei privaten Repos doppelt: nur für main und auf Knopfdruck bauen.
   windows:
+    if: github.event_name != 'pull_request'
     runs-on: windows-latest
     needs: test
     steps:

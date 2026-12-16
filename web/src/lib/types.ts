@@ -57,5 +57,6 @@ export interface Info {
   version: string;
   backend: string;
   lanUrl: string | null;
+  tlsFingerprint: string | null;
   layoutsDir: string;
 }

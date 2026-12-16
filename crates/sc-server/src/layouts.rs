@@ -11,10 +11,15 @@ pub const BUNDLED: &[(&str, &str)] = &[
     ("mining.json", include_str!("../../../layouts/mining.json")),
 ];
 
-pub fn default_dir() -> PathBuf {
+/// Ordner für Schlüssel, Zertifikat und Layouts.
+pub fn data_dir() -> PathBuf {
     directories::ProjectDirs::from("", "", "Screen Citizen")
-        .map(|d| d.config_dir().join("layouts"))
-        .unwrap_or_else(|| PathBuf::from("layouts"))
+        .map(|d| d.config_dir().to_path_buf())
+        .unwrap_or_else(|| PathBuf::from("."))
+}
+
+pub fn default_dir() -> PathBuf {
+    data_dir().join("layouts")
 }
 
 /// Legt den Ordner an und kopiert die Beispiele hinein, wenn er noch leer ist.

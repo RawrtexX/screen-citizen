@@ -20,7 +20,8 @@ Touch-Monitor / Tablet / Handy ── Browser ── WebSocket ──► Screen 
   drückt sie über Windows `SendInput` (Scancodes), genau wie eine echte Tastatur.
 - Es wird **nichts** aus dem Spiel gelesen und nichts ins Spiel eingeschleust. Deshalb kennt das
   Panel den echten Zustand im Spiel nicht; Toggle-Knöpfe zeigen nur, was man gedrückt hat.
-- Geräte im WLAN brauchen einen Zugangsschlüssel, der im QR-Code steckt. Ohne ihn kann niemand Tasten auslösen.
+- Geräte im WLAN verbinden sich **verschlüsselt (TLS 1.3)** und brauchen einen 128-Bit-Zugangsschlüssel,
+  der im QR-Code steckt. Details: [SECURITY.md](SECURITY.md).
 
 ## Ausprobieren (Windows)
 
@@ -33,7 +34,9 @@ Fertige Dateien gibt es bei jedem Lauf unter **Actions → CI → Artefakt `scre
 
 1. `screen-citizen-server.exe` starten. Windows fragt nach der Firewall: **Private Netzwerke** erlauben.
 2. QR-Code aus der Konsole mit dem Handy scannen (gleiches WLAN).
-3. Star Citizen starten, ins Schiff setzen, auf dem Handy „Fahrwerk“ oder „Licht“ tippen.
+3. Der Browser warnt einmalig vor dem Zertifikat („nicht privat“), weil es vom eigenen PC stammt.
+   Fingerabdruck mit der Konsole vergleichen, dann „Erweitert → Weiter“.
+4. Star Citizen starten, ins Schiff setzen, auf dem Handy „Fahrwerk“ oder „Licht“ tippen.
 
 ### Test 2: Touch-Monitor am selben PC
 
@@ -57,7 +60,7 @@ Voraussetzungen: Rust (stable), Node.js 22.
 
 ```sh
 cd web && npm install && npm run build && cd ..
-cargo run -p sc-server -- --log-only     # Server, Tasten nur protokollieren
+cargo run -p sc-server -- --log-only     # Server, Tasten nur protokollieren (http://127.0.0.1:7877, https://…:7878)
 cd web && npm run dev                    # Oberfläche mit Hot-Reload (leitet an den Server weiter)
 cargo test && (cd web && npm test)       # Tests
 ```
