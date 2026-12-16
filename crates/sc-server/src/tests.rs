@@ -36,7 +36,7 @@ impl Drop for TestServer {
 
 async fn start_test_server(lan: bool) -> TestServer {
     let dir = std::env::temp_dir().join(format!("sc-srv-{}", security::random_token()));
-    let config = Config { port: 0, local_port: 0, layouts_dir: dir.join("layouts"), data_dir: dir.clone(), lan };
+    let config = Config { port: 0, local_port: 0, layouts_dir: dir.join("layouts"), data_dir: dir.clone(), lan, game_log: crate::GameLog::Off };
     let rec = Arc::new(Recorder::default());
     let running = start_with_token(config, rec.clone(), TokenStore::fixed(TOKEN)).await.unwrap();
     let base = format!("127.0.0.1:{}", running.local_addr.port());
@@ -120,6 +120,9 @@ async fn websocket_presses_keys_from_layout() {
     let rec = &srv.rec;
     let (mut ws, _) =
         tokio_tungstenite::connect_async(format!("ws://{}/ws?token={TOKEN}", srv.base)).await.unwrap();
+    // Zuerst meldet der Server das aktuelle Schiff (hier: keins).
+    let hello = ws.next().await.unwrap().unwrap().into_text().unwrap();
+    assert_eq!(hello.as_str(), r#"{"t":"ship","class":null}"#);
 
     // Tap: Fahrwerk (N = 0x31) wird gedrückt und wieder losgelassen.
     ws.send(TMsg::text(r#"{"t":"down","layout":"standard","button":"landing_gear"}"#)).await.unwrap();
@@ -149,6 +152,9 @@ async fn websocket_closes_after_token_rotation() {
     let srv = start_test_server(false).await;
     let (mut ws, _) =
         tokio_tungstenite::connect_async(format!("ws://{}/ws?token={TOKEN}", srv.base)).await.unwrap();
+    // Zuerst meldet der Server das aktuelle Schiff (hier: keins).
+    let hello = ws.next().await.unwrap().unwrap().into_text().unwrap();
+    assert_eq!(hello.as_str(), r#"{"t":"ship","class":null}"#);
     srv.running.rotate_token().unwrap();
     ws.send(TMsg::text(r#"{"t":"down","layout":"standard","button":"landing_gear"}"#)).await.unwrap();
     let msg = ws.next().await;

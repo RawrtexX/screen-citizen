@@ -17,6 +17,10 @@ pub struct Layout {
     pub description: String,
     #[serde(default)]
     pub theme: Theme,
+    /// Schiffe (Klassennamen wie `AEGS_Gladius`), für die dieses Layout gedacht ist.
+    /// Erkennt der Server eines davon in der Game.log, wechselt das Panel hierher.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub ships: Vec<String>,
     pub pages: Vec<Page>,
 }
 
@@ -86,6 +90,9 @@ pub struct PowerModule {
     /// Taste, die im Spiel die Verteilung zurücksetzt.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reset: Option<KeyCombo>,
+    /// Gesamt und Maxima automatisch aus den Schiffsdaten des erkannten Schiffs nehmen.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub auto: bool,
     pub components: Vec<PowerComponent>,
 }
 
@@ -178,6 +185,8 @@ pub enum LayoutError {
     NoPages,
     #[error("Power-Modul {0}: {1}")]
     Power(String, String),
+    #[error("ungültiger Schiffsname: {0}")]
+    Ship(String),
 }
 
 impl Layout {
@@ -191,6 +200,17 @@ impl Layout {
     pub fn validate(&self) -> Result<(), LayoutError> {
         if self.pages.is_empty() {
             return Err(LayoutError::NoPages);
+        }
+        if self.ships.len() > 32 {
+            return Err(LayoutError::Ship("höchstens 32 Schiffe pro Layout".into()));
+        }
+        for ship in &self.ships {
+            let ok = !ship.is_empty()
+                && ship.len() <= 64
+                && ship.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-');
+            if !ok {
+                return Err(LayoutError::Ship(ship.clone()));
+            }
         }
         let mut pages = HashSet::new();
         let mut buttons = HashSet::new();
@@ -359,5 +379,18 @@ mod tests {
     fn rejects_unknown_fields() {
         let json = MINIMAL.replace("\"label\": \"Fahrwerk\"", "\"lable\": \"Fahrwerk\"");
         assert!(Layout::from_json("t", &json).is_err());
+    }
+
+    #[test]
+    fn ships_and_auto_power_roundtrip() {
+        let json = r#"{"name":"G","ships":["AEGS_Gladius"],"pages":[{"id":"p","title":"P","groups":[
+            {"title":"E","power":{"total":16,"auto":true,"components":[{"id":"w","label":"","icon":"weapons","max":2}]}}]}]}"#;
+        let l = Layout::from_json("g", json).unwrap();
+        assert_eq!(l.ships, vec!["AEGS_Gladius"]);
+        assert!(l.pages[0].groups[0].power.as_ref().unwrap().auto);
+        let out = serde_json::to_string(&l).unwrap();
+        assert!(out.contains("\"auto\":true") && out.contains("AEGS_Gladius"));
+        let bad = json.replace("AEGS_Gladius", "../x");
+        assert!(matches!(Layout::from_json("g", &bad), Err(LayoutError::Ship(_))));
     }
 }

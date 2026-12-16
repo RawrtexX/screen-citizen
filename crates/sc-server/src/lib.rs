@@ -9,6 +9,7 @@
 //! Beide verlangen den Zugangsschlüssel. Details: SECURITY.md.
 
 mod layouts;
+pub mod gamelog;
 pub mod security;
 pub mod tls;
 mod ws;
@@ -45,12 +46,25 @@ pub struct Config {
     pub layouts_dir: PathBuf,
     /// Geräte im WLAN zulassen. Aus: nur dieser PC.
     pub lan: bool,
+    /// Wo die `Game.log` für die Schiffserkennung gesucht wird.
+    pub game_log: GameLog,
+}
+
+/// Quelle für die Schiffserkennung.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum GameLog {
+    /// Übliche Installationsorte durchsuchen.
+    Auto,
+    /// Genau diese Datei lesen.
+    Path(PathBuf),
+    /// Keine Schiffserkennung.
+    Off,
 }
 
 impl Config {
     pub fn new() -> Self {
         let data_dir = layouts::data_dir();
-        Config { port: 7878, local_port: 7877, layouts_dir: data_dir.join("layouts"), data_dir, lan: true }
+        Config { port: 7878, local_port: 7877, layouts_dir: data_dir.join("layouts"), data_dir, lan: true, game_log: GameLog::Auto }
     }
 }
 
@@ -70,6 +84,8 @@ pub(crate) struct AppState {
     pub lan_base: Option<String>,
     pub local_base: String,
     pub fingerprint: Option<String>,
+    /// Aktuelles Schiff aus der Game.log (Klassenname, z. B. `AEGS_Gladius`).
+    pub ship: tokio::sync::watch::Receiver<Option<String>>,
 }
 
 impl AppState {
@@ -148,6 +164,7 @@ pub async fn start_with_token(
         lan = Some((listener, addr, material, base));
     }
 
+    let (ship_tx, ship_rx) = tokio::sync::watch::channel(None);
     let state = Arc::new(AppState {
         backend,
         layouts_dir: config.layouts_dir.clone(),
@@ -157,6 +174,7 @@ pub async fn start_with_token(
         lan_base: lan.as_ref().and_then(|l| l.3.clone()),
         local_base: format!("http://127.0.0.1:{}", local_addr.port()),
         fingerprint: lan.as_ref().map(|l| l.2.fingerprint.clone()),
+        ship: ship_rx,
     });
     state.reload();
     let app = router(state.clone());
@@ -164,6 +182,18 @@ pub async fn start_with_token(
     let mut tasks = Vec::new();
     let local_app = app.clone().into_make_service_with_connect_info::<SocketAddr>();
     tasks.push(tokio::spawn(async move { axum::serve(local_listener, local_app).await }));
+
+    let candidates = match &config.game_log {
+        GameLog::Auto => Some(gamelog::default_candidates()),
+        GameLog::Path(p) => Some(vec![p.clone()]),
+        GameLog::Off => None,
+    };
+    if let Some(c) = candidates {
+        tasks.push(tokio::spawn(async move {
+            gamelog::watch_log(c, ship_tx, std::time::Duration::from_secs(1)).await;
+            Ok(())
+        }));
+    }
 
     let mut lan_addr = None;
     let mut fingerprint = None;
@@ -275,6 +305,7 @@ struct LayoutSummary {
     id: String,
     name: String,
     description: String,
+    ships: Vec<String>,
 }
 
 #[derive(Serialize)]
@@ -297,7 +328,7 @@ async fn list_layouts(State(state): State<Arc<AppState>>) -> Json<LayoutList> {
         .read()
         .unwrap()
         .values()
-        .map(|l| LayoutSummary { id: l.id.clone(), name: l.name.clone(), description: l.description.clone() })
+        .map(|l| LayoutSummary { id: l.id.clone(), name: l.name.clone(), description: l.description.clone(), ships: l.ships.clone() })
         .collect();
     Json(LayoutList {
         layouts,

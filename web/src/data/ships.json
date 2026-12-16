@@ -1,0 +1,4164 @@
+{
+ "source": "Star Citizen Wiki API (api.star-citizen.wiki)",
+ "gameVersion": "4.10.3-LIVE.13165946",
+ "ships": [
+  {
+   "class": "ORIG_100i",
+   "name": "100i",
+   "maker": "Origin Jumpworks",
+   "total": 14,
+   "max": {
+    "radar": 5,
+    "coolers": 4,
+    "shields": 2,
+    "weapons": 2,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ORIG_125a",
+   "name": "125a",
+   "maker": "Origin Jumpworks",
+   "total": 16,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 3,
+    "weapons": 2,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ORIG_135c",
+   "name": "135c",
+   "maker": "Origin Jumpworks",
+   "total": 15,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 3,
+    "weapons": 2,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ORIG_300i",
+   "name": "300i",
+   "maker": "Origin Jumpworks",
+   "total": 14,
+   "max": {
+    "radar": 4,
+    "coolers": 4,
+    "shields": 4,
+    "weapons": 2,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ORIG_315p",
+   "name": "315p",
+   "maker": "Origin Jumpworks",
+   "total": 13,
+   "max": {
+    "radar": 4,
+    "coolers": 2,
+    "shields": 2,
+    "weapons": 1,
+    "tractor": 2,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ORIG_325a",
+   "name": "325a",
+   "maker": "Origin Jumpworks",
+   "total": 16,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 6,
+    "weapons": 2,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ORIG_350r",
+   "name": "350r",
+   "maker": "Origin Jumpworks",
+   "total": 16,
+   "max": {
+    "radar": 2,
+    "coolers": 4,
+    "shields": 4,
+    "weapons": 4,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ORIG_400i",
+   "name": "400i",
+   "maker": "Origin Jumpworks",
+   "total": 24,
+   "max": {
+    "radar": 5,
+    "coolers": 8,
+    "shields": 4,
+    "weapons": 6,
+    "thrusters": 6,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "ORIG_600i",
+   "name": "600i",
+   "maker": "Origin Jumpworks",
+   "total": 24,
+   "max": {
+    "radar": 8,
+    "coolers": 8,
+    "shields": 10,
+    "weapons": 8,
+    "thrusters": 8,
+    "lifesupport": 3
+   }
+  },
+  {
+   "class": "ORIG_600i_BIS2951",
+   "name": "600i 2951 BIS",
+   "maker": "Origin Jumpworks",
+   "total": 24,
+   "max": {
+    "radar": 8,
+    "coolers": 8,
+    "shields": 10,
+    "weapons": 8,
+    "thrusters": 8,
+    "lifesupport": 3
+   }
+  },
+  {
+   "class": "ORIG_600i_Executive_Edition",
+   "name": "600i Executive Edition",
+   "maker": "Origin Jumpworks",
+   "total": 24,
+   "max": {
+    "radar": 8,
+    "coolers": 8,
+    "shields": 10,
+    "weapons": 8,
+    "thrusters": 8,
+    "lifesupport": 3
+   }
+  },
+  {
+   "class": "ORIG_600i_Touring",
+   "name": "600i Touring",
+   "maker": "Origin Jumpworks",
+   "total": 24,
+   "max": {
+    "radar": 8,
+    "coolers": 8,
+    "shields": 10,
+    "weapons": 8,
+    "thrusters": 8,
+    "lifesupport": 3
+   }
+  },
+  {
+   "class": "ORIG_85X",
+   "name": "85X Limited",
+   "maker": "Origin Jumpworks",
+   "total": 14,
+   "max": {
+    "radar": 2,
+    "coolers": 4,
+    "shields": 2,
+    "weapons": 2,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ORIG_890Jump",
+   "name": "890 Jump",
+   "maker": "Origin Jumpworks",
+   "total": 27,
+   "max": {
+    "radar": 8,
+    "coolers": 10,
+    "shields": 12,
+    "weapons": 10,
+    "thrusters": 10,
+    "lifesupport": 4
+   }
+  },
+  {
+   "class": "CRUS_Spirit_A1",
+   "name": "A1 Spirit",
+   "maker": "Crusader Industries",
+   "total": 20,
+   "max": {
+    "radar": 5,
+    "coolers": 4,
+    "shields": 4,
+    "weapons": 6,
+    "thrusters": 6,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "CRUS_Starlifter_A2",
+   "name": "A2 Hercules Starlifter",
+   "maker": "Crusader Industries",
+   "total": 30,
+   "max": {
+    "radar": 5,
+    "coolers": 10,
+    "shields": 10,
+    "weapons": 10,
+    "thrusters": 8,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "CRUS_Starlifter_A2_Collector_Military",
+   "name": "A2 Hercules Starlifter Wikelo War Special",
+   "maker": "Crusader Industries",
+   "total": 32,
+   "max": {
+    "radar": 5,
+    "coolers": 10,
+    "shields": 10,
+    "weapons": 10,
+    "thrusters": 8,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "RSI_Apollo_Medivac",
+   "name": "Apollo Medivac",
+   "maker": "Roberts Space Industries",
+   "total": 22,
+   "max": {
+    "radar": 6,
+    "coolers": 6,
+    "shields": 6,
+    "weapons": 2,
+    "thrusters": 4,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "RSI_Apollo_Triage",
+   "name": "Apollo Triage",
+   "maker": "Roberts Space Industries",
+   "total": 22,
+   "max": {
+    "radar": 6,
+    "coolers": 6,
+    "shields": 6,
+    "weapons": 4,
+    "thrusters": 4,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "RSI_Apollo_Triage_Collector_Stealth",
+   "name": "Apollo Triage Wikelo Sneak Special",
+   "maker": "Roberts Space Industries",
+   "total": 22,
+   "max": {
+    "radar": 6,
+    "coolers": 4,
+    "shields": 4,
+    "weapons": 4,
+    "thrusters": 4,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "CRUS_Starfighter_Inferno",
+   "name": "Ares Star Fighter Inferno",
+   "maker": "Crusader Industries",
+   "total": 24,
+   "max": {
+    "radar": 8,
+    "coolers": 12,
+    "shields": 8,
+    "weapons": 1,
+    "thrusters": 6,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "CRUS_Starfighter_Inferno_Collector_Military",
+   "name": "Ares Star Fighter Inferno Wikelo War Special",
+   "maker": "Crusader Industries",
+   "total": 24,
+   "max": {
+    "radar": 8,
+    "coolers": 12,
+    "shields": 8,
+    "weapons": 1,
+    "thrusters": 6,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "CRUS_Starfighter_Ion",
+   "name": "Ares Star Fighter Ion",
+   "maker": "Crusader Industries",
+   "total": 24,
+   "max": {
+    "radar": 8,
+    "coolers": 12,
+    "shields": 8,
+    "weapons": 3,
+    "thrusters": 6,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "CRUS_Starfighter_Ion_Collector_Stealth",
+   "name": "Ares Star Fighter Ion Wikelo Sneak Special",
+   "maker": "Crusader Industries",
+   "total": 22,
+   "max": {
+    "radar": 8,
+    "coolers": 6,
+    "shields": 4,
+    "weapons": 3,
+    "thrusters": 6,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ANVL_Arrow",
+   "name": "Arrow",
+   "maker": "Anvil Aerospace",
+   "total": 16,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 3,
+    "weapons": 3,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ANVL_Asgard",
+   "name": "Asgard",
+   "maker": "Anvil Aerospace",
+   "total": 24,
+   "max": {
+    "radar": 5,
+    "coolers": 12,
+    "shields": 8,
+    "weapons": 4,
+    "thrusters": 6,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "ANVL_Asgard_Collector_Military",
+   "name": "Asgard Wikelo War Special",
+   "maker": "Anvil Aerospace",
+   "total": 24,
+   "max": {
+    "radar": 5,
+    "coolers": 12,
+    "shields": 8,
+    "weapons": 4,
+    "thrusters": 6,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "RSI_Aurora_GS_CL",
+   "name": "Aurora Mk I CL",
+   "maker": "Roberts Space Industries",
+   "total": 15,
+   "max": {
+    "radar": 4,
+    "coolers": 6,
+    "shields": 6,
+    "weapons": 1,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "RSI_Aurora_GS_ES",
+   "name": "Aurora Mk I ES",
+   "maker": "Roberts Space Industries",
+   "total": 14,
+   "max": {
+    "radar": 4,
+    "coolers": 4,
+    "shields": 4,
+    "weapons": 1,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "RSI_Aurora_GS_LN",
+   "name": "Aurora Mk I LN",
+   "maker": "Roberts Space Industries",
+   "total": 16,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 6,
+    "weapons": 2,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "RSI_Aurora_GS_LX",
+   "name": "Aurora Mk I LX",
+   "maker": "Roberts Space Industries",
+   "total": 16,
+   "max": {
+    "radar": 2,
+    "coolers": 4,
+    "shields": 4,
+    "weapons": 1,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "RSI_Aurora_GS_MR",
+   "name": "Aurora Mk I MR",
+   "maker": "Roberts Space Industries",
+   "total": 15,
+   "max": {
+    "radar": 4,
+    "coolers": 6,
+    "shields": 6,
+    "weapons": 1,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "RSI_Aurora_GS_SE",
+   "name": "Aurora Mk I SE",
+   "maker": "Roberts Space Industries",
+   "total": 16,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 6,
+    "weapons": 2,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "RSI_Aurora_Mk2",
+   "name": "Aurora Mk II",
+   "maker": "Roberts Space Industries",
+   "total": 14,
+   "max": {
+    "radar": 4,
+    "coolers": 4,
+    "shields": 4,
+    "weapons": 3,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "AEGS_Avenger_Stalker_Display",
+   "name": "Avenger Stalker",
+   "maker": "Aegis Dynamics",
+   "total": 14,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 2,
+    "weapons": 3,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "AEGS_Avenger_Stalker",
+   "name": "Avenger Stalker",
+   "maker": "Aegis Dynamics",
+   "total": 14,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 2,
+    "weapons": 3,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "AEGS_Avenger_Titan",
+   "name": "Avenger Titan",
+   "maker": "Aegis Dynamics",
+   "total": 15,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 6,
+    "weapons": 3,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "AEGS_Avenger_Titan_Renegade",
+   "name": "Avenger Titan Renegade",
+   "maker": "Aegis Dynamics",
+   "total": 15,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 6,
+    "weapons": 3,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "AEGS_Avenger_Warlock",
+   "name": "Avenger Warlock",
+   "maker": "Aegis Dynamics",
+   "total": 16,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 2,
+    "weapons": 3,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "GLSN_Basher",
+   "name": "Basher",
+   "maker": "Grey's Market",
+   "total": 14,
+   "max": {
+    "radar": 4,
+    "coolers": 4,
+    "shields": 2,
+    "weapons": 4,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "VNCL_Blade",
+   "name": "Blade",
+   "maker": "Esperia",
+   "total": 16,
+   "max": {
+    "radar": 5,
+    "coolers": 4,
+    "shields": 6,
+    "weapons": 6,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "DRAK_Buccaneer",
+   "name": "Buccaneer",
+   "maker": "Drake Interplanetary",
+   "total": 17,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 2,
+    "weapons": 3,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "CRUS_Spirit_C1",
+   "name": "C1 Spirit",
+   "maker": "Crusader Industries",
+   "total": 20,
+   "max": {
+    "radar": 5,
+    "coolers": 4,
+    "shields": 4,
+    "weapons": 6,
+    "tractor": 2,
+    "thrusters": 6,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "CRUS_Spirit_C1_Civilian",
+   "name": "C1 Spirit Wikelo Special",
+   "maker": "Crusader Industries",
+   "total": 19,
+   "max": {
+    "radar": 5,
+    "coolers": 3,
+    "shields": 3,
+    "weapons": 6,
+    "tractor": 2,
+    "thrusters": 6,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "CRUS_Starlifter_C2",
+   "name": "C2 Hercules Starlifter",
+   "maker": "Crusader Industries",
+   "total": 30,
+   "max": {
+    "radar": 5,
+    "coolers": 10,
+    "shields": 10,
+    "weapons": 8,
+    "thrusters": 8,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "ANVL_C8_Pisces",
+   "name": "C8 Pisces",
+   "maker": "Anvil Aerospace",
+   "total": 16,
+   "max": {
+    "radar": 5,
+    "coolers": 3,
+    "shields": 1,
+    "weapons": 1,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ANVL_C8R_Pisces",
+   "name": "C8R Pisces Rescue",
+   "maker": "Anvil Aerospace",
+   "total": 16,
+   "max": {
+    "radar": 5,
+    "coolers": 3,
+    "shields": 1,
+    "weapons": 1,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ANVL_C8X_Pisces_Expedition",
+   "name": "C8X Pisces Expedition",
+   "maker": "Anvil Aerospace",
+   "total": 16,
+   "max": {
+    "radar": 5,
+    "coolers": 3,
+    "shields": 1,
+    "weapons": 3,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ANVL_Carrack_BIS2950",
+   "name": "Carrack",
+   "maker": "Anvil Aerospace",
+   "total": 30,
+   "max": {
+    "radar": 6,
+    "coolers": 10,
+    "shields": 10,
+    "weapons": 8,
+    "thrusters": 8,
+    "lifesupport": 3
+   }
+  },
+  {
+   "class": "ANVL_Carrack",
+   "name": "Carrack",
+   "maker": "Anvil Aerospace",
+   "total": 30,
+   "max": {
+    "radar": 6,
+    "coolers": 10,
+    "shields": 10,
+    "weapons": 8,
+    "thrusters": 8,
+    "lifesupport": 3
+   }
+  },
+  {
+   "class": "ANVL_Carrack_Expedition",
+   "name": "Carrack Expedition",
+   "maker": "Anvil Aerospace",
+   "total": 30,
+   "max": {
+    "radar": 6,
+    "coolers": 10,
+    "shields": 10,
+    "weapons": 8,
+    "thrusters": 8,
+    "lifesupport": 3
+   }
+  },
+  {
+   "class": "DRAK_Caterpillar",
+   "name": "Caterpillar",
+   "maker": "Drake Interplanetary",
+   "total": 23,
+   "max": {
+    "radar": 5,
+    "coolers": 10,
+    "shields": 10,
+    "weapons": 4,
+    "tractor": 2,
+    "thrusters": 8,
+    "lifesupport": 3
+   }
+  },
+  {
+   "class": "DRAK_Caterpillar_Boarded_ShatteredBlade",
+   "name": "Caterpillar",
+   "maker": "Drake Interplanetary",
+   "total": 23,
+   "max": {
+    "radar": 5,
+    "coolers": 10,
+    "shields": 10,
+    "weapons": 4,
+    "tractor": 2,
+    "thrusters": 8,
+    "lifesupport": 3
+   }
+  },
+  {
+   "class": "DRAK_Caterpillar_Pirate",
+   "name": "Caterpillar Pirate",
+   "maker": "Drake Interplanetary",
+   "total": 23,
+   "max": {
+    "radar": 5,
+    "coolers": 10,
+    "shields": 10,
+    "weapons": 4,
+    "tractor": 2,
+    "thrusters": 8,
+    "lifesupport": 3
+   }
+  },
+  {
+   "class": "DRAK_Clipper",
+   "name": "Clipper",
+   "maker": "Drake Interplanetary",
+   "total": 16,
+   "max": {
+    "radar": 4,
+    "coolers": 2,
+    "shields": 4,
+    "weapons": 4,
+    "thrusters": 6,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "DRAK_Clipper_Collector_Military",
+   "name": "Clipper Wikelo War Special",
+   "maker": "Drake Interplanetary",
+   "total": 18,
+   "max": {
+    "radar": 4,
+    "coolers": 3,
+    "shields": 6,
+    "weapons": 4,
+    "thrusters": 6,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "DRAK_Command_Module",
+   "name": "Command Module",
+   "maker": "Drake Interplanetary",
+   "total": 15,
+   "max": {
+    "radar": 3,
+    "coolers": 3,
+    "shields": 3,
+    "weapons": 4,
+    "tractor": 2,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "RSI_Constellation_Andromeda_GS",
+   "name": "Constellation Mk IV Andromeda",
+   "maker": "Roberts Space Industries",
+   "total": 22,
+   "max": {
+    "radar": 6,
+    "coolers": 6,
+    "shields": 4,
+    "weapons": 8,
+    "thrusters": 6,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "RSI_Constellation_Andromeda_GS_Display",
+   "name": "Constellation Mk IV Andromeda",
+   "maker": "Roberts Space Industries",
+   "total": 22,
+   "max": {
+    "radar": 6,
+    "coolers": 6,
+    "shields": 4,
+    "weapons": 8,
+    "thrusters": 6,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "RSI_Constellation_Aquila_GS",
+   "name": "Constellation Mk IV Aquila",
+   "maker": "Roberts Space Industries",
+   "total": 22,
+   "max": {
+    "radar": 6,
+    "coolers": 6,
+    "shields": 4,
+    "weapons": 8,
+    "thrusters": 6,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "RSI_Constellation_Phoenix_GS",
+   "name": "Constellation Mk IV Phoenix",
+   "maker": "Roberts Space Industries",
+   "total": 22,
+   "max": {
+    "radar": 6,
+    "coolers": 6,
+    "shields": 4,
+    "weapons": 8,
+    "thrusters": 6,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "RSI_Constellation_Phoenix",
+   "name": "Constellation Mk IV Phoenix",
+   "maker": "Roberts Space Industries",
+   "total": 22,
+   "max": {
+    "radar": 6,
+    "coolers": 6,
+    "shields": 4,
+    "weapons": 8,
+    "thrusters": 6,
+    "lifesupport": 3
+   }
+  },
+  {
+   "class": "RSI_Constellation_Taurus_GS",
+   "name": "Constellation Mk IV Taurus",
+   "maker": "Roberts Space Industries",
+   "total": 24,
+   "max": {
+    "radar": 5,
+    "coolers": 8,
+    "shields": 5,
+    "weapons": 7,
+    "tractor": 2,
+    "thrusters": 6,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "RSI_Constellation_Taurus",
+   "name": "Constellation Mk IV Taurus",
+   "maker": "Roberts Space Industries",
+   "total": 24,
+   "max": {
+    "radar": 5,
+    "coolers": 8,
+    "shields": 5,
+    "weapons": 7,
+    "tractor": 2,
+    "thrusters": 6,
+    "lifesupport": 3
+   }
+  },
+  {
+   "class": "RSI_Constellation_Taurus_GS_Military",
+   "name": "Constellation Mk IV Taurus Wikelo War Special",
+   "maker": "Roberts Space Industries",
+   "total": 26,
+   "max": {
+    "radar": 5,
+    "coolers": 8,
+    "shields": 5,
+    "weapons": 7,
+    "tractor": 2,
+    "thrusters": 6,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "RSI_Constellation_Mk5_Centaurus",
+   "name": "Constellation Mk V Centaurus",
+   "maker": "Roberts Space Industries",
+   "total": 24,
+   "max": {
+    "radar": 8,
+    "coolers": 8,
+    "shields": 8,
+    "weapons": 4,
+    "thrusters": 6,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "RSI_Constellation_Mk5_Centaurus_Display",
+   "name": "Constellation Mk V Centaurus",
+   "maker": "Roberts Space Industries",
+   "total": 24,
+   "max": {
+    "radar": 8,
+    "coolers": 8,
+    "shields": 8,
+    "weapons": 4,
+    "thrusters": 6,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "DRAK_Corsair",
+   "name": "Corsair",
+   "maker": "Drake Interplanetary",
+   "total": 22,
+   "max": {
+    "radar": 6,
+    "coolers": 6,
+    "shields": 4,
+    "weapons": 10,
+    "thrusters": 6,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "DRAK_Corsair_Exec_StealthIndustrial",
+   "name": "Corsair PYAM Exec",
+   "maker": "Drake Interplanetary",
+   "total": 22,
+   "max": {
+    "radar": 6,
+    "coolers": 4,
+    "shields": 5,
+    "weapons": 10,
+    "thrusters": 6,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "DRAK_Corsair_Exec_Military",
+   "name": "Corsair PYAM Exec",
+   "maker": "Drake Interplanetary",
+   "total": 24,
+   "max": {
+    "radar": 6,
+    "coolers": 8,
+    "shields": 5,
+    "weapons": 10,
+    "thrusters": 6,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "ARGO_CSV_Cargo",
+   "name": "CSV-SM",
+   "maker": "Argo Astronautics",
+   "total": 10,
+   "max": {
+    "radar": 2,
+    "coolers": 1,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "DRAK_Cutlass_Black",
+   "name": "Cutlass Black",
+   "maker": "Drake Interplanetary",
+   "total": 18,
+   "max": {
+    "radar": 6,
+    "coolers": 6,
+    "shields": 3,
+    "weapons": 5,
+    "tractor": 1,
+    "thrusters": 6,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "DRAK_Cutlass_Black_BIS2950",
+   "name": "Cutlass Black",
+   "maker": "Drake Interplanetary",
+   "total": 18,
+   "max": {
+    "radar": 6,
+    "coolers": 6,
+    "shields": 3,
+    "weapons": 5,
+    "tractor": 1,
+    "thrusters": 6,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "DRAK_Cutlass_Black_Exec_Stealth",
+   "name": "Cutlass Black PYAM Exec",
+   "maker": "Drake Interplanetary",
+   "total": 18,
+   "max": {
+    "radar": 6,
+    "coolers": 4,
+    "shields": 2,
+    "weapons": 5,
+    "tractor": 1,
+    "thrusters": 6,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "DRAK_Cutlass_Black_Exec_Military",
+   "name": "Cutlass Black PYAM Exec",
+   "maker": "Drake Interplanetary",
+   "total": 20,
+   "max": {
+    "radar": 6,
+    "coolers": 8,
+    "shields": 4,
+    "weapons": 5,
+    "tractor": 1,
+    "thrusters": 6,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "DRAK_Cutlass_Blue",
+   "name": "Cutlass Blue",
+   "maker": "Drake Interplanetary",
+   "total": 20,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 4,
+    "weapons": 4,
+    "thrusters": 6,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "DRAK_Cutlass_Blue_BIS2950",
+   "name": "Cutlass Blue",
+   "maker": "Drake Interplanetary",
+   "total": 20,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 4,
+    "weapons": 4,
+    "thrusters": 6,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "DRAK_Cutlass_Red",
+   "name": "Cutlass Red",
+   "maker": "Drake Interplanetary",
+   "total": 19,
+   "max": {
+    "radar": 5,
+    "coolers": 8,
+    "shields": 4,
+    "weapons": 3,
+    "thrusters": 6,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "DRAK_Cutlass_Red_BIS2950",
+   "name": "Cutlass Red",
+   "maker": "Drake Interplanetary",
+   "total": 19,
+   "max": {
+    "radar": 5,
+    "coolers": 8,
+    "shields": 4,
+    "weapons": 3,
+    "thrusters": 6,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "DRAK_Cutlass_Steel",
+   "name": "Cutlass Steel",
+   "maker": "Drake Interplanetary",
+   "total": 20,
+   "max": {
+    "radar": 5,
+    "coolers": 8,
+    "shields": 4,
+    "weapons": 6,
+    "thrusters": 6,
+    "lifesupport": 4
+   }
+  },
+  {
+   "class": "DRAK_Cutter",
+   "name": "Cutter",
+   "maker": "Drake Interplanetary",
+   "total": 14,
+   "max": {
+    "radar": 5,
+    "coolers": 2,
+    "shields": 2,
+    "weapons": 2,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "DRAK_Cutter_Rambler",
+   "name": "Cutter Rambler",
+   "maker": "Drake Interplanetary",
+   "total": 14,
+   "max": {
+    "radar": 5,
+    "coolers": 2,
+    "shields": 2,
+    "weapons": 2,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "DRAK_Cutter_Scout",
+   "name": "Cutter Scout",
+   "maker": "Drake Interplanetary",
+   "total": 20,
+   "max": {
+    "radar": 5,
+    "coolers": 4,
+    "shields": 2,
+    "weapons": 2,
+    "thrusters": 6,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "TMBL_Cyclone",
+   "name": "Cyclone",
+   "maker": "Tumbril Land Systems",
+   "total": 10,
+   "max": {
+    "radar": 3,
+    "coolers": 1
+   }
+  },
+  {
+   "class": "TMBL_Cyclone_AA",
+   "name": "Cyclone AA",
+   "maker": "Tumbril Land Systems",
+   "total": 10,
+   "max": {
+    "radar": 3,
+    "coolers": 1
+   }
+  },
+  {
+   "class": "TMBL_Cyclone_MT",
+   "name": "Cyclone MT",
+   "maker": "Tumbril Land Systems",
+   "total": 10,
+   "max": {
+    "radar": 3,
+    "coolers": 1,
+    "weapons": 1
+   }
+  },
+  {
+   "class": "TMBL_Cyclone_RC",
+   "name": "Cyclone RC",
+   "maker": "Tumbril Land Systems",
+   "total": 10,
+   "max": {
+    "radar": 3,
+    "coolers": 1
+   }
+  },
+  {
+   "class": "TMBL_Cyclone_RN",
+   "name": "Cyclone RN",
+   "maker": "Tumbril Land Systems",
+   "total": 10,
+   "max": {
+    "radar": 3,
+    "coolers": 1
+   }
+  },
+  {
+   "class": "TMBL_Cyclone_TR",
+   "name": "Cyclone TR",
+   "maker": "Tumbril Land Systems",
+   "total": 10,
+   "max": {
+    "radar": 3,
+    "coolers": 1,
+    "weapons": 1
+   }
+  },
+  {
+   "class": "BANU_Defender",
+   "name": "Defender",
+   "maker": "Banu Souli",
+   "total": 16,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 4,
+    "weapons": 6,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "DRAK_Dragonfly",
+   "name": "Dragonfly",
+   "maker": "Drake Interplanetary",
+   "total": 10,
+   "max": {
+    "radar": 2,
+    "coolers": 1,
+    "weapons": 1,
+    "thrusters": 2
+   }
+  },
+  {
+   "class": "DRAK_Dragonfly_Pink",
+   "name": "Dragonfly Star Kitten",
+   "maker": "Drake Interplanetary",
+   "total": 10,
+   "max": {
+    "radar": 2,
+    "coolers": 1,
+    "weapons": 1,
+    "thrusters": 2
+   }
+  },
+  {
+   "class": "DRAK_Dragonfly_Yellow",
+   "name": "Dragonfly Yellowjacket",
+   "maker": "Drake Interplanetary",
+   "total": 10,
+   "max": {
+    "radar": 2,
+    "coolers": 1,
+    "weapons": 1,
+    "thrusters": 2
+   }
+  },
+  {
+   "class": "AEGS_Eclipse",
+   "name": "Eclipse",
+   "maker": "Aegis Dynamics",
+   "total": 13,
+   "max": {
+    "radar": 5,
+    "coolers": 2,
+    "shields": 2,
+    "weapons": 2,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "AEGS_Eclipse_BIS2950",
+   "name": "Eclipse",
+   "maker": "Aegis Dynamics",
+   "total": 13,
+   "max": {
+    "radar": 5,
+    "coolers": 2,
+    "shields": 2,
+    "weapons": 2,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ANVL_Hornet_F7_Mk2_Collector_Mod",
+   "name": "F7 Hornet Mk Wikelo",
+   "maker": "Anvil Aerospace",
+   "total": 21,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 6,
+    "weapons": 4,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ANVL_Hornet_F7A_Mk1",
+   "name": "F7A Hornet Mk I",
+   "maker": "Anvil Aerospace",
+   "total": 20,
+   "max": {
+    "radar": 5,
+    "coolers": 4,
+    "shields": 4,
+    "weapons": 4,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ANVL_Hornet_F7A_Mk2",
+   "name": "F7A Hornet Mk II",
+   "maker": "Anvil Aerospace",
+   "total": 20,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 6,
+    "weapons": 6,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ANVL_Hornet_F7C",
+   "name": "F7C Hornet Mk I",
+   "maker": "Anvil Aerospace",
+   "total": 14,
+   "max": {
+    "radar": 5,
+    "coolers": 4,
+    "shields": 4,
+    "weapons": 2,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ANVL_Hornet_F7C_Mk2",
+   "name": "F7C Hornet Mk II",
+   "maker": "Anvil Aerospace",
+   "total": 18,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 6,
+    "weapons": 1,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ANVL_Hornet_F7C_Wildfire",
+   "name": "F7C Hornet Wildfire Mk I",
+   "maker": "Anvil Aerospace",
+   "total": 15,
+   "max": {
+    "radar": 5,
+    "coolers": 4,
+    "shields": 4,
+    "weapons": 1,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ANVL_Hornet_F7CM_Heartseeker",
+   "name": "F7C-M Hornet Heartseeker Mk I",
+   "maker": "Anvil Aerospace",
+   "total": 16,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 6,
+    "weapons": 3,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ANVL_Hornet_F7CM_Mk2_Heartseeker",
+   "name": "F7C-M Hornet Heartseeker Mk II",
+   "maker": "Anvil Aerospace",
+   "total": 20,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 6,
+    "weapons": 3,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ANVL_Hornet_F7CM",
+   "name": "F7C-M Super Hornet Mk I",
+   "maker": "Anvil Aerospace",
+   "total": 16,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 6,
+    "weapons": 3,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ANVL_Hornet_F7CM_Mk2",
+   "name": "F7C-M Super Hornet Mk II",
+   "maker": "Anvil Aerospace",
+   "total": 20,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 6,
+    "weapons": 4,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ANVL_Hornet_F7CR",
+   "name": "F7C-R Hornet Tracker Mk I",
+   "maker": "Anvil Aerospace",
+   "total": 16,
+   "max": {
+    "radar": 5,
+    "coolers": 4,
+    "shields": 4,
+    "weapons": 2,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ANVL_Hornet_F7CR_Mk2",
+   "name": "F7C-R Hornet Tracker Mk II",
+   "maker": "Anvil Aerospace",
+   "total": 18,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 6,
+    "weapons": 1,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ANVL_Hornet_F7CS",
+   "name": "F7C-S Hornet Ghost Mk I",
+   "maker": "Anvil Aerospace",
+   "total": 14,
+   "max": {
+    "radar": 5,
+    "coolers": 2,
+    "shields": 2,
+    "weapons": 3,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ANVL_Hornet_F7CS_Mk2",
+   "name": "F7C-S Hornet Ghost Mk II",
+   "maker": "Anvil Aerospace",
+   "total": 16,
+   "max": {
+    "radar": 5,
+    "coolers": 2,
+    "shields": 2,
+    "weapons": 1,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ANVL_Lightning_F8",
+   "name": "F8A Lightning",
+   "maker": "Anvil Aerospace",
+   "total": 20,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 4,
+    "weapons": 6,
+    "thrusters": 6,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ANVL_Lightning_F8C",
+   "name": "F8C Lightning",
+   "maker": "Anvil Aerospace",
+   "total": 20,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 4,
+    "weapons": 4,
+    "thrusters": 6,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ANVL_Lightning_F8C_Plat",
+   "name": "F8C Lightning",
+   "maker": "Anvil Aerospace",
+   "total": 20,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 4,
+    "weapons": 4,
+    "thrusters": 6,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ANVL_Lightning_F8C_Exec",
+   "name": "F8C Lightning Executive Edition",
+   "maker": "Anvil Aerospace",
+   "total": 20,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 4,
+    "weapons": 4,
+    "thrusters": 6,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ANVL_Lightning_F8C_Exec_Military",
+   "name": "F8C Lightning PYAM Exec",
+   "maker": "Anvil Aerospace",
+   "total": 20,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 8,
+    "weapons": 6,
+    "thrusters": 6,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ANVL_Lightning_F8C_Exec_Stealth",
+   "name": "F8C Lightning PYAM Exec",
+   "maker": "Anvil Aerospace",
+   "total": 18,
+   "max": {
+    "radar": 5,
+    "coolers": 2,
+    "shields": 4,
+    "weapons": 6,
+    "thrusters": 6,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ANVL_Lightning_F8C_Collector_Stealth",
+   "name": "F8C Lightning Wikelo Sneak Special",
+   "maker": "Anvil Aerospace",
+   "total": 18,
+   "max": {
+    "radar": 5,
+    "coolers": 2,
+    "shields": 4,
+    "weapons": 4,
+    "thrusters": 6,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ANVL_Lightning_F8C_Collector_Military",
+   "name": "F8C Lightning Wikelo War Special",
+   "maker": "Anvil Aerospace",
+   "total": 20,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 8,
+    "weapons": 4,
+    "thrusters": 6,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "MISC_Fury",
+   "name": "Fury",
+   "maker": "Mirai",
+   "total": 15,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 1,
+    "weapons": 3,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "MISC_Fury_LX",
+   "name": "Fury LX",
+   "maker": "Mirai",
+   "total": 15,
+   "max": {
+    "radar": 5,
+    "coolers": 4,
+    "shields": 2,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "MISC_Fury_Miru",
+   "name": "Fury MX",
+   "maker": "Mirai",
+   "total": 15,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 1,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "RSI_Galaxy_TEMP_Cargo",
+   "name": "Galaxy",
+   "maker": "Roberts Space Industries",
+   "total": 28,
+   "max": {
+    "radar": 8,
+    "coolers": 8,
+    "shields": 8,
+    "weapons": 4,
+    "tractor": 4,
+    "thrusters": 10,
+    "lifesupport": 3
+   }
+  },
+  {
+   "class": "RSI_Galaxy",
+   "name": "Galaxy",
+   "maker": "Roberts Space Industries",
+   "total": 28,
+   "max": {
+    "radar": 8,
+    "coolers": 8,
+    "shields": 8,
+    "weapons": 4,
+    "thrusters": 10,
+    "lifesupport": 3
+   }
+  },
+  {
+   "class": "RSI_Galaxy_TEMP_Medical",
+   "name": "Galaxy",
+   "maker": "Roberts Space Industries",
+   "total": 28,
+   "max": {
+    "radar": 8,
+    "coolers": 8,
+    "shields": 8,
+    "weapons": 4,
+    "thrusters": 10,
+    "lifesupport": 3
+   }
+  },
+  {
+   "class": "ANVL_Gladiator",
+   "name": "Gladiator",
+   "maker": "Anvil Aerospace",
+   "total": 20,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 4,
+    "weapons": 4,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "AEGS_Gladius",
+   "name": "Gladius",
+   "maker": "Aegis Dynamics",
+   "total": 16,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 6,
+    "weapons": 2,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "AEGS_Gladius_PIR",
+   "name": "Gladius Pirate",
+   "maker": "Aegis Dynamics",
+   "total": 16,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 6,
+    "weapons": 2,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "AEGS_Gladius_Valiant",
+   "name": "Gladius Valiant",
+   "maker": "Aegis Dynamics",
+   "total": 16,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 6,
+    "weapons": 4,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "VNCL_Glaive",
+   "name": "Glaive",
+   "maker": "Esperia",
+   "total": 16,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 6,
+    "weapons": 6,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "DRAK_Golem",
+   "name": "Golem",
+   "maker": "Drake Interplanetary",
+   "total": 15,
+   "max": {
+    "radar": 3,
+    "coolers": 3,
+    "shields": 3,
+    "weapons": 1,
+    "mining": 1,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "DRAK_Golem_BTALA",
+   "name": "Golem Alliance",
+   "maker": "Drake Interplanetary",
+   "total": 16,
+   "max": {
+    "radar": 3,
+    "coolers": 3,
+    "shields": 3,
+    "weapons": 1,
+    "mining": 1,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "DRAK_Golem_OX",
+   "name": "Golem OX",
+   "maker": "Drake Interplanetary",
+   "total": 15,
+   "max": {
+    "radar": 3,
+    "coolers": 3,
+    "shields": 3,
+    "weapons": 1,
+    "tractor": 1,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "DRAK_Golem_Collector_Indust",
+   "name": "Golem Wikelo Work Special",
+   "maker": "Drake Interplanetary",
+   "total": 15,
+   "max": {
+    "radar": 3,
+    "coolers": 3,
+    "shields": 3,
+    "weapons": 2,
+    "mining": 1,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "MRAI_Guardian",
+   "name": "Guardian",
+   "maker": "Mirai",
+   "total": 18,
+   "max": {
+    "radar": 8,
+    "coolers": 4,
+    "shields": 4,
+    "weapons": 4,
+    "thrusters": 10,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "MRAI_Guardian_MX",
+   "name": "Guardian MX",
+   "maker": "Mirai",
+   "total": 20,
+   "max": {
+    "radar": 8,
+    "coolers": 7,
+    "shields": 8,
+    "weapons": 4,
+    "thrusters": 10,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "MRAI_Guardian_MX_Collector_Military",
+   "name": "Guardian MX Wikelo War Special",
+   "maker": "Mirai",
+   "total": 20,
+   "max": {
+    "radar": 8,
+    "coolers": 7,
+    "shields": 8,
+    "weapons": 4,
+    "thrusters": 10,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "MRAI_Guardian_QI",
+   "name": "Guardian QI",
+   "maker": "Mirai",
+   "total": 18,
+   "max": {
+    "radar": 8,
+    "coolers": 4,
+    "shields": 4,
+    "weapons": 4,
+    "thrusters": 10,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "MRAI_Guardian_QI_Collector_Indust",
+   "name": "Guardian QI Wikelo Special",
+   "maker": "Mirai",
+   "total": 18,
+   "max": {
+    "radar": 8,
+    "coolers": 3,
+    "shields": 3,
+    "weapons": 4,
+    "thrusters": 10,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "MRAI_Guardian_Military",
+   "name": "Guardian Wikelo War Special",
+   "maker": "Mirai",
+   "total": 20,
+   "max": {
+    "radar": 8,
+    "coolers": 3,
+    "shields": 4,
+    "weapons": 4,
+    "thrusters": 10,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "AEGS_Hammerhead_GS",
+   "name": "Hammerhead",
+   "maker": "Aegis Dynamics",
+   "total": 30,
+   "max": {
+    "radar": 10,
+    "coolers": 10,
+    "shields": 10,
+    "weapons": 10,
+    "thrusters": 8,
+    "lifesupport": 3
+   }
+  },
+  {
+   "class": "ANVL_Hawk",
+   "name": "Hawk",
+   "maker": "Anvil Aerospace",
+   "total": 16,
+   "max": {
+    "radar": 4,
+    "coolers": 6,
+    "shields": 6,
+    "weapons": 4,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "DRAK_Herald",
+   "name": "Herald",
+   "maker": "Drake Interplanetary",
+   "total": 14,
+   "max": {
+    "radar": 4,
+    "coolers": 2,
+    "shields": 2,
+    "weapons": 2,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "RSI_Hermes",
+   "name": "Hermes",
+   "maker": "Roberts Space Industries",
+   "total": 22,
+   "max": {
+    "radar": 6,
+    "coolers": 6,
+    "shields": 6,
+    "weapons": 4,
+    "tractor": 2,
+    "thrusters": 4,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "ANVL_Ballista",
+   "name": "HM6 Ballista",
+   "maker": "Anvil Aerospace",
+   "total": 10,
+   "max": {
+    "radar": 3,
+    "coolers": 1,
+    "weapons": 1
+   }
+  },
+  {
+   "class": "ANVL_Ballista_Dunestalker",
+   "name": "HM6 Ballista Dunestalker",
+   "maker": "Anvil Aerospace",
+   "total": 10,
+   "max": {
+    "radar": 3,
+    "coolers": 1,
+    "weapons": 1
+   }
+  },
+  {
+   "class": "ANVL_Ballista_Snowblind",
+   "name": "HM6 Ballista Snowblind",
+   "maker": "Anvil Aerospace",
+   "total": 10,
+   "max": {
+    "radar": 3,
+    "coolers": 1,
+    "weapons": 1
+   }
+  },
+  {
+   "class": "ANVL_Centurion",
+   "name": "HM6 Centurion",
+   "maker": "Anvil Aerospace",
+   "total": 15,
+   "max": {
+    "radar": 3,
+    "coolers": 5,
+    "weapons": 5,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ANVL_Spartan",
+   "name": "HM6 Spartan",
+   "maker": "Anvil Aerospace",
+   "total": 11,
+   "max": {
+    "radar": 3,
+    "coolers": 1,
+    "weapons": 1
+   }
+  },
+  {
+   "class": "ANVL_Hornet_F7A_Mk2_Exec_Military",
+   "name": "Hornet F7A Mk II PYAM Exec",
+   "maker": "Anvil Aerospace",
+   "total": 20,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 6,
+    "weapons": 4,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ANVL_Hornet_F7A_Mk2_Exec_Stealth",
+   "name": "Hornet F7A Mk II PYAM Exec",
+   "maker": "Anvil Aerospace",
+   "total": 18,
+   "max": {
+    "radar": 5,
+    "coolers": 2,
+    "shields": 2,
+    "weapons": 4,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "CNOU_HoverQuad",
+   "name": "HoverQuad",
+   "maker": "Consolidated Outland",
+   "total": 10,
+   "max": {
+    "radar": 2,
+    "coolers": 1,
+    "thrusters": 2
+   }
+  },
+  {
+   "class": "ANVL_Hurricane",
+   "name": "Hurricane",
+   "maker": "Anvil Aerospace",
+   "total": 18,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 4,
+    "weapons": 6,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "GAMA_Hyun",
+   "name": "Hyun",
+   "maker": "Gatac Manufacture",
+   "total": 19,
+   "max": {
+    "radar": 6,
+    "coolers": 8,
+    "shields": 8,
+    "weapons": 3,
+    "salvage": 2,
+    "mining": 1,
+    "thrusters": 4,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "AEGS_Idris_M",
+   "name": "Idris-M",
+   "maker": "Aegis Dynamics",
+   "total": 38,
+   "max": {
+    "radar": 10,
+    "coolers": 12,
+    "shields": 12,
+    "weapons": 10,
+    "thrusters": 10,
+    "lifesupport": 5
+   }
+  },
+  {
+   "class": "AEGS_Idris_P",
+   "name": "Idris-P",
+   "maker": "Aegis Dynamics",
+   "total": 38,
+   "max": {
+    "radar": 10,
+    "coolers": 12,
+    "shields": 12,
+    "weapons": 10,
+    "thrusters": 10,
+    "lifesupport": 5
+   }
+  },
+  {
+   "class": "AEGS_Idris_P_FW_25",
+   "name": "Idris-P",
+   "maker": "Aegis Dynamics",
+   "total": 38,
+   "max": {
+    "radar": 10,
+    "coolers": 12,
+    "shields": 12,
+    "weapons": 10,
+    "thrusters": 10,
+    "lifesupport": 5
+   }
+  },
+  {
+   "class": "AEGS_Idris_P_TSG",
+   "name": "Idris-P",
+   "maker": "Aegis Dynamics",
+   "total": 38,
+   "max": {
+    "radar": 10,
+    "coolers": 12,
+    "shields": 12,
+    "weapons": 10,
+    "thrusters": 10,
+    "lifesupport": 5
+   }
+  },
+  {
+   "class": "AEGS_Idris_P_Collector_Military",
+   "name": "Idris-P Wikelo War Special",
+   "maker": "Aegis Dynamics",
+   "total": 38,
+   "max": {
+    "radar": 10,
+    "coolers": 12,
+    "shields": 12,
+    "weapons": 10,
+    "thrusters": 10,
+    "lifesupport": 5
+   }
+  },
+  {
+   "class": "CRUS_Intrepid",
+   "name": "Intrepid",
+   "maker": "Crusader Industries",
+   "total": 14,
+   "max": {
+    "radar": 5,
+    "coolers": 2,
+    "shields": 2,
+    "weapons": 1,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "CRUS_Intrepid_Collector_Indust",
+   "name": "Intrepid Wikelo Work Special",
+   "maker": "Crusader Industries",
+   "total": 15,
+   "max": {
+    "radar": 5,
+    "coolers": 3,
+    "shields": 3,
+    "weapons": 1,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "DRAK_Ironclad",
+   "name": "Ironclad",
+   "maker": "Drake Interplanetary",
+   "total": 30,
+   "max": {
+    "radar": 6,
+    "coolers": 15,
+    "shields": 10,
+    "weapons": 1,
+    "tractor": 6,
+    "thrusters": 8,
+    "lifesupport": 3
+   }
+  },
+  {
+   "class": "DRAK_Ironclad_Assault",
+   "name": "Ironclad Assault",
+   "maker": "Drake Interplanetary",
+   "total": 30,
+   "max": {
+    "radar": 6,
+    "coolers": 15,
+    "shields": 10,
+    "weapons": 3,
+    "thrusters": 8,
+    "lifesupport": 3
+   }
+  },
+  {
+   "class": "AEGS_Javelin",
+   "name": "Javelin",
+   "maker": "Aegis Dynamics",
+   "total": 76,
+   "max": {
+    "radar": 6,
+    "coolers": 24,
+    "shields": 12,
+    "weapons": 10,
+    "thrusters": 10
+   }
+  },
+  {
+   "class": "XIAN_Scout",
+   "name": "Khartu-al",
+   "maker": "Aopoa",
+   "total": 16,
+   "max": {
+    "radar": 4,
+    "coolers": 6,
+    "shields": 6,
+    "weapons": 2,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "KRIG_L21_Wolf",
+   "name": "L-21 Wolf",
+   "maker": "Kruger Intergalactic",
+   "total": 14,
+   "max": {
+    "radar": 5,
+    "coolers": 4,
+    "shields": 4,
+    "weapons": 1,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "KRIG_L21_Wolf_Collector_Stealth",
+   "name": "L-21 Wolf Wikelo Sneak Special",
+   "maker": "Kruger Intergalactic",
+   "total": 13,
+   "max": {
+    "radar": 5,
+    "coolers": 2,
+    "shields": 2,
+    "weapons": 1,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "KRIG_L21_Wolf_Collector_Military",
+   "name": "L-21 Wolf Wikelo War Special",
+   "maker": "Kruger Intergalactic",
+   "total": 17,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 6,
+    "weapons": 1,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "KRIG_L22_AlphaWolf",
+   "name": "L-22 Alpha Wolf",
+   "maker": "Kruger Intergalactic",
+   "total": 14,
+   "max": {
+    "radar": 5,
+    "coolers": 4,
+    "shields": 4,
+    "weapons": 3,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "KRIG_L22_AlphaWolf_Collector_Military",
+   "name": "L-22 Alpha Wolf Wikelo War Special",
+   "maker": "Kruger Intergalactic",
+   "total": 14,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 6,
+    "weapons": 3,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ANVL_Liberator",
+   "name": "Liberator",
+   "maker": "Anvil Aerospace",
+   "total": 24,
+   "max": {
+    "radar": 8,
+    "coolers": 10,
+    "shields": 10,
+    "weapons": 4,
+    "thrusters": 4,
+    "lifesupport": 3
+   }
+  },
+  {
+   "class": "RSI_Lynx",
+   "name": "Lynx",
+   "maker": "Roberts Space Industries",
+   "total": 10,
+   "max": {
+    "radar": 3,
+    "coolers": 1,
+    "weapons": 2,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "CRUS_Starlifter_M2",
+   "name": "M2 Hercules Starlifter",
+   "maker": "Crusader Industries",
+   "total": 30,
+   "max": {
+    "radar": 5,
+    "coolers": 10,
+    "shields": 10,
+    "weapons": 8,
+    "thrusters": 8,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "ORIG_m50",
+   "name": "M50 Interceptor",
+   "maker": "Origin Jumpworks",
+   "total": 16,
+   "max": {
+    "radar": 2,
+    "coolers": 4,
+    "shields": 2,
+    "weapons": 2,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ORIG_m80",
+   "name": "M80",
+   "maker": "Origin Jumpworks",
+   "total": 22,
+   "max": {
+    "radar": 6,
+    "coolers": 3,
+    "shields": 6,
+    "weapons": 4,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "RSI_Mantis",
+   "name": "Mantis",
+   "maker": "Roberts Space Industries",
+   "total": 16,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 6,
+    "weapons": 3,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "DRAK_Marauder",
+   "name": "Marauder",
+   "maker": "Drake Interplanetary",
+   "total": 16,
+   "max": {
+    "radar": 4,
+    "coolers": 4,
+    "shields": 4,
+    "weapons": 4,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "VNCL_Mauler",
+   "name": "Mauler Destroyer",
+   "maker": "Vanduul Clans",
+   "total": 108,
+   "max": {
+    "radar": 5,
+    "coolers": 12,
+    "shields": 12,
+    "weapons": 20,
+    "thrusters": 4
+   }
+  },
+  {
+   "class": "GRIN_MDC",
+   "name": "MDC",
+   "maker": "Greycat Industrial",
+   "total": 11,
+   "max": {
+    "radar": 2,
+    "coolers": 1,
+    "weapons": 1,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "CRUS_Star_Runner",
+   "name": "Mercury Star Runner",
+   "maker": "Crusader Industries",
+   "total": 24,
+   "max": {
+    "radar": 5,
+    "coolers": 8,
+    "shields": 5,
+    "weapons": 6,
+    "thrusters": 6,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "RSI_Meteor",
+   "name": "Meteor",
+   "maker": "Roberts Space Industries",
+   "total": 16,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 6,
+    "weapons": 4,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "RSI_Meteor_Collector_Military",
+   "name": "Meteor PYAM Exec",
+   "maker": "Roberts Space Industries",
+   "total": 16,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 6,
+    "weapons": 4,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "RSI_Meteor_Collector_Stealth",
+   "name": "Meteor Wikelo Sneak Special",
+   "maker": "Roberts Space Industries",
+   "total": 14,
+   "max": {
+    "radar": 5,
+    "coolers": 2,
+    "shields": 2,
+    "weapons": 4,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "MISC_Fortune",
+   "name": "MISC Fortune",
+   "maker": "Musashi Industrial and Starflight Concern",
+   "total": 19,
+   "max": {
+    "radar": 3,
+    "coolers": 4,
+    "shields": 6,
+    "weapons": 1,
+    "salvage": 1,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "MISC_Fortune_Collector_Industrial",
+   "name": "MISC Fortune Wikelo Special",
+   "maker": "Musashi Industrial and Starflight Concern",
+   "total": 19,
+   "max": {
+    "radar": 3,
+    "coolers": 3,
+    "shields": 4,
+    "weapons": 1,
+    "salvage": 1,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "MISC_Freelancer",
+   "name": "MISC Freelancer",
+   "maker": "Musashi Industrial and Starflight Concern",
+   "total": 22,
+   "max": {
+    "radar": 6,
+    "coolers": 6,
+    "shields": 6,
+    "weapons": 6,
+    "thrusters": 6,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "MISC_Freelancer_DUR",
+   "name": "MISC Freelancer DUR",
+   "maker": "Musashi Industrial and Starflight Concern",
+   "total": 22,
+   "max": {
+    "radar": 6,
+    "coolers": 6,
+    "shields": 6,
+    "weapons": 5,
+    "thrusters": 6,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "MISC_Freelancer_MAX",
+   "name": "MISC Freelancer MAX",
+   "maker": "Musashi Industrial and Starflight Concern",
+   "total": 22,
+   "max": {
+    "radar": 6,
+    "coolers": 6,
+    "shields": 6,
+    "weapons": 6,
+    "thrusters": 6,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "MISC_Freelancer_MIS",
+   "name": "MISC Freelancer MIS",
+   "maker": "Musashi Industrial and Starflight Concern",
+   "total": 24,
+   "max": {
+    "radar": 6,
+    "coolers": 8,
+    "shields": 8,
+    "weapons": 6,
+    "thrusters": 6,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "MISC_Hull_A",
+   "name": "MISC Hull A",
+   "maker": "Musashi Industrial and Starflight Concern",
+   "total": 14,
+   "max": {
+    "radar": 3,
+    "coolers": 4,
+    "shields": 4,
+    "weapons": 1,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "MISC_Hull_B",
+   "name": "MISC Hull B",
+   "maker": "Musashi Industrial and Starflight Concern",
+   "total": 19,
+   "max": {
+    "radar": 5,
+    "coolers": 8,
+    "shields": 8,
+    "weapons": 4,
+    "tractor": 4,
+    "thrusters": 4,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "MISC_Hull_C",
+   "name": "MISC Hull C",
+   "maker": "Musashi Industrial and Starflight Concern",
+   "total": 30,
+   "max": {
+    "radar": 5,
+    "coolers": 10,
+    "shields": 10,
+    "weapons": 6,
+    "tractor": 8,
+    "thrusters": 8,
+    "lifesupport": 3
+   }
+  },
+  {
+   "class": "MISC_Prospector",
+   "name": "MISC Prospector",
+   "maker": "Musashi Industrial and Starflight Concern",
+   "total": 19,
+   "max": {
+    "radar": 3,
+    "coolers": 4,
+    "shields": 6,
+    "weapons": 1,
+    "mining": 1,
+    "thrusters": 6,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "MISC_Prospector_BTALA",
+   "name": "MISC Prospector Alliance",
+   "maker": "Musashi Industrial and Starflight Concern",
+   "total": 20,
+   "max": {
+    "radar": 3,
+    "coolers": 4,
+    "shields": 6,
+    "weapons": 1,
+    "mining": 1,
+    "thrusters": 6,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "MISC_Prospector_Collector_Indust",
+   "name": "MISC Prospector Wikelo Work Special",
+   "maker": "Musashi Industrial and Starflight Concern",
+   "total": 19,
+   "max": {
+    "radar": 3,
+    "coolers": 4,
+    "shields": 6,
+    "weapons": 1,
+    "mining": 1,
+    "thrusters": 6,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "MISC_Reliant",
+   "name": "MISC Reliant Kore",
+   "maker": "Musashi Industrial and Starflight Concern",
+   "total": 14,
+   "max": {
+    "radar": 4,
+    "coolers": 4,
+    "shields": 4,
+    "weapons": 3,
+    "tractor": 2,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "MISC_Reliant_Mako",
+   "name": "MISC Reliant Mako",
+   "maker": "Musashi Industrial and Starflight Concern",
+   "total": 14,
+   "max": {
+    "radar": 5,
+    "coolers": 2,
+    "shields": 2,
+    "weapons": 2,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "MISC_Reliant_Sen",
+   "name": "MISC Reliant Sen",
+   "maker": "Musashi Industrial and Starflight Concern",
+   "total": 14,
+   "max": {
+    "radar": 3,
+    "coolers": 6,
+    "shields": 6,
+    "weapons": 2,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "MISC_Reliant_Tana",
+   "name": "MISC Reliant Tana",
+   "maker": "Musashi Industrial and Starflight Concern",
+   "total": 14,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 6,
+    "weapons": 4,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "MISC_Starfarer",
+   "name": "MISC Starfarer",
+   "maker": "Musashi Industrial and Starflight Concern",
+   "total": 30,
+   "max": {
+    "radar": 6,
+    "coolers": 10,
+    "shields": 10,
+    "weapons": 10,
+    "thrusters": 8,
+    "lifesupport": 3
+   }
+  },
+  {
+   "class": "MISC_Starfarer_Gemini",
+   "name": "MISC Starfarer Gemini",
+   "maker": "Musashi Industrial and Starflight Concern",
+   "total": 30,
+   "max": {
+    "radar": 6,
+    "coolers": 10,
+    "shields": 10,
+    "weapons": 10,
+    "thrusters": 8,
+    "lifesupport": 3
+   }
+  },
+  {
+   "class": "MISC_Starlancer_Max",
+   "name": "MISC Starlancer MAX",
+   "maker": "Musashi Industrial and Starflight Concern",
+   "total": 24,
+   "max": {
+    "radar": 6,
+    "coolers": 6,
+    "shields": 5,
+    "weapons": 8,
+    "thrusters": 6,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "MISC_Starlancer_Max_Collector_Indust",
+   "name": "MISC Starlancer MAX Wikelo Work Special",
+   "maker": "Musashi Industrial and Starflight Concern",
+   "total": 24,
+   "max": {
+    "radar": 6,
+    "coolers": 6,
+    "shields": 5,
+    "weapons": 8,
+    "thrusters": 6,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "MISC_Starlancer_TAC",
+   "name": "MISC Starlancer TAC",
+   "maker": "Musashi Industrial and Starflight Concern",
+   "total": 24,
+   "max": {
+    "radar": 6,
+    "coolers": 5,
+    "shields": 10,
+    "weapons": 8,
+    "thrusters": 6,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "MISC_Starlancer_TAC_Collector_Military",
+   "name": "MISC Starlancer TAC Wikelo War Special",
+   "maker": "Musashi Industrial and Starflight Concern",
+   "total": 24,
+   "max": {
+    "radar": 6,
+    "coolers": 5,
+    "shields": 10,
+    "weapons": 8,
+    "thrusters": 6,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "MISC_Starlite",
+   "name": "MISC Starlite",
+   "maker": "Musashi Industrial and Starflight Concern",
+   "total": 15,
+   "max": {
+    "radar": 3,
+    "coolers": 6,
+    "shields": 6,
+    "weapons": 3,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ARGO_MOLE",
+   "name": "MOLE",
+   "maker": "Argo Astronautics",
+   "total": 23,
+   "max": {
+    "radar": 5,
+    "coolers": 5,
+    "shields": 4,
+    "weapons": 2,
+    "mining": 6,
+    "thrusters": 8,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "ARGO_MOLE_BTALA",
+   "name": "MOLE Alliance",
+   "maker": "Argo Astronautics",
+   "total": 24,
+   "max": {
+    "radar": 5,
+    "coolers": 5,
+    "shields": 5,
+    "weapons": 2,
+    "mining": 6,
+    "thrusters": 8,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "ARGO_MOTH",
+   "name": "MOTH",
+   "maker": "Argo Astronautics",
+   "total": 23,
+   "max": {
+    "radar": 5,
+    "coolers": 5,
+    "shields": 4,
+    "weapons": 2,
+    "salvage": 3,
+    "thrusters": 8,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "ARGO_MPUV",
+   "name": "MPUV Cargo",
+   "maker": "Argo Astronautics",
+   "total": 10,
+   "max": {
+    "radar": 4,
+    "coolers": 2,
+    "shields": 3,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ARGO_MPUV_Transport",
+   "name": "MPUV Personnel",
+   "maker": "Argo Astronautics",
+   "total": 10,
+   "max": {
+    "radar": 4,
+    "coolers": 2,
+    "shields": 3,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ARGO_MPUV_1T",
+   "name": "MPUV Tractor",
+   "maker": "Argo Astronautics",
+   "total": 10,
+   "max": {
+    "radar": 4,
+    "coolers": 1,
+    "shields": 3,
+    "tractor": 3,
+    "thrusters": 2,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "GRIN_MTC",
+   "name": "MTC",
+   "maker": "Greycat Industrial",
+   "total": 11,
+   "max": {
+    "radar": 2,
+    "coolers": 1,
+    "weapons": 2,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "DRAK_Mule",
+   "name": "Mule",
+   "maker": "Drake Interplanetary",
+   "total": 12,
+   "max": {
+    "radar": 2,
+    "coolers": 1
+   }
+  },
+  {
+   "class": "CNOU_Mustang_Alpha",
+   "name": "Mustang Alpha",
+   "maker": "Consolidated Outland",
+   "total": 14,
+   "max": {
+    "radar": 4,
+    "coolers": 4,
+    "shields": 4,
+    "weapons": 2,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "CNOU_Mustang_Beta",
+   "name": "Mustang Beta",
+   "maker": "Consolidated Outland",
+   "total": 15,
+   "max": {
+    "radar": 4,
+    "coolers": 6,
+    "shields": 4,
+    "weapons": 2,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "CNOU_Mustang_Alpha_CitizenCon2018",
+   "name": "Mustang CitizenCon 2948 Edition",
+   "maker": "Consolidated Outland",
+   "total": 14,
+   "max": {
+    "radar": 4,
+    "coolers": 4,
+    "shields": 4,
+    "weapons": 2,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "CNOU_Mustang_Delta",
+   "name": "Mustang Delta",
+   "maker": "Consolidated Outland",
+   "total": 16,
+   "max": {
+    "radar": 4,
+    "coolers": 4,
+    "shields": 6,
+    "weapons": 3,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "CNOU_Mustang_Gamma",
+   "name": "Mustang Gamma",
+   "maker": "Consolidated Outland",
+   "total": 16,
+   "max": {
+    "radar": 2,
+    "coolers": 4,
+    "shields": 4,
+    "weapons": 1,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "CNOU_Mustang_Omega",
+   "name": "Mustang Omega",
+   "maker": "Consolidated Outland",
+   "total": 16,
+   "max": {
+    "radar": 2,
+    "coolers": 4,
+    "shields": 4,
+    "weapons": 1,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "CNOU_Nomad",
+   "name": "Nomad",
+   "maker": "Consolidated Outland",
+   "total": 14,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 4,
+    "weapons": 3,
+    "tractor": 1,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "TMBL_Nova",
+   "name": "Nova",
+   "maker": "Tumbril Land Systems",
+   "total": 9,
+   "max": {
+    "radar": 3,
+    "coolers": 2,
+    "weapons": 2,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "XIAN_Nox",
+   "name": "Nox",
+   "maker": "Aopoa",
+   "total": 10,
+   "max": {
+    "radar": 2,
+    "coolers": 1,
+    "weapons": 1,
+    "thrusters": 2
+   }
+  },
+  {
+   "class": "XIAN_Nox_Kue",
+   "name": "Nox Kue",
+   "maker": "Aopoa",
+   "total": 10,
+   "max": {
+    "radar": 2,
+    "coolers": 1,
+    "thrusters": 2
+   }
+  },
+  {
+   "class": "XIAN_Nox_Collector_Mod",
+   "name": "Nox Wikelo Special",
+   "maker": "Aopoa",
+   "total": 10,
+   "max": {
+    "radar": 2,
+    "coolers": 1,
+    "weapons": 1,
+    "thrusters": 2
+   }
+  },
+  {
+   "class": "KRIG_P52_Merlin",
+   "name": "P-52 Merlin",
+   "maker": "Kruger Intergalactic",
+   "total": 14,
+   "max": {
+    "radar": 2,
+    "coolers": 4,
+    "shields": 3,
+    "weapons": 1,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "KRIG_P72_Archimedes",
+   "name": "P-72 Archimedes",
+   "maker": "Kruger Intergalactic",
+   "total": 16,
+   "max": {
+    "radar": 2,
+    "coolers": 6,
+    "shields": 2,
+    "weapons": 2,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "KRIG_P72_Archimedes_Emerald",
+   "name": "P-72 Archimedes Emerald",
+   "maker": "Kruger Intergalactic",
+   "total": 16,
+   "max": {
+    "radar": 2,
+    "coolers": 6,
+    "shields": 2,
+    "weapons": 2,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ANVL_Paladin",
+   "name": "Paladin",
+   "maker": "Anvil Aerospace",
+   "total": 33,
+   "max": {
+    "radar": 8,
+    "coolers": 8,
+    "shields": 5,
+    "weapons": 8,
+    "thrusters": 6,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "RSI_Perseus",
+   "name": "Perseus",
+   "maker": "Roberts Space Industries",
+   "total": 30,
+   "max": {
+    "radar": 10,
+    "coolers": 10,
+    "shields": 10,
+    "weapons": 4,
+    "thrusters": 10,
+    "lifesupport": 3
+   }
+  },
+  {
+   "class": "DRAK_Pitbull",
+   "name": "Pitbull",
+   "maker": "Drake Interplanetary",
+   "total": 14,
+   "max": {
+    "radar": 4,
+    "coolers": 2,
+    "shields": 2,
+    "weapons": 3,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "RSI_Polaris_Collector_Military",
+   "name": "Polaris",
+   "maker": "Roberts Space Industries",
+   "total": 27,
+   "max": {
+    "radar": 10,
+    "coolers": 5,
+    "shields": 6,
+    "weapons": 10,
+    "tractor": 2,
+    "thrusters": 10,
+    "lifesupport": 5
+   }
+  },
+  {
+   "class": "RSI_Polaris",
+   "name": "Polaris",
+   "maker": "Roberts Space Industries",
+   "total": 27,
+   "max": {
+    "radar": 10,
+    "coolers": 5,
+    "shields": 6,
+    "weapons": 10,
+    "tractor": 2,
+    "thrusters": 10,
+    "lifesupport": 5
+   }
+  },
+  {
+   "class": "ESPR_Prowler",
+   "name": "Prowler",
+   "maker": "Esperia",
+   "total": 18,
+   "max": {
+    "radar": 3,
+    "coolers": 4,
+    "shields": 4,
+    "weapons": 4,
+    "thrusters": 6,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ESPR_Prowler_Utility",
+   "name": "Prowler Utility",
+   "maker": "Esperia",
+   "total": 18,
+   "max": {
+    "radar": 3,
+    "coolers": 4,
+    "shields": 4,
+    "weapons": 4,
+    "tractor": 2,
+    "thrusters": 6,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ESPR_Prowler_Utility_Collector_Indust",
+   "name": "Prowler Utility Wikelo Work Special",
+   "maker": "Esperia",
+   "total": 18,
+   "max": {
+    "radar": 3,
+    "coolers": 8,
+    "shields": 8,
+    "weapons": 3,
+    "tractor": 2,
+    "thrusters": 6,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "GRIN_PTV",
+   "name": "PTV",
+   "maker": "Greycat Industrial",
+   "total": 10,
+   "max": {
+    "coolers": 1
+   }
+  },
+  {
+   "class": "MRAI_Pulse",
+   "name": "Pulse",
+   "maker": "Mirai",
+   "total": 10,
+   "max": {
+    "radar": 2,
+    "coolers": 1,
+    "weapons": 1,
+    "thrusters": 2
+   }
+  },
+  {
+   "class": "MRAI_Pulse_LX",
+   "name": "Pulse LX",
+   "maker": "Mirai",
+   "total": 10,
+   "max": {
+    "radar": 2,
+    "coolers": 1,
+    "thrusters": 2
+   }
+  },
+  {
+   "class": "ARGO_RAFT",
+   "name": "RAFT",
+   "maker": "Argo Astronautics",
+   "total": 24,
+   "max": {
+    "radar": 5,
+    "coolers": 8,
+    "shields": 8,
+    "weapons": 3,
+    "tractor": 2,
+    "thrusters": 6,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ARGO_RAFT_Collector_Indust",
+   "name": "RAFT Wikelo Work Special",
+   "maker": "Argo Astronautics",
+   "total": 24,
+   "max": {
+    "radar": 5,
+    "coolers": 8,
+    "shields": 8,
+    "weapons": 2,
+    "tractor": 2,
+    "thrusters": 6,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "GAMA_Railen",
+   "name": "Railen",
+   "maker": "Gatac Manufacture",
+   "total": 23,
+   "max": {
+    "radar": 5,
+    "coolers": 10,
+    "shields": 10,
+    "weapons": 8,
+    "tractor": 4,
+    "thrusters": 4,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "MISC_Razor",
+   "name": "Razor",
+   "maker": "Mirai",
+   "total": 16,
+   "max": {
+    "radar": 2,
+    "coolers": 4,
+    "shields": 2,
+    "weapons": 2,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "MISC_Razor_EX",
+   "name": "Razor EX",
+   "maker": "Mirai",
+   "total": 16,
+   "max": {
+    "radar": 2,
+    "coolers": 4,
+    "shields": 2,
+    "weapons": 1,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "MISC_Razor_LX",
+   "name": "Razor LX",
+   "maker": "Mirai",
+   "total": 16,
+   "max": {
+    "radar": 2,
+    "coolers": 4,
+    "shields": 2,
+    "weapons": 2,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "AEGS_Reclaimer",
+   "name": "Reclaimer",
+   "maker": "Aegis Dynamics",
+   "total": 28,
+   "max": {
+    "radar": 6,
+    "coolers": 6,
+    "shields": 6,
+    "weapons": 10,
+    "salvage": 2,
+    "thrusters": 10,
+    "lifesupport": 3
+   }
+  },
+  {
+   "class": "AEGS_Reclaimer_Showdown",
+   "name": "Reclaimer 2949 Best In Show Edition",
+   "maker": "Aegis Dynamics",
+   "total": 28,
+   "max": {
+    "radar": 6,
+    "coolers": 6,
+    "shields": 6,
+    "weapons": 10,
+    "salvage": 2,
+    "thrusters": 10,
+    "lifesupport": 3
+   }
+  },
+  {
+   "class": "AEGS_Redeemer",
+   "name": "Redeemer",
+   "maker": "Aegis Dynamics",
+   "total": 30,
+   "max": {
+    "radar": 8,
+    "coolers": 5,
+    "shields": 8,
+    "weapons": 6,
+    "thrusters": 8,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "AEGS_Retaliator",
+   "name": "Retaliator",
+   "maker": "Aegis Dynamics",
+   "total": 24,
+   "max": {
+    "radar": 6,
+    "coolers": 8,
+    "shields": 8,
+    "weapons": 8,
+    "thrusters": 6,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "GRIN_ROC",
+   "name": "ROC",
+   "maker": "Greycat Industrial",
+   "total": 12,
+   "max": {
+    "radar": 2,
+    "coolers": 1,
+    "mining": 1
+   }
+  },
+  {
+   "class": "GRIN_ROC_DS",
+   "name": "ROC-DS",
+   "maker": "Greycat Industrial",
+   "total": 12,
+   "max": {
+    "radar": 2,
+    "coolers": 1,
+    "mining": 1
+   }
+  },
+  {
+   "class": "KRIG_S65_Stingray_BALLISTIC",
+   "name": "S-65 Stingray",
+   "maker": "Kruger Intergalactic",
+   "total": 14,
+   "max": {
+    "radar": 4,
+    "coolers": 4,
+    "shields": 4,
+    "weapons": 1,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "KRIG_S65_Stingray",
+   "name": "S-65 Stingray",
+   "maker": "Kruger Intergalactic",
+   "total": 14,
+   "max": {
+    "radar": 4,
+    "coolers": 4,
+    "shields": 4,
+    "weapons": 4,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "AEGS_Sabre",
+   "name": "Sabre",
+   "maker": "Aegis Dynamics",
+   "total": 16,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 2,
+    "weapons": 4,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "AEGS_Sabre_Comet",
+   "name": "Sabre Comet",
+   "maker": "Aegis Dynamics",
+   "total": 16,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 2,
+    "weapons": 4,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "AEGS_Sabre_Firebird",
+   "name": "Sabre Firebird",
+   "maker": "Aegis Dynamics",
+   "total": 17,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 2,
+    "weapons": 1,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "AEGS_Sabre_Firebird_Collector_Milt",
+   "name": "Sabre Firebird Wikelo War Special",
+   "maker": "Aegis Dynamics",
+   "total": 20,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 6,
+    "weapons": 1,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "AEGS_Sabre_Peregrine",
+   "name": "Sabre Peregrine",
+   "maker": "Aegis Dynamics",
+   "total": 17,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 2,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "AEGS_Sabre_Peregrine_Collector_Competition",
+   "name": "Sabre Peregrine Wikelo Speedy Special",
+   "maker": "Aegis Dynamics",
+   "total": 18,
+   "max": {
+    "radar": 5,
+    "coolers": 4,
+    "shields": 4,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "AEGS_Sabre_Raven",
+   "name": "Sabre Raven",
+   "maker": "Aegis Dynamics",
+   "total": 17,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 2,
+    "weapons": 4,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "AEGS_Sabre_Raven_EX",
+   "name": "Sabre Raven EX",
+   "maker": "Aegis Dynamics",
+   "total": 18,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 6,
+    "weapons": 4,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "RSI_Salvation",
+   "name": "Salvation",
+   "maker": "Roberts Space Industries",
+   "total": 15,
+   "max": {
+    "radar": 5,
+    "coolers": 3,
+    "shields": 6,
+    "weapons": 1,
+    "salvage": 2,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "XNAA_SanTokYai",
+   "name": "San'tok.yāi",
+   "maker": "Aopoa",
+   "total": 18,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 4,
+    "weapons": 3,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "RSI_Scorpius",
+   "name": "Scorpius",
+   "maker": "Roberts Space Industries",
+   "total": 18,
+   "max": {
+    "radar": 3,
+    "coolers": 6,
+    "shields": 4,
+    "weapons": 6,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "RSI_Scorpius_Antares",
+   "name": "Scorpius Antares",
+   "maker": "Roberts Space Industries",
+   "total": 21,
+   "max": {
+    "radar": 3,
+    "coolers": 6,
+    "shields": 4,
+    "weapons": 4,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "RSI_Scorpius_Stealth",
+   "name": "Scorpius Wikelo Sneak Special",
+   "maker": "Roberts Space Industries",
+   "total": 16,
+   "max": {
+    "radar": 3,
+    "coolers": 2,
+    "shields": 2,
+    "weapons": 6,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "GLSN_Shiv",
+   "name": "Shiv",
+   "maker": "Grey's Market",
+   "total": 18,
+   "max": {
+    "radar": 6,
+    "coolers": 6,
+    "shields": 3,
+    "weapons": 5,
+    "thrusters": 6,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "RSI_Skylark",
+   "name": "Skylark",
+   "maker": "Roberts Space Industries",
+   "total": 14,
+   "max": {
+    "radar": 4,
+    "coolers": 4,
+    "shields": 4,
+    "weapons": 2,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "RSI_Skylark_Display",
+   "name": "Skylark",
+   "maker": "Roberts Space Industries",
+   "total": 14,
+   "max": {
+    "radar": 4,
+    "coolers": 4,
+    "shields": 4,
+    "weapons": 2,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ARGO_SRV",
+   "name": "SRV",
+   "maker": "Argo Astronautics",
+   "total": 19,
+   "max": {
+    "radar": 3,
+    "coolers": 4,
+    "shields": 3,
+    "thrusters": 6,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "VNCL_Stinger",
+   "name": "Stinger",
+   "maker": "Esperia",
+   "total": 18,
+   "max": {
+    "radar": 5,
+    "coolers": 9,
+    "shields": 8,
+    "weapons": 6,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "TMBL_Storm",
+   "name": "Storm",
+   "maker": "Tumbril Land Systems",
+   "total": 10,
+   "max": {
+    "radar": 3,
+    "coolers": 1,
+    "weapons": 1,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "TMBL_Storm_AA",
+   "name": "Storm AA",
+   "maker": "Tumbril Land Systems",
+   "total": 10,
+   "max": {
+    "radar": 3,
+    "coolers": 1,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "GRIN_STV",
+   "name": "STV",
+   "maker": "Greycat Industrial",
+   "total": 10,
+   "max": {
+    "radar": 2,
+    "coolers": 1
+   }
+  },
+  {
+   "class": "GAMA_Syulen",
+   "name": "Syulen",
+   "maker": "Gatac Manufacture",
+   "total": 14,
+   "max": {
+    "radar": 5,
+    "coolers": 2,
+    "shields": 4,
+    "weapons": 3,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "GAMA_Syulen_Exec_Military",
+   "name": "Syulen PYAM Exec",
+   "maker": "Gatac Manufacture",
+   "total": 14,
+   "max": {
+    "radar": 5,
+    "coolers": 3,
+    "shields": 6,
+    "weapons": 3,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "GAMA_Syulen_Exec_Stealth",
+   "name": "Syulen PYAM Exec",
+   "maker": "Gatac Manufacture",
+   "total": 14,
+   "max": {
+    "radar": 5,
+    "coolers": 1,
+    "shields": 2,
+    "weapons": 3,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ESPR_Talon",
+   "name": "Talon",
+   "maker": "Esperia",
+   "total": 14,
+   "max": {
+    "radar": 5,
+    "coolers": 2,
+    "shields": 2,
+    "weapons": 4,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ESPR_Talon_Shrike",
+   "name": "Talon Shrike",
+   "maker": "Esperia",
+   "total": 14,
+   "max": {
+    "radar": 5,
+    "coolers": 2,
+    "shields": 2,
+    "weapons": 3,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ANVL_Terrapin",
+   "name": "Terrapin",
+   "maker": "Anvil Aerospace",
+   "total": 18,
+   "max": {
+    "radar": 6,
+    "coolers": 6,
+    "shields": 6,
+    "weapons": 2,
+    "thrusters": 6,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ANVL_Terrapin_Medic",
+   "name": "Terrapin Medic",
+   "maker": "Anvil Aerospace",
+   "total": 18,
+   "max": {
+    "radar": 4,
+    "coolers": 6,
+    "shields": 6,
+    "weapons": 2,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ANVL_Terrapin_Medic_Collector_Medic",
+   "name": "Terrapin Medic Wikelo Savior Special",
+   "maker": "Anvil Aerospace",
+   "total": 18,
+   "max": {
+    "radar": 4,
+    "coolers": 4,
+    "shields": 6,
+    "weapons": 2,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "AEGS_Tiburon",
+   "name": "Tiburon",
+   "maker": "Aegis Dynamics",
+   "total": 30,
+   "max": {
+    "radar": 10,
+    "coolers": 10,
+    "shields": 10,
+    "weapons": 6,
+    "thrusters": 8,
+    "lifesupport": 3
+   }
+  },
+  {
+   "class": "GAMA_Tyilui",
+   "name": "Tyilui",
+   "maker": "Gatac Manufacture",
+   "total": 23,
+   "max": {
+    "radar": 5,
+    "coolers": 10,
+    "shields": 10,
+    "weapons": 10,
+    "tractor": 2,
+    "thrusters": 4,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "RSI_Ursa_Rover",
+   "name": "Ursa",
+   "maker": "Roberts Space Industries",
+   "total": 10,
+   "max": {
+    "radar": 3,
+    "coolers": 1,
+    "weapons": 1,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "RSI_Ursa_Rover_Emerald",
+   "name": "Ursa Fortuna",
+   "maker": "Roberts Space Industries",
+   "total": 10,
+   "max": {
+    "radar": 3,
+    "coolers": 1,
+    "weapons": 1,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "RSI_Ursa_Medivac",
+   "name": "Ursa Medivac",
+   "maker": "Roberts Space Industries",
+   "total": 10,
+   "max": {
+    "radar": 3,
+    "coolers": 1,
+    "weapons": 1,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "RSI_Ursa_Medivac_Stealth",
+   "name": "Ursa Medivac Wikelo Special",
+   "maker": "Roberts Space Industries",
+   "total": 14,
+   "max": {
+    "radar": 3,
+    "coolers": 1,
+    "weapons": 1,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "GRIN_UTV",
+   "name": "UTV",
+   "maker": "Greycat Industrial",
+   "total": 10,
+   "max": {
+    "radar": 2,
+    "coolers": 1
+   }
+  },
+  {
+   "class": "ANVL_Valkyrie_BIS2950",
+   "name": "Valkyrie",
+   "maker": "Anvil Aerospace",
+   "total": 24,
+   "max": {
+    "radar": 5,
+    "coolers": 8,
+    "shields": 8,
+    "weapons": 8,
+    "thrusters": 6,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ANVL_Valkyrie",
+   "name": "Valkyrie",
+   "maker": "Anvil Aerospace",
+   "total": 24,
+   "max": {
+    "radar": 5,
+    "coolers": 8,
+    "shields": 8,
+    "weapons": 8,
+    "thrusters": 6,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "VNCL_Scythe",
+   "name": "Vanduul Scythe",
+   "maker": "Esperia",
+   "total": 16,
+   "max": {
+    "radar": 5,
+    "coolers": 6,
+    "shields": 6,
+    "weapons": 6,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "AEGS_Vanguard_Harbinger",
+   "name": "Vanguard Harbinger",
+   "maker": "Aegis Dynamics",
+   "total": 20,
+   "max": {
+    "radar": 6,
+    "coolers": 8,
+    "shields": 8,
+    "weapons": 1,
+    "thrusters": 6,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "AEGS_Vanguard_Hoplite",
+   "name": "Vanguard Hoplite",
+   "maker": "Aegis Dynamics",
+   "total": 20,
+   "max": {
+    "radar": 6,
+    "coolers": 8,
+    "shields": 8,
+    "weapons": 1,
+    "thrusters": 6,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "AEGS_Vanguard_Sentinel",
+   "name": "Vanguard Sentinel",
+   "maker": "Aegis Dynamics",
+   "total": 17,
+   "max": {
+    "radar": 6,
+    "coolers": 4,
+    "shields": 4,
+    "weapons": 6,
+    "thrusters": 6,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "AEGS_Vanguard",
+   "name": "Vanguard Warden",
+   "maker": "Aegis Dynamics",
+   "total": 20,
+   "max": {
+    "radar": 6,
+    "coolers": 8,
+    "shields": 8,
+    "weapons": 6,
+    "thrusters": 6,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "DRAK_Vulture",
+   "name": "Vulture",
+   "maker": "Drake Interplanetary",
+   "total": 18,
+   "max": {
+    "radar": 3,
+    "coolers": 6,
+    "shields": 6,
+    "weapons": 1,
+    "salvage": 2,
+    "thrusters": 4,
+    "lifesupport": 1
+   }
+  },
+  {
+   "class": "ORIG_X1",
+   "name": "X1",
+   "maker": "Origin Jumpworks",
+   "total": 10,
+   "max": {
+    "radar": 2,
+    "coolers": 1,
+    "weapons": 1,
+    "thrusters": 2
+   }
+  },
+  {
+   "class": "ORIG_X1_Force",
+   "name": "X1 Force",
+   "maker": "Origin Jumpworks",
+   "total": 10,
+   "max": {
+    "radar": 2,
+    "coolers": 1,
+    "shields": 1,
+    "weapons": 1,
+    "thrusters": 2
+   }
+  },
+  {
+   "class": "ORIG_X1_Velocity",
+   "name": "X1 Velocity",
+   "maker": "Origin Jumpworks",
+   "total": 10,
+   "max": {
+    "radar": 2,
+    "coolers": 1,
+    "thrusters": 2
+   }
+  },
+  {
+   "class": "RSI_Zeus_CL_Collector_Indust",
+   "name": "Zeus Mk II CL",
+   "maker": "Roberts Space Industries",
+   "total": 24,
+   "max": {
+    "radar": 5,
+    "coolers": 8,
+    "shields": 8,
+    "weapons": 5,
+    "tractor": 2,
+    "thrusters": 6,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "RSI_Zeus_CL",
+   "name": "Zeus Mk II CL",
+   "maker": "Roberts Space Industries",
+   "total": 24,
+   "max": {
+    "radar": 5,
+    "coolers": 8,
+    "shields": 8,
+    "weapons": 5,
+    "tractor": 2,
+    "thrusters": 6,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "RSI_Zeus_ES",
+   "name": "Zeus Mk II ES",
+   "maker": "Roberts Space Industries",
+   "total": 22,
+   "max": {
+    "radar": 8,
+    "coolers": 6,
+    "shields": 6,
+    "weapons": 5,
+    "thrusters": 6,
+    "lifesupport": 2
+   }
+  },
+  {
+   "class": "RSI_Zeus_ES_Collector_Indust",
+   "name": "Zeus Mk II ES Wikelo Work Special",
+   "maker": "Roberts Space Industries",
+   "total": 24,
+   "max": {
+    "radar": 8,
+    "coolers": 8,
+    "shields": 8,
+    "weapons": 5,
+    "thrusters": 6,
+    "lifesupport": 2
+   }
+  }
+ ]
+}

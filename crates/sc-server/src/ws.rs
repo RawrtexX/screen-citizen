@@ -1,7 +1,9 @@
 //! WebSocket-Protokoll zwischen Panel und Server.
 //!
 //! Panel → Server: `{"t":"down","layout":"standard","button":"gear"}` und `{"t":"up",…}`.
-//! Server → Panel: `{"t":"error","message":"…"}` bei Problemen.
+//! Server → Panel: `{"t":"error","message":"…"}` bei Problemen und
+//! `{"t":"ship","class":"AEGS_Gladius"}` (oder `"class":null`), wenn die Game.log einen
+//! Schiffswechsel zeigt. Gleich nach dem Verbinden kommt einmal der aktuelle Stand.
 //!
 //! Das Panel schickt nur Knopf-IDs, keine Tasten. Der Server entscheidet anhand der
 //! Layout-Datei, welche Taste gedrückt wird. So kann ein Gerät im WLAN nur Knöpfe auslösen,
@@ -33,6 +35,11 @@ enum ClientMsg {
 #[serde(tag = "t", rename_all = "lowercase")]
 enum ServerMsg {
     Error { message: String },
+    Ship { class: Option<String> },
+}
+
+fn json(msg: &ServerMsg) -> Message {
+    Message::Text(serde_json::to_string(msg).unwrap_or_default().into())
 }
 
 pub async fn handler(ws: WebSocketUpgrade, State(state): State<Arc<AppState>>) -> Response {
@@ -45,20 +52,41 @@ pub async fn handler(ws: WebSocketUpgrade, State(state): State<Arc<AppState>>) -
 async fn session(mut socket: WebSocket, state: Arc<AppState>, token: String) {
     // Knöpfe im Modus „hold“, die dieses Gerät gerade gedrückt hält.
     let mut held: HashMap<(String, String), Button> = HashMap::new();
-    while let Some(Ok(msg)) = socket.recv().await {
-        if !state.token.matches(&token) {
-            let _ = socket.send(Message::Close(None)).await;
-            break;
-        }
-        let Message::Text(text) = msg else { continue };
-        let reply = match serde_json::from_str::<ClientMsg>(&text) {
-            Ok(m) => handle(&state, m, &mut held).err(),
-            Err(e) => Some(format!("Unbekannte Nachricht: {e}")),
-        };
-        if let Some(message) = reply {
-            let json = serde_json::to_string(&ServerMsg::Error { message }).unwrap_or_default();
-            if socket.send(Message::Text(json.into())).await.is_err() {
-                break;
+    let mut ship = state.ship.clone();
+    let mut ship_alive = true;
+    let current = ship.borrow_and_update().clone();
+    if socket.send(json(&ServerMsg::Ship { class: current })).await.is_err() {
+        return;
+    }
+    loop {
+        tokio::select! {
+            msg = socket.recv() => {
+                let Some(Ok(msg)) = msg else { break };
+                if !state.token.matches(&token) {
+                    let _ = socket.send(Message::Close(None)).await;
+                    break;
+                }
+                let Message::Text(text) = msg else { continue };
+                let reply = match serde_json::from_str::<ClientMsg>(&text) {
+                    Ok(m) => handle(&state, m, &mut held).err(),
+                    Err(e) => Some(format!("Unbekannte Nachricht: {e}")),
+                };
+                if let Some(message) = reply {
+                    if socket.send(json(&ServerMsg::Error { message })).await.is_err() {
+                        break;
+                    }
+                }
+            }
+            changed = ship.changed(), if ship_alive => {
+                if changed.is_err() {
+                    // Keine Schiffserkennung aktiv.
+                    ship_alive = false;
+                    continue;
+                }
+                let class = ship.borrow_and_update().clone();
+                if socket.send(json(&ServerMsg::Ship { class })).await.is_err() {
+                    break;
+                }
             }
         }
     }

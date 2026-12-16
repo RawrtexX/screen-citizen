@@ -78,6 +78,12 @@ Desktop-App (Windows): `cd app/src-tauri && npx @tauri-apps/cli@2 dev`
 | `web` | Panel-Oberfläche (Svelte + TypeScript) |
 | `layouts` | Mitgelieferte Beispiel-Layouts |
 
+## Schiffsdaten
+
+Energiewerte der Schiffe: [Star Citizen Wiki](https://star-citizen.wiki) über
+[api.star-citizen.wiki](https://api.star-citizen.wiki), nicht-kommerziell und mit
+Quellenangabe genutzt. Die Schiffserkennung liest nur die `Game.log` des Spiels mit.
+
 ## Lizenz
 
 GPL-3.0-or-later, siehe [LICENSE](LICENSE).
