@@ -42,6 +42,22 @@
               "action": "v_atc_request"
             },
             {
+              "id": "depart",
+              "label": "Ready + clearance",
+              "key": "RAlt+R",
+              "action": "v_flightready",
+              "span": 2,
+              "color": "#3ddc84",
+              "then": [
+                {
+                  "delayMs": 3000,
+                  "key": "LAlt+N",
+                  "action": "v_atc_request",
+                  "label": "Request landing"
+                }
+              ]
+            },
+            {
               "id": "vtol",
               "label": "VTOL",
               "key": "K",
@@ -405,61 +421,6 @@
               "color": "#ff3b30"
             }
           ]
-        }
-      ]
-    },
-    {
-      "id": "tools",
-      "title": "Tools",
-      "columns": 4,
-      "groups": [
-        {
-          "title": "Timers",
-          "widget": {
-            "type": "timer",
-            "presets": [
-              {
-                "label": "5 min",
-                "minutes": 5
-              },
-              {
-                "label": "15 min",
-                "minutes": 15
-              },
-              {
-                "label": "30 min",
-                "minutes": 30
-              },
-              {
-                "label": "1 h",
-                "minutes": 60
-              },
-              {
-                "label": "Refinery",
-                "minutes": 180
-              }
-            ]
-          }
-        },
-        {
-          "title": "Pre-flight checklist",
-          "widget": {
-            "type": "checklist",
-            "items": [
-              "Helmet on",
-              "Doors and ramp closed",
-              "Flight Ready",
-              "Quantum fuel checked",
-              "Destination set in star map",
-              "Departure requested"
-            ]
-          }
-        },
-        {
-          "title": "Notes",
-          "widget": {
-            "type": "notes"
-          }
         }
       ]
     }

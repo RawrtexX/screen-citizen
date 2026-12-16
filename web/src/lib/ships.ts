@@ -8,6 +8,8 @@ export interface ShipPower {
   maker: string;
   total: number;
   max: Record<string, number>;
+  /** Systeme, die das Spiel pro Bauteil einzeln zeigt, z. B. `{ coolers: [3, 3] }`. */
+  items?: Record<string, number[]>;
 }
 
 export const shipData = data as unknown as { source: string; gameVersion: string; ships: ShipPower[] };
@@ -50,7 +52,32 @@ export function sameShip(detected: string, listed: string): boolean {
 }
 
 function maxFor(c: PowerComponent, ship: ShipPower): number | undefined {
+  const n = itemIndex(c);
+  if (n !== undefined) return ship.items?.[c.icon]?.[n];
   return ship.max[c.id] ?? ship.max[c.icon];
+}
+
+/** `coolers-2` → 1 (Index des einzelnen Bauteils), sonst undefined. */
+export function itemIndex(c: { id: string; icon: string }): number | undefined {
+  const m = new RegExp(`^${c.icon}-(\\d+)$`).exec(c.id);
+  return m ? Number(m[1]) - 1 : undefined;
+}
+
+/**
+ * Wie im Spiel: Systeme mit mehreren Bauteilen (z. B. zwei Kühler) einzeln zeigen.
+ * Nur für Einträge ohne eigene Tasten, denn das Spiel hat für einzelne Kühler keine.
+ */
+function splitItems(list: PowerComponent[], ship: ShipPower): PowerComponent[] {
+  const out: PowerComponent[] = [];
+  for (const c of list) {
+    const items = ship.items?.[c.icon];
+    if (items && items.length > 1 && itemIndex(c) === undefined && !c.up && !c.down) {
+      items.forEach((max, i) =>
+        out.push({ ...c, id: `${c.icon}-${i + 1}`, max, start: Math.min(max, Math.ceil(c.start / items.length)) }),
+      );
+    } else out.push(c);
+  }
+  return out;
 }
 
 /** Modul mit Gesamt und Maxima des Schiffs. Komponenten ohne Daten behalten ihre Werte. */
@@ -59,7 +86,7 @@ export function applyShip(m: PowerModule, ship: ShipPower): PowerModule {
   return {
     ...m,
     total,
-    components: m.components.map((c) => {
+    components: splitItems(m.components, ship).map((c) => {
       const max = maxFor(c, ship);
       if (max === undefined) return c;
       const clamped = Math.max(1, Math.min(32, max));
@@ -78,12 +105,20 @@ const ICON: Record<string, string> = { mining: 'other', salvage: 'other' };
 export function componentsForShip(m: PowerModule, ship: ShipPower): PowerModule {
   const applied = applyShip(m, ship);
   const have = new Set(applied.components.flatMap((c) => [c.id, c.icon]));
-  const extra: PowerComponent[] = ORDER.filter((id) => ship.max[id] && !have.has(id)).map((id) => ({
-    id,
-    label: '',
-    icon: ICON[id] ?? id,
-    max: Math.min(32, ship.max[id]),
-    start: 0,
-  }));
-  return { ...applied, components: [...applied.components, ...extra].slice(0, 12) };
+  const extra: PowerComponent[] = ORDER.filter((id) => ship.max[id] && !have.has(id)).flatMap((id) => {
+    const items = ship.items?.[id];
+    if (items && items.length > 1) {
+      return items.map((max, i) => ({ id: `${id}-${i + 1}`, label: '', icon: id, max: Math.min(32, max), start: 0 }));
+    }
+    return [{ id, label: '', icon: ICON[id] ?? id, max: Math.min(32, ship.max[id]), start: 0 }];
+  });
+  return { ...applied, components: [...applied.components, ...extra].slice(0, 16) };
+}
+
+/**
+ * Energieanzeige für das erkannte (oder eingetragene) Schiff: mit „auto“ alle Systeme des Schiffs,
+ * einzelne Bauteile getrennt, mit den Maxima aus den Schiffsdaten. Ohne Schiff bleibt das Modul wie gespeichert.
+ */
+export function powerFor(m: PowerModule, ship: ShipPower | undefined): PowerModule {
+  return m.auto && ship ? componentsForShip(m, ship) : m;
 }

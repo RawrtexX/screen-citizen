@@ -8,9 +8,14 @@
     onconnect,
     onkeys,
     onedit,
-  }: { onclose: () => void; onconnect: () => void; onkeys: () => void; onedit: () => void } = $props();
+    onsettings,
+    gameFound = null,
+  }: { onclose: () => void; onconnect: () => void; onkeys: () => void; onedit: () => void; onsettings: () => void; gameFound?: boolean | null } = $props();
 
   const steps = $derived([
+    gameFound
+      ? { icon: 'check', title: t('welcomeGameTitle'), text: t('welcomeGameFound'), ok: true }
+      : { icon: 'ship', title: t('welcomeGameTitle'), text: gameFound === false ? t('welcomeGameMissing') : t('setGameSearching'), action: onsettings, cta: t('logSetFolder') },
     { icon: 'keyboard', title: t('welcomeKeysTitle'), text: t('welcomeKeysText'), action: onkeys, cta: t('importKeys') },
     { icon: 'connect', title: t('welcomeConnectTitle'), text: t('welcomeConnectText'), action: onconnect, cta: t('connectDevice') },
     { icon: 'ship', title: t('welcomeShipTitle'), text: t('welcomeShipText') },
@@ -37,7 +42,9 @@
           <span class="num">{i + 1}</span>
           <span class="ic"><Icon name={s.icon} size={26} /></span>
           <div class="txt"><strong>{s.title}</strong><span>{s.text}</span></div>
-          {#if s.action}
+          {#if 'ok' in s}
+            <span class="okmark"><Icon name="check" size={22} /></span>
+          {:else if s.action}
             <button onclick={() => { onclose(); s.action!(); }}>{s.cta}</button>
           {/if}
         </li>
@@ -51,6 +58,12 @@
 </div>
 
 <style>
+  .okmark {
+    color: var(--green);
+    display: grid;
+    place-items: center;
+    padding: 0 8px;
+  }
   .dialog {
     padding: 22px;
     width: min(640px, 96vw);
@@ -85,7 +98,7 @@
   .lang button {
     padding: 4px 8px;
     font-size: 0.8rem;
-    opacity: 0.6;
+    color: var(--label-2);
   }
   .lang button.on {
     opacity: 1;
@@ -131,7 +144,7 @@
   }
   .txt span {
     font-size: 0.85rem;
-    opacity: 0.75;
+    color: var(--label-2);
     line-height: 1.35;
   }
   button {
@@ -150,7 +163,7 @@
   }
   .hint {
     font-size: 0.8rem;
-    opacity: 0.6;
+    color: var(--label-2);
   }
   @media (max-width: 520px) {
     li {

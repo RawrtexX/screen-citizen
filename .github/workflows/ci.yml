@@ -25,6 +25,7 @@ jobs:
           npm run check
           npm test
           npm run build
+          npm run build:gallery
       - name: Rust-Tests (Kern + Server)
         run: cargo test
 
@@ -52,6 +53,17 @@ jobs:
       - name: Desktop-App bauen (Tauri, NSIS-Installer)
         working-directory: app/src-tauri
         run: npx --yes @tauri-apps/cli@2 build
+      - name: Microsoft-Store-Paket (MSIX) bauen
+        shell: pwsh
+        env:
+          MSIX_IDENTITY_NAME: ${{ vars.MSIX_IDENTITY_NAME }}
+          MSIX_PUBLISHER: ${{ vars.MSIX_PUBLISHER }}
+          MSIX_PUBLISHER_NAME: ${{ vars.MSIX_PUBLISHER_NAME }}
+        run: pwsh packaging/msix/build-msix.ps1 -Version "0.1.${{ github.run_number }}.0"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screen-citizen-msix
+          path: target/release/msix/*.msix
       - uses: actions/upload-artifact@v4
         with:
           name: screen-citizen-windows

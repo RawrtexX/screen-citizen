@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { firstFree, moveTo, placeAll, resize, rowsUsed } from './grid';
+import { fits, moveTo, placeAll, resize, rowsUsed } from './grid';
 import { clamp, initialLevels, step, used } from './power';
 import type { Button, PowerModule } from './types';
 
@@ -37,7 +37,6 @@ describe('grid', () => {
     expect(resize(list, 0, 2, 1, 3)).toBe(false); // b steht daneben
     expect(resize(list, 0, 1, 2, 3)).toBe(true);
     expect(rowsUsed(list)).toBe(2);
-    expect(firstFree(list, 3)).toEqual({ col: 3, row: 1 });
   });
 });
 
@@ -65,5 +64,22 @@ describe('power', () => {
 
   it('clamp passt alte Stände an neue Werte an', () => {
     expect(clamp({ ...m, total: 3 }, { w: 3, s: 3 })).toEqual({ w: 3, s: 0 });
+  });
+});
+
+describe('Raster mit Zeilengrenze', () => {
+  it('verschiebt und vergrößert nur innerhalb des Rasters', () => {
+    const bs = [{ span: 2, rows: 2, col: 1, row: 1 }];
+    expect(moveTo(bs, 0, 1, 9, 8, 4)).toBe(true);
+    expect(bs[0].row).toBe(3); // unten angestoßen: 3 + 2 - 1 = 4
+    expect(resize(bs, 0, 2, 5, 8, 4)).toBe(false);
+    expect(resize(bs, 0, 3, 2, 8, 4)).toBe(true);
+  });
+  it('fits prüft freien Platz', () => {
+    const bs = [{ span: 2, rows: 2, col: 1, row: 1 }];
+    expect(fits(bs, { col: 2, row: 1, span: 1, rows: 1 }, 8, 4)).toBe(false);
+    expect(fits(bs, { col: 3, row: 1, span: 1, rows: 1 }, 8, 4)).toBe(true);
+    expect(fits(bs, { col: 2, row: 1, span: 1, rows: 1 }, 8, 4, 0)).toBe(true);
+    expect(fits(bs, { col: 3, row: 4, span: 1, rows: 2 }, 8, 4)).toBe(false);
   });
 });

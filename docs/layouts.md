@@ -1,17 +1,22 @@
 # Layout-Format
 
-Am einfachsten bearbeitet man Layouts direkt im Panel: **✎** antippen, dann Knöpfe antippen zum
-Bearbeiten, „＋ Knopf“, „＋ Gruppe“ und „＋“ bei den Reitern zum Hinzufügen, Farben oben in der
-Leiste. „Als neues Schiff kopieren“ legt ein eigenes Layout pro Schiff an. Erst **Speichern**
-schreibt die Datei; ungültige Tasten werden dabei mit Fehlermeldung abgelehnt.
+Am einfachsten gestaltet man die Oberfläche in der **Desktop-App**: **Oberfläche gestalten** öffnet
+den Baukasten (Funktionen aus dem Spiel auf ein 16:9-Raster ziehen, Beschriftung, Symbol und Farblinie
+einstellen). **Layout-Einstellungen** enthalten Name, Farben, Schiffe, Energieverteilung, Kopieren,
+Teilen und Löschen; unter **Eigene Presets** sichert man einen Stand und stellt ihn später wieder
+her. Erst **Speichern** schreibt die Datei; ungültige Tasten werden dabei mit Fehlermeldung abgelehnt.
+Auf Handy und Tablet wird nichts bearbeitet: Sie zeigen immer die Oberfläche des Layouts, das am PC
+gewählt ist.
 
-Alles, was der Editor kann, steht auch in der JSON-Datei und lässt sich dort von Hand ändern:
+Alles, was der Baukasten kann, steht auch in der JSON-Datei und lässt sich dort von Hand ändern.
+Die Oberfläche selbst steht im Feld `phone` (siehe unten). `pages` und `groups` liefern die
+Vorlage für Knöpfe und das Power-Modul; Layouts ohne `phone` bekommen daraus beim ersten Öffnen im
+Baukasten eine Oberfläche.
 
 Jede `.json`-Datei im Layout-Ordner ist ein Layout, meist eines pro Schiff. Der Dateiname
-(ohne `.json`) ist die ID. Änderungen wirken, sobald man im Panel das Layout neu wählt oder die
-Seite neu lädt. Fehlerhafte Dateien werden im Panel rot mit Fehlermeldung angezeigt.
+(ohne `.json`) ist die ID. Änderungen wirken, sobald man in der Desktop-App das Layout neu wählt. Fehlerhafte Dateien werden dort rot mit Fehlermeldung angezeigt.
 
-Wo liegt der Ordner? Im Panel auf ⧉ tippen, dort steht der Pfad. Unter Windows meist
+Wo liegt der Ordner? In der Desktop-App unter **Gerät verbinden** steht der Pfad. Unter Windows meist
 `%APPDATA%\Screen Citizen\config\layouts`.
 
 ```jsonc
@@ -122,10 +127,27 @@ also kein Internet. Aktualisieren: `node scripts/update-ships.mjs`.
 ### Erkennung über die Game.log
 
 Der Server liest nur die Textdatei `Game.log`, die Star Citizen selbst schreibt (kein Zugriff
-auf den Spielspeicher, keine Änderung an Spieldateien). Gesucht wird in den üblichen Ordnern
-(`…\Roberts Space Industries\StarCitizen\LIVE`, `PTU`, `EPTU` auf den Laufwerken C bis F).
-Liegt das Spiel woanders: `--game-log "X:\Pfad\StarCitizen\LIVE\Game.log"`.
-Abschalten: `--no-game-log`.
+auf den Spielspeicher, keine Änderung an Spieldateien).
+
+**Spielordner finden:** Beim ersten Start sucht Screen Citizen auf allen Laufwerken nach
+`StarCitizen\LIVE` (bzw. `PTU`, `EPTU`, `HOTFIX`, `TECH-PREVIEW`): zuerst an den üblichen Orten
+(`Program Files\Roberts Space Industries`, `RSI`, `Games` …), dann bis zu drei Ordnerebenen tief.
+Wird nichts gefunden, sucht es jede Minute erneut und der Willkommensdialog bittet um den Ordner.
+In den **Einstellungen** (Zahnrad) lässt sich der Ordner jederzeit eintragen (z. B. `D:\RSI`,
+`D:\Games\StarCitizen` oder direkt `…\LIVE`); der Pfad wird in `settings.json` gespeichert und
+gilt auch für den Tasten-Import. Feste Datei: `--game-log …`, abschalten: `--no-game-log`.
+
+**Was erkannt wird** (Stand Spielversion 4.x): Einsteigen/Aussteigen über die Funkkanal-Meldungen
+(„You have joined channel '<Schiff> : <Besitzer>'“), Pilotensitz über Quantum-/Navigationszeilen,
+Tod, zerstörte Schiffe, Schutzzone, überwachter Raum, Gerichtsbarkeit, Aufträge und Ziele,
+Quantum-Ziel und Ankunft, Serverbeitritt. Das Panel zeigt das im Werkzeug „Spielgeschehen“ und
+nutzt es für den automatischen Layout-Wechsel.
+
+### Automatischer Layout-Wechsel
+
+Steigt man in ein Schiff, wechselt das Panel zum Layout, dessen `ships` das Schiff enthält. Hat das
+Schiff kein eigenes Layout, kehrt es zum Standard zurück. Beim Aussteigen bleibt das Layout; das
+Handy springt selbst zur Zu-Fuß-Seite (siehe `foot` unten). Abschaltbar in den Einstellungen.
 
 ## Sprache
 
@@ -143,17 +165,65 @@ Standardbelegung des Spiels. Aktionen, die nur auf Maus oder Joystick liegen, bl
 
 Im Power-Modul heißen die Felder `upAction`/`downAction` pro Komponente und `resetAction`.
 
-## Werkzeuge (Widgets)
+## Oberfläche für Handy und Tablet (`phone`)
 
-Eine Gruppe kann statt Knöpfen ein Werkzeug zeigen:
-
-```json
-{ "title": "Timer", "widget": { "type": "timer", "presets": [{ "label": "Raffinerie", "minutes": 180 }] } }
-{ "title": "Checkliste", "widget": { "type": "checklist", "items": ["Treibstoff", "Munition"] } }
-{ "title": "Notizen", "widget": { "type": "notes" } }
+```jsonc
+"phone": {
+  "columns": 16,                // 8 bis 24; die Zeilen folgen aus dem Format 16:9
+  "pages": [
+    { "id": "flug", "title": "Flug", "buttons": [
+      { "id": "ph-gear", "label": "Fahrwerk", "key": "N", "icon": "ic:landing-gear",
+        "color": "#36c6f4",     // optional: Farblinie oben am Knopf
+        "col": 1, "row": 1, "span": 3, "rows": 2 }
+    ] }
+  ]
+}
 ```
 
-Laufende Timer, Häkchen und Notizen speichert jedes Gerät selbst (im Browser).
+Ein freies Raster ohne Gruppen: Jeder Knopf hat Platz (`col`/`row`) und Größe (`span`/`rows`) in
+Feldern. `icon` ist ein eigenes Symbol (`ic:<name>`) oder ein Emoji. Die Energieverteilung des
+Layouts erscheint am Handy automatisch nach der ersten Schiffsseite. Knopf-IDs müssen im ganzen Layout eindeutig
+sein. Wischen wechselt die Seite; im Querformat sieht man das ganze Raster auf einmal.
+
+**Zu Fuß und im Schiff:** Eine Seite mit `"foot": true` ist eine Zu-Fuß-Seite. Solche Seiten stehen
+am Handy immer vorn, danach kommen die Schiffsseiten, dahinter die Energie (Seite 1 zu Fuß, Seite 2
+im Schiff, Seite 3 Energie). Das Handy springt selbst zur Zu-Fuß-Seite, wenn man das Schiff
+verlässt, und zur ersten Schiffsseite, wenn man einsteigt. Hat ein Layout keine eigene Zu-Fuß-Seite,
+zeigt das Handy die Seiten des Layouts mit `"onFoot": true` (Vorlage „Zu Fuß“).
+
+Zusatzfunktionen wie Handelsrouten, Mining, Schiffsdaten, Timer und Notizen gehören nicht mehr ins
+Layout, sondern stehen in der Desktop-App. Alte Layout-Dateien mit `widget`-Gruppen oder
+`phone`-Plätzen an einzelnen Knöpfen werden weiter gelesen; die Felder werden ignoriert und beim
+Speichern weggelassen.
+
+Die Preise für Handel und Mining lädt die Desktop-App direkt von der kostenlosen
+[UEX-API](https://uexcorp.space) (`api.uexcorp.uk`, ohne Konto). Das ist die einzige Verbindung
+ins Internet und nur aktiv, wenn man diese Werkzeuge öffnet.
+
+## Makros (mehrere Tasten nacheinander)
+
+Ein Knopf kann nach seiner Taste weitere Schritte auslösen:
+
+```json
+{ "id": "depart", "label": "Startklar + Freigabe", "key": "RAlt+R", "action": "v_flightready",
+  "then": [{ "delayMs": 3000, "key": "LAlt+N", "action": "v_atc_request", "label": "Landeerlaubnis" }] }
+```
+
+`delayMs` ist die Pause vor dem Schritt (Standard 300), `holdMs` hält die Taste. Höchstens 20 Schritte
+und 30 Sekunden insgesamt. Ein Makro-Knopf kann nicht `hold` sein. Im Editor: Knopf antippen →
+„Danach weitere Tasten (Makro)“.
+
+## Teilen und Vorlagen
+
+„Layout hinzufügen …“ in der Layout-Auswahl zeigt die Vorlagen, ein leeres Layout und das
+Einfügen eines Codes von Freunden (`SC1:…`) oder einer `.json`-Datei. Im Editor erzeugt
+„Teilen“ diesen Code bzw. die Datei. Ein Code enthält nur das Layout, keine Schlüssel.
+
+## Stream-Overlay (OBS)
+
+In den Einstellungen steht eine Adresse für eine OBS-Browserquelle. Sie zeigt das Spielgeschehen
+mit durchsichtigem Hintergrund und hat einen **eigenen Schlüssel, der nur zuschauen darf**: Er kann
+keine Tasten auslösen und keine Layouts ändern. „Neue Adresse“ macht die alte ungültig.
 
 ## Modi
 

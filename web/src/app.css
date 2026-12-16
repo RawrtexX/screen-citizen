@@ -17,7 +17,7 @@
 
   /* Abgeleitete Töne: Beschriftungen, Füllflächen, Trennlinien. */
   --label-2: color-mix(in srgb, var(--text) 62%, transparent);
-  --label-3: color-mix(in srgb, var(--text) 38%, transparent);
+  --label-3: color-mix(in srgb, var(--text) 55%, transparent);
   --fill: color-mix(in srgb, var(--text) 8%, transparent);
   --fill-2: color-mix(in srgb, var(--text) 13%, transparent);
   --fill-3: color-mix(in srgb, var(--text) 19%, transparent);
@@ -31,6 +31,7 @@
 
   --green: #30d158;
   --red: #ff453a;
+  --red-text: #ff6961;
   --orange: #ff9f0a;
   --yellow: #ffd60a;
 
@@ -85,8 +86,10 @@ button {
   border-radius: var(--r-sm);
   background: var(--fill);
   padding: 8px 14px;
+  position: relative;
   font-weight: 500;
   cursor: pointer;
+  touch-action: manipulation;
   transition:
     background-color 180ms var(--ease),
     color 180ms var(--ease),
@@ -101,6 +104,16 @@ button {
 button:active:not(:disabled) {
   transform: scale(0.97);
   background: var(--fill-3);
+}
+/* Unsichtbar vergrößerte Tippfläche: Knöpfe bleiben optisch kompakt,
+   sind aber mindestens 44 x 44 px groß zu treffen (Touch-Richtlinie). */
+button:not(.btn)::after {
+  content: '';
+  position: absolute;
+  top: min(0px, calc((100% - 44px) / 2));
+  bottom: min(0px, calc((100% - 44px) / 2));
+  left: min(0px, calc((100% - 44px) / 2));
+  right: min(0px, calc((100% - 44px) / 2));
 }
 button:disabled {
   opacity: 0.35;
@@ -130,7 +143,7 @@ button.tinted {
 }
 button.danger,
 .danger {
-  color: var(--red);
+  color: var(--red-text);
 }
 button.danger {
   background: color-mix(in srgb, var(--red) 14%, transparent);
@@ -183,6 +196,19 @@ input[type='checkbox'],
 input[type='radio'],
 input[type='range'] {
   accent-color: var(--accent);
+}
+input[type='checkbox'],
+input[type='radio'] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  flex: none;
+  cursor: pointer;
+}
+summary {
+  padding-block: 6px;
+  cursor: pointer;
+  touch-action: manipulation;
 }
 input[type='color'] {
   appearance: none;

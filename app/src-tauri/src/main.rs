@@ -1,12 +1,14 @@
-//! Desktop-App: startet den lokalen Server und öffnet das Panel in einem Fenster,
-//! das man auf den Touch-Monitor schiebt.
+//! Desktop-App: startet den lokalen Server und zeigt in einem normalen Fenster die Editoren
+//! (Layout, Handy-Oberfläche) und die Zusatzfunktionen (Handelsrouten, Mining, Schiffsdaten …).
+//! Gespielt wird am Handy oder Tablet: Dort öffnet man die Adresse aus „Gerät verbinden“.
 //!
-//! Unter Windows bekommt das Fenster den Stil `WS_EX_NOACTIVATE`: Antippen soll dem Spiel
-//! nicht den Fokus wegnehmen, sonst landen die Tastendrücke im Panel statt in Star Citizen.
+//! Position, Größe, Monitor und Vollbild des Fensters werden beim Beenden gespeichert und beim
+//! nächsten Start wiederhergestellt. Fehlt der Monitor inzwischen, öffnet es auf dem Hauptmonitor.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
+use tauri_plugin_window_state::StateFlags;
 
 fn main() {
     tracing_subscriber::fmt()
@@ -16,6 +18,12 @@ fn main() {
         .init();
 
     tauri::Builder::default()
+        // Sichtbarkeit nicht merken: das Panel soll beim Start immer erscheinen.
+        .plugin(
+            tauri_plugin_window_state::Builder::default()
+                .with_state_flags(StateFlags::all() & !StateFlags::VISIBLE)
+                .build(),
+        )
         .setup(|app| {
             let config = sc_server::Config::new();
             let ports = (config.port, config.local_port);
@@ -26,39 +34,16 @@ fn main() {
             }
 
             // Das Fenster nutzt den lokalen Zugang (127.0.0.1), der den PC nie verlässt.
-            let url: tauri::Url = running.local_url().parse()?;
-            let window = WebviewWindowBuilder::new(app, "panel", WebviewUrl::External(url))
+            // `app=1` schaltet die Oberfläche auf Desktop-Betrieb (nur Editoren und Zusatzfunktionen).
+            let url: tauri::Url = format!("{}&app=1", running.local_url()).parse()?;
+            WebviewWindowBuilder::new(app, "panel", WebviewUrl::External(url))
                 .title("Screen Citizen")
-                .inner_size(1024.0, 640.0)
-                .focused(false)
+                .inner_size(1180.0, 760.0)
+                .min_inner_size(760.0, 520.0)
                 .build()?;
-
-            #[cfg(windows)]
-            no_activate::apply(&window)?;
-            #[cfg(not(windows))]
-            let _ = window;
             app.manage(running);
             Ok(())
         })
         .run(tauri::generate_context!())
         .expect("Screen Citizen konnte nicht gestartet werden");
-}
-
-#[cfg(windows)]
-mod no_activate {
-    use windows_sys::Win32::Foundation::HWND;
-    use windows_sys::Win32::UI::WindowsAndMessaging::{
-        GetWindowLongPtrW, SetWindowLongPtrW, GWL_EXSTYLE, WS_EX_NOACTIVATE,
-    };
-
-    /// Fenster kann angetippt werden, ohne aktiv zu werden.
-    pub fn apply(window: &tauri::WebviewWindow) -> Result<(), Box<dyn std::error::Error>> {
-        let hwnd = window.hwnd()?.0 as HWND;
-        // SAFETY: gültiges Fensterhandle aus Tauri; nur der erweiterte Stil wird ergänzt.
-        unsafe {
-            let style = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
-            SetWindowLongPtrW(hwnd, GWL_EXSTYLE, style | WS_EX_NOACTIVATE as isize);
-        }
-        Ok(())
-    }
 }

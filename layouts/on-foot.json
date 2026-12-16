@@ -1,0 +1,139 @@
+{
+  "lang": "en",
+  "name": "On foot",
+  "description": "Switches here automatically when you leave your ship.",
+  "onFoot": true,
+  "theme": {
+    "background": "#04070a",
+    "surface": "#1d242c",
+    "accent": "#5ac8fa",
+    "text": "#e7eff8",
+    "radius": 14,
+    "font": "-apple-system, BlinkMacSystemFont, 'Inter Variable', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif"
+  },
+  "pages": [
+    {
+      "id": "foot",
+      "title": "On foot",
+      "columns": 4,
+      "groups": [
+        {
+          "title": "Gear",
+          "buttons": [
+            {
+              "id": "helmet",
+              "label": "Helmet",
+              "key": "RAlt+H",
+              "action": "toggleEquipHelmet",
+              "toggle": true
+            },
+            {
+              "id": "flashlight",
+              "label": "Flashlight",
+              "key": "T",
+              "action": "toggle_flashlight",
+              "toggle": true
+            },
+            {
+              "id": "visor_wipe",
+              "label": "Wipe visor",
+              "key": "LAlt+X",
+              "action": "visor_wipe"
+            },
+            {
+              "id": "holster",
+              "label": "Holster",
+              "key": "R",
+              "mode": "long",
+              "holdMs": 1500,
+              "action": "holster"
+            },
+            {
+              "id": "inventory",
+              "label": "Inventory",
+              "key": "I",
+              "action": "pc_pit_inventory",
+              "span": 2
+            },
+            {
+              "id": "mobiglas",
+              "label": "mobiGlas",
+              "key": "F1",
+              "action": "mobiglas",
+              "span": 2
+            }
+          ]
+        },
+        {
+          "title": "Weapons",
+          "buttons": [
+            {
+              "id": "primary",
+              "label": "Primary",
+              "key": "1",
+              "action": "select_primary_pit"
+            },
+            {
+              "id": "secondary",
+              "label": "Secondary",
+              "key": "2",
+              "action": "select_secondary_pit"
+            },
+            {
+              "id": "sidearm",
+              "label": "Sidearm",
+              "key": "3",
+              "action": "select_sidearm_pit"
+            },
+            {
+              "id": "gadget",
+              "label": "Gadget",
+              "key": "5",
+              "action": "select_gadget_pit"
+            },
+            {
+              "id": "firemode",
+              "label": "Fire mode",
+              "key": "B",
+              "action": "weapon_change_firemode"
+            },
+            {
+              "id": "stance",
+              "label": "Stance",
+              "key": "LAlt+R",
+              "action": "toggle_lowered"
+            }
+          ]
+        },
+        {
+          "title": "Other",
+          "buttons": [
+            {
+              "id": "starmap",
+              "label": "Star map",
+              "key": "F2",
+              "action": "v_starmap",
+              "span": 2
+            },
+            {
+              "id": "third_person",
+              "label": "Third person",
+              "key": "F4",
+              "action": "thirdperson",
+              "toggle": true
+            },
+            {
+              "id": "rescue",
+              "label": "Call rescue",
+              "key": "M",
+              "mode": "long",
+              "holdMs": 2500,
+              "action": "downedRevivalRequest",
+              "color": "#ff6b5b"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

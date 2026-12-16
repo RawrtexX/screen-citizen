@@ -8,7 +8,9 @@
 //!
 //! Beide verlangen den Zugangsschlüssel. Details: SECURITY.md.
 
+mod game;
 mod layouts;
+mod presets;
 pub mod gamelog;
 pub mod keybinds;
 pub mod security;
@@ -87,10 +89,26 @@ pub(crate) struct AppState {
     pub lan_base: Option<String>,
     pub local_base: String,
     pub fingerprint: Option<String>,
-    /// Aktuelles Schiff aus der Game.log (Klassenname, z. B. `AEGS_Gladius`).
-    pub ship: tokio::sync::watch::Receiver<Option<String>>,
-    /// Orte, an denen die actionmaps.xml gesucht wird.
-    pub actionmaps: Vec<PathBuf>,
+    /// Eigene Zertifizierungsstelle (DER), zum Installieren auf Handy/Tablet.
+    pub ca_der: Option<Vec<u8>>,
+    pub ca_fingerprint: Option<String>,
+    /// Spielgeschehen aus der Game.log (Schiff, Ereignisse, Statistik).
+    pub game_state: tokio::sync::watch::Receiver<gamelog::GameState>,
+    /// Wo das Spiel liegt.
+    pub game: game::GameDirs,
+    /// Fest eingestellte actionmaps.xml (Kommandozeile), sonst aus den Spielordnern.
+    pub actionmaps: Option<PathBuf>,
+    /// Schlüssel nur zum Mitlesen (Stream-Overlay). Kann keine Tasten auslösen.
+    pub overlay_token: TokenStore,
+    /// Makros, die gerade laufen (Layout, Knopf), damit Doppeltippen sie nicht doppelt startet.
+    pub running_macros: std::sync::Mutex<std::collections::HashSet<(String, String)>>,
+    /// Das Layout, das gerade auf allen Geräten gezeigt wird (Handy folgt dem PC und umgekehrt).
+    pub active: RwLock<Option<String>>,
+    active_file: PathBuf,
+    /// Eigene Presets (gesicherte Layout-Stände).
+    pub presets_dir: PathBuf,
+    /// Zählt jede Änderung an Layouts oder am aktiven Layout; Geräte laden dann neu.
+    pub layouts_rev: tokio::sync::watch::Sender<u64>,
 }
 
 impl AppState {
@@ -98,6 +116,28 @@ impl AppState {
         let result = layouts::load_all(&self.layouts_dir);
         *self.layouts.write().unwrap() = result.layouts;
         result.errors
+    }
+
+    /// Das aktive Layout, falls es noch existiert.
+    pub(crate) fn active_id(&self) -> Option<String> {
+        let id = self.active.read().unwrap().clone()?;
+        self.layouts.read().unwrap().contains_key(&id).then_some(id)
+    }
+
+    /// Meldet allen verbundenen Geräten, dass sich Layouts oder das aktive Layout geändert haben.
+    pub(crate) fn bump_layouts(&self) {
+        self.layouts_rev.send_modify(|n| *n += 1);
+    }
+
+    fn set_active(&self, id: &str) {
+        if self.active.read().unwrap().as_deref() == Some(id) {
+            return;
+        }
+        *self.active.write().unwrap() = Some(id.to_string());
+        if let Err(e) = std::fs::write(&self.active_file, id) {
+            tracing::warn!("Aktives Layout konnte nicht gespeichert werden: {e}");
+        }
+        self.bump_layouts();
     }
 
     fn with_token(base: &str, token: &str) -> String {
@@ -110,6 +150,11 @@ impl AppState {
 
     fn local_url(&self) -> String {
         Self::with_token(&self.local_base, &self.token.get())
+    }
+
+    /// Adresse für das Stream-Overlay (nur auf diesem PC, nur lesen).
+    fn overlay_url(&self) -> String {
+        format!("{}/?overlay={}", self.local_base, self.overlay_token.get())
     }
 }
 
@@ -169,7 +214,8 @@ pub async fn start_with_token(
         lan = Some((listener, addr, material, base));
     }
 
-    let (ship_tx, ship_rx) = tokio::sync::watch::channel(None);
+    let (game_tx, game_rx) = tokio::sync::watch::channel(gamelog::GameState::default());
+    let overlay_token = TokenStore::load_or_create(&config.data_dir.join("overlay-token.txt"))?;
     let state = Arc::new(AppState {
         backend,
         layouts_dir: config.layouts_dir.clone(),
@@ -179,24 +225,42 @@ pub async fn start_with_token(
         lan_base: lan.as_ref().and_then(|l| l.3.clone()),
         local_base: format!("http://127.0.0.1:{}", local_addr.port()),
         fingerprint: lan.as_ref().map(|l| l.2.fingerprint.clone()),
-        ship: ship_rx,
-        actionmaps: keybinds::candidates(config.actionmaps.as_deref(), &config.game_log),
+        ca_der: lan.as_ref().map(|l| l.2.ca_der.clone()),
+        ca_fingerprint: lan.as_ref().map(|l| l.2.ca_fingerprint.clone()),
+        game_state: game_rx,
+        game: game::GameDirs::load(&config.data_dir, config.game_log.clone()),
+        actionmaps: config.actionmaps.clone(),
+        overlay_token,
+        running_macros: Default::default(),
+        active: RwLock::new(std::fs::read_to_string(config.data_dir.join("active-layout.txt")).ok().map(|s| s.trim().to_string()).filter(|s| layouts::valid_id(s))),
+        active_file: config.data_dir.join("active-layout.txt"),
+        presets_dir: config.data_dir.join("presets"),
+        layouts_rev: tokio::sync::watch::channel(0).0,
     });
     state.reload();
     let app = router(state.clone());
 
     let mut tasks = Vec::new();
+    tokio::task::spawn_blocking(precompress_web);
     let local_app = app.clone().into_make_service_with_connect_info::<SocketAddr>();
     tasks.push(tokio::spawn(async move { axum::serve(local_listener, local_app).await }));
 
-    let candidates = match &config.game_log {
-        GameLog::Auto => Some(gamelog::default_candidates()),
-        GameLog::Path(p) => Some(vec![p.clone()]),
-        GameLog::Off => None,
-    };
-    if let Some(c) = candidates {
+    if state.game.enabled() {
+        // Spielordner suchen: sofort beim Start, danach jede Minute, solange keiner gefunden ist.
+        let s = state.clone();
         tasks.push(tokio::spawn(async move {
-            gamelog::watch_log(c, ship_tx, std::time::Duration::from_secs(1)).await;
+            loop {
+                if s.game.needs_scan() {
+                    let s2 = s.clone();
+                    let _ = tokio::task::spawn_blocking(move || s2.game.rescan()).await;
+                }
+                tokio::time::sleep(std::time::Duration::from_secs(60)).await;
+            }
+        }));
+        let s = state.clone();
+        let candidates: gamelog::Candidates = Arc::new(move || s.game.log_candidates());
+        tasks.push(tokio::spawn(async move {
+            gamelog::watch_log(candidates, game_tx, std::time::Duration::from_secs(1)).await;
             Ok(())
         }));
     }
@@ -220,12 +284,21 @@ fn router(state: Arc<AppState>) -> Router {
         .route("/api/info", get(info))
         .route("/api/layouts", get(list_layouts))
         .route("/api/layouts/{id}", get(get_layout).put(put_layout).delete(delete_layout))
+        .route("/api/active", axum::routing::put(put_active))
+        .route("/api/presets", get(presets::list).post(presets::create))
+        .route("/api/presets/{id}", get(presets::get).delete(presets::delete))
         .route("/api/qr.svg", get(qr_svg))
         .route("/api/token/rotate", post(rotate_token))
         .route("/api/keybinds", get(keybinds::list))
         .route("/api/keybinds/import", post(keybinds::import))
+        .route("/api/templates", get(templates))
+        .route("/api/game", get(game::get).put(game::put))
+        .route("/api/game/scan", post(game::scan))
+        .route("/api/overlay/rotate", post(rotate_overlay))
         .route("/ws", get(ws::handler))
         .route_layer(axum::middleware::from_fn_with_state(state.clone(), require_token));
+    // Nach route_layer angehängt: ohne Zugangsschlüssel erreichbar.
+    let api = api.route("/ca.crt", get(ca_cert));
     api.fallback(static_file)
         .layer(axum::middleware::map_response(|mut res: Response| async move {
             security::add_security_headers(res.headers_mut());
@@ -264,6 +337,12 @@ async fn require_token(
         .and_then(|v| v.to_str().ok())
         .map(str::to_string);
     let given = q.token.or(header_token).unwrap_or_default();
+    // Der Overlay-Schlüssel öffnet nur die WebSocket-Verbindung, und die nur zum Mitlesen.
+    if req.uri().path() == "/ws" && state.overlay_token.matches(&given) {
+        let mut req = req;
+        req.extensions_mut().insert(ws::ReadOnly);
+        return next.run(req).await;
+    }
     if !state.token.matches(&given) {
         state.limiter.record_fail(ip);
         tracing::warn!(%ip, "Falscher Zugangsschlüssel");
@@ -282,7 +361,11 @@ struct Info {
     backend: &'static str,
     lan_url: Option<String>,
     tls_fingerprint: Option<String>,
+    /// Fingerabdruck der eigenen Zertifizierungsstelle (zum Vergleichen beim Installieren).
+    ca_fingerprint: Option<String>,
     layouts_dir: String,
+    /// Adresse für ein Stream-Overlay in OBS (nur auf diesem PC, nur lesen).
+    overlay_url: String,
 }
 
 async fn info(State(state): State<Arc<AppState>>) -> Json<Info> {
@@ -291,8 +374,18 @@ async fn info(State(state): State<Arc<AppState>>) -> Json<Info> {
         backend: state.backend.name(),
         lan_url: state.lan_url(),
         tls_fingerprint: state.fingerprint.clone(),
+        ca_fingerprint: state.ca_fingerprint.clone(),
         layouts_dir: state.layouts_dir.display().to_string(),
+        overlay_url: state.overlay_url(),
     })
+}
+
+/// Neuer Overlay-Schlüssel, z. B. wenn die Adresse im Stream zu sehen war.
+async fn rotate_overlay(State(state): State<Arc<AppState>>) -> Response {
+    match state.overlay_token.rotate() {
+        Ok(_) => Json(serde_json::json!({ "overlayUrl": state.overlay_url() })).into_response(),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response(),
+    }
 }
 
 #[derive(Serialize)]
@@ -319,11 +412,14 @@ struct LayoutSummary {
     description: String,
     ships: Vec<String>,
     lang: Option<String>,
+    on_foot: bool,
 }
 
 #[derive(Serialize)]
 struct LayoutList {
     layouts: Vec<LayoutSummary>,
+    /// Das Layout, das alle Geräte gerade zeigen sollen.
+    active: Option<String>,
     errors: Vec<LayoutFileError>,
 }
 
@@ -341,10 +437,18 @@ async fn list_layouts(State(state): State<Arc<AppState>>) -> Json<LayoutList> {
         .read()
         .unwrap()
         .values()
-        .map(|l| LayoutSummary { id: l.id.clone(), name: l.name.clone(), description: l.description.clone(), ships: l.ships.clone(), lang: l.lang.clone() })
+        .map(|l| LayoutSummary {
+            id: l.id.clone(),
+            name: l.name.clone(),
+            description: l.description.clone(),
+            ships: l.ships.clone(),
+            lang: l.lang.clone(),
+            on_foot: l.on_foot,
+        })
         .collect();
     Json(LayoutList {
         layouts,
+        active: state.active_id(),
         errors: errors.into_iter().map(|(file, message)| LayoutFileError { file, message }).collect(),
     })
 }
@@ -378,8 +482,25 @@ async fn put_layout(State(state): State<Arc<AppState>>, Path(id): Path<String>, 
         return (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response();
     }
     tracing::info!(%id, "Layout gespeichert");
-    state.layouts.write().unwrap().insert(id, layout.clone());
+    state.layouts.write().unwrap().insert(id.clone(), layout.clone());
+    // Wer ein Layout speichert, will es auch sehen: es wird zum aktiven Layout aller Geräte.
+    state.set_active(&id);
+    state.bump_layouts();
     Json(layout).into_response()
+}
+
+#[derive(Deserialize)]
+struct ActiveBody {
+    id: String,
+}
+
+/// Stellt das Layout ein, das alle Geräte zeigen (z. B. nach einem Wechsel am PC oder am Handy).
+async fn put_active(State(state): State<Arc<AppState>>, Json(body): Json<ActiveBody>) -> Response {
+    if !state.layouts.read().unwrap().contains_key(&body.id) {
+        return (StatusCode::NOT_FOUND, "Layout nicht gefunden").into_response();
+    }
+    state.set_active(&body.id);
+    StatusCode::NO_CONTENT.into_response()
 }
 
 async fn delete_layout(State(state): State<Arc<AppState>>, Path(id): Path<String>) -> Response {
@@ -394,11 +515,34 @@ async fn delete_layout(State(state): State<Arc<AppState>>, Path(id): Path<String
     }
     tracing::info!(%id, "Layout gelöscht");
     state.layouts.write().unwrap().remove(&id);
+    state.bump_layouts();
     StatusCode::NO_CONTENT.into_response()
 }
 
-async fn qr_svg(State(state): State<Arc<AppState>>) -> Response {
-    let Some(url) = state.lan_url() else {
+/// Mitgelieferte Vorlagen für die Galerie im Panel (immer verfügbar, auch wenn der Nutzer
+/// seine Kopien längst geändert oder gelöscht hat).
+async fn templates() -> Json<Vec<Layout>> {
+    Json(
+        layouts::BUNDLED
+            .iter()
+            .filter_map(|(file, json)| Layout::from_json(file.trim_end_matches(".json"), json).ok())
+            .collect(),
+    )
+}
+
+#[derive(Deserialize)]
+struct QrQuery {
+    /// `ca`: Adresse des Zertifikats statt der Panel-Adresse (zum Installieren auf dem Handy).
+    what: Option<String>,
+}
+
+async fn qr_svg(State(state): State<Arc<AppState>>, Query(q): Query<QrQuery>) -> Response {
+    let url = if q.what.as_deref() == Some("ca") {
+        state.lan_base.as_ref().map(|b| format!("{b}/ca.crt"))
+    } else {
+        state.lan_url()
+    };
+    let Some(url) = url else {
         return (StatusCode::NOT_FOUND, "Kein Netzwerkzugriff aktiviert").into_response();
     };
     match qrcode::QrCode::new(url.as_bytes()) {
@@ -414,21 +558,114 @@ async fn qr_svg(State(state): State<Arc<AppState>>) -> Response {
     }
 }
 
-async fn static_file(uri: Uri) -> Response {
-    let path = uri.path().trim_start_matches('/');
-    let path = if path.is_empty() { "index.html" } else { path };
-    let file = WebAssets::get(path).or_else(|| WebAssets::get("index.html"));
-    match file {
-        Some(f) => {
-            let mime = f.metadata.mimetype().to_string();
-            ([(header::CONTENT_TYPE, mime)], f.data).into_response()
-        }
-        None => (
-            StatusCode::NOT_FOUND,
-            "Web-Oberfläche fehlt. Bitte zuerst im Ordner web/ `npm run build` ausführen.",
+/// Zertifikat der eigenen Zertifizierungsstelle. Öffentlich (enthält keinen Schlüssel), damit
+/// ein Handy es vor dem ersten Scannen laden kann.
+async fn ca_cert(State(state): State<Arc<AppState>>) -> Response {
+    match &state.ca_der {
+        Some(der) => (
+            [
+                (header::CONTENT_TYPE, "application/x-x509-ca-cert"),
+                (header::CONTENT_DISPOSITION, "attachment; filename=\"screen-citizen.crt\""),
+                (header::CACHE_CONTROL, "no-cache"),
+            ],
+            der.clone(),
         )
             .into_response(),
+        None => (StatusCode::NOT_FOUND, "Nur im WLAN-Modus").into_response(),
     }
+}
+
+/// Gepackte Fassungen der eingebauten Dateien, beim ersten Abruf erzeugt.
+static GZIP_CACHE: std::sync::LazyLock<std::sync::Mutex<std::collections::HashMap<String, axum::body::Bytes>>> =
+    std::sync::LazyLock::new(Default::default);
+
+fn compressible(mime: &str) -> bool {
+    mime.starts_with("text/")
+        || mime.contains("javascript")
+        || mime.contains("json")
+        || mime.contains("svg")
+        || mime.contains("manifest")
+}
+
+fn gzip(path: &str, data: &[u8]) -> axum::body::Bytes {
+    use std::io::Write;
+    let mut cache = GZIP_CACHE.lock().unwrap();
+    cache
+        .entry(path.to_string())
+        .or_insert_with(|| {
+            let mut enc = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::best());
+            let _ = enc.write_all(data);
+            axum::body::Bytes::from(enc.finish().unwrap_or_default())
+        })
+        .clone()
+}
+
+/// Packt alle Textdateien vorab (im Hintergrund beim Start), damit schon der erste
+/// Seitenaufruf nicht auf das Packen warten muss.
+fn precompress_web() {
+    for path in WebAssets::iter() {
+        if let Some(f) = WebAssets::get(&path) {
+            if compressible(f.metadata.mimetype()) && f.data.len() > 1024 {
+                gzip(&path, &f.data);
+            }
+        }
+    }
+}
+
+/// Liefert die Web-Oberfläche. Dateien unter `assets/` tragen einen Inhalts-Hash im Namen
+/// und dürfen dauerhaft im Browser bleiben; `index.html` wird jedes Mal kurz nachgefragt
+/// (ETag, Antwort 304 ohne Inhalt, wenn sich nichts geändert hat). Text wird gepackt (gzip).
+async fn static_file(uri: Uri, headers: axum::http::HeaderMap) -> Response {
+    let path = uri.path().trim_start_matches('/');
+    let mut path = if path.is_empty() { "index.html" } else { path };
+    let file = match WebAssets::get(path) {
+        Some(f) => f,
+        None => match WebAssets::get("index.html") {
+            Some(f) => {
+                path = "index.html";
+                f
+            }
+            None => {
+                return (
+                    StatusCode::NOT_FOUND,
+                    "Web-Oberfläche fehlt. Bitte zuerst im Ordner web/ `npm run build` ausführen.",
+                )
+                    .into_response()
+            }
+        },
+    };
+    let etag = format!(
+        "\"{}\"",
+        file.metadata.sha256_hash()[..12].iter().map(|b| format!("{b:02x}")).collect::<String>()
+    );
+    let cache = if path.starts_with("assets/") { "public, max-age=31536000, immutable" } else { "no-cache" };
+    let mut res_headers = axum::http::HeaderMap::new();
+    res_headers.insert(header::CACHE_CONTROL, HeaderValue::from_static(cache));
+    res_headers.insert(header::VARY, HeaderValue::from_static("accept-encoding"));
+    if let Ok(v) = HeaderValue::from_str(&etag) {
+        res_headers.insert(header::ETAG, v);
+    }
+    let not_modified = headers
+        .get(header::IF_NONE_MATCH)
+        .and_then(|v| v.to_str().ok())
+        .is_some_and(|v| v.split(',').any(|t| t.trim() == etag));
+    if not_modified {
+        return (StatusCode::NOT_MODIFIED, res_headers).into_response();
+    }
+    let mime = file.metadata.mimetype().to_string();
+    let wants_gzip = headers
+        .get(header::ACCEPT_ENCODING)
+        .and_then(|v| v.to_str().ok())
+        .is_some_and(|v| v.split(',').any(|e| e.trim().starts_with("gzip")));
+    if let Ok(v) = HeaderValue::from_str(&mime) {
+        res_headers.insert(header::CONTENT_TYPE, v);
+    }
+    if wants_gzip && compressible(&mime) && file.data.len() > 1024 {
+        res_headers.insert(header::CONTENT_ENCODING, HeaderValue::from_static("gzip"));
+        let body = gzip(path, &file.data);
+        return (res_headers, body).into_response();
+    }
+    (res_headers, file.data).into_response()
 }
 
 #[cfg(test)]

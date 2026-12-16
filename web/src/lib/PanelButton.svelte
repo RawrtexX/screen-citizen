@@ -1,30 +1,73 @@
 <script lang="ts">
+  import { feedback } from './prefs.svelte';
   import type { Button } from './types';
-  import { t } from './i18n.svelte';
+  import Glyph from './Glyph.svelte';
+  import { glyphName } from './glyphs';
 
   let {
     button,
     active = false,
+    fs,
     onpress,
     onrelease,
   }: {
     button: Button;
     active?: boolean;
+    /** Schriftgröße in Pixeln; passt sich dem Knopf im Raster an. */
+    fs?: number;
     onpress: () => void;
     onrelease: () => void;
   } = $props();
 
   let pressed = $state(false);
+  // Bei Fingern auf Knöpfen ohne „Halten“ erst beim Loslassen auslösen: So kann man
+  // auch auf einem Knopf ansetzen und scrollen, ohne versehentlich eine Taste zu senden.
+  let waiting: { id: number; x: number; y: number } | null = null;
+  const MOVE = 10;
 
-  function down(e: PointerEvent) {
-    e.preventDefault();
-    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-    pressed = true;
-    navigator.vibrate?.(12);
+  function fire() {
+    feedback();
     onpress();
   }
 
-  function up() {
+  function down(e: PointerEvent) {
+    if (e.button > 0) return;
+    pressed = true;
+    if (e.pointerType === 'touch' && button.mode !== 'hold') {
+      waiting = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      return;
+    }
+    e.preventDefault();
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    fire();
+  }
+
+  function move(e: PointerEvent) {
+    if (waiting?.id === e.pointerId && Math.hypot(e.clientX - waiting.x, e.clientY - waiting.y) > MOVE) cancel();
+  }
+
+  function up(e: PointerEvent) {
+    if (!pressed) return;
+    pressed = false;
+    if (waiting) {
+      const ok = waiting.id === e.pointerId;
+      waiting = null;
+      if (ok) {
+        fire();
+        onrelease();
+      }
+      return;
+    }
+    onrelease();
+  }
+
+  /** Der Browser hat das Scrollen übernommen (oder der Finger ist weggerutscht). */
+  function cancel() {
+    if (waiting) {
+      waiting = null;
+      pressed = false;
+      return;
+    }
     if (!pressed) return;
     pressed = false;
     onrelease();
@@ -36,23 +79,31 @@
   class:pressed
   class:active
   class:hold={button.mode !== 'tap'}
+  class:hold-only={button.mode === 'hold'}
   class:colored={!!button.color}
+  class:iconly={!!button.icon && !button.label}
+  style:--fs={fs ? `${fs}px` : null}
   style:--btn-accent={button.color ?? 'var(--accent)'}
   onpointerdown={down}
+  onpointermove={move}
   onpointerup={up}
-  onpointercancel={up}
+  onpointercancel={cancel}
   oncontextmenu={(e) => e.preventDefault()}
   title={button.key}
 >
-  <span class="label">{button.label}</span>
-  <span class="key">{button.key}{button.mode === 'hold' ? ` · ${t('hold')}` : ''}{button.mode === 'long' ? ` · ${t('long')}` : ''}</span>
+  {#if button.icon}
+    {@const g = glyphName(button.icon)}
+    <span class="glyph" class:svg={!!g} aria-hidden="true">{#if g}<Glyph name={g} />{:else}{button.icon}{/if}</span>
+  {/if}
+  {#if button.label}<span class="label">{button.label}</span>{/if}
 </button>
 
 <style>
   .btn {
     position: relative;
-    min-height: 84px;
-    padding: 12px 10px;
+    min-height: 0;
+    padding: 2px;
+    font-size: var(--fs, 14px);
     border-radius: var(--radius);
     color: var(--text);
     background:
@@ -67,8 +118,9 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 7px;
-    touch-action: none;
+    gap: 0.15em;
+    /* Senkrecht scrollen erlaubt; Halten-Knöpfe sperren es (siehe unten). */
+    touch-action: pan-y;
     transition:
       transform 320ms var(--spring),
       background-color 200ms var(--ease),
@@ -95,24 +147,21 @@
     opacity: 0.85;
   }
   .label {
-    font-size: clamp(0.88rem, 2.2vw, 1.05rem);
-    overflow-wrap: anywhere;
+    font-size: 1em;
+    line-height: 1.1;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+    overflow-wrap: break-word;
     hyphens: auto;
-    line-height: 1.15;
+    min-width: 0;
     max-width: 100%;
     font-weight: 600;
     text-align: center;
     letter-spacing: -0.01em;
     transition: color 200ms var(--ease);
-  }
-  .key {
-    font-size: 0.68rem;
-    color: var(--label-3);
-    font-family: var(--font-mono);
-    letter-spacing: 0.02em;
-    padding: 2px 7px;
-    border-radius: 6px;
-    background: var(--fill);
   }
   /* Druck: Licht in der Knopffarbe von der Mitte aus. */
   .btn::after {
@@ -144,10 +193,6 @@
   .btn.active .label {
     color: color-mix(in srgb, var(--btn-accent) 70%, white);
   }
-  .btn.active .key {
-    color: color-mix(in srgb, var(--btn-accent) 80%, white);
-    background: color-mix(in srgb, var(--btn-accent) 18%, transparent);
-  }
   .btn.active::before {
     content: '';
     position: absolute;
@@ -160,5 +205,30 @@
     background: var(--btn-accent);
     box-shadow: 0 0 8px var(--btn-accent);
     opacity: 1;
+  }
+  .btn.hold-only {
+    touch-action: none;
+  }
+  .glyph {
+    font-size: 1.6em;
+    line-height: 1;
+    display: inline-flex;
+  }
+  .glyph.svg {
+    color: var(--btn-accent);
+  }
+  .iconly .glyph {
+    font-size: 2.1em;
+  }
+  .btn.colored::before {
+    left: 14%;
+    right: 14%;
+  }
+  .btn.active::before {
+    top: 4px;
+    right: 4px;
+    width: 5px;
+    height: 5px;
+    left: auto;
   }
 </style>

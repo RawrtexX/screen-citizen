@@ -1,0 +1,63 @@
+// Texte der Galerie (eigene kleine Liste, damit die Seite unabhängig vom Panel bleibt).
+export type GLang = 'de' | 'en';
+
+export const G = {
+  de: {
+    title: 'Layout-Galerie',
+    sub: 'Fertige Layouts für Screen Citizen, das kostenlose Touch-Panel für Star Citizen.',
+    how: 'So geht’s: Code kopieren, in Screen Citizen in der Layout-Auswahl „＋ Layout hinzufügen …“ öffnen und einfügen.',
+    search: 'Suchen: Schiff, Name, Autor …',
+    all: 'Alle',
+    official: 'Vorlage',
+    community: 'Community',
+    by: 'von {a}',
+    buttons: '{n} Knöpfe',
+    pages: '{n} Seiten',
+    page1: '1 Seite',
+    macros: '{n} Makros',
+    macro1: '1 Makro',
+    onFoot: 'zu Fuß',
+    copy: 'Code kopieren',
+    copied: 'Kopiert ✓',
+    file: 'Datei',
+    none: 'Nichts gefunden.',
+    noneCommunity: 'Noch keine Community-Layouts. Teile als Erste oder Erster dein Layout!',
+    submitTitle: 'Eigenes Layout teilen',
+    submitText: 'Im Editor auf „Teilen“ tippen, Code kopieren und über GitHub einreichen. Nach einer kurzen Prüfung erscheint es hier.',
+    submit: 'Layout einreichen',
+    download: 'Screen Citizen herunterladen',
+    tools: { power: 'Energie' } as Record<string, string>,
+    foot: 'Inoffizielles Fan-Projekt. Nicht mit Cloud Imperium Games verbunden. Star Citizen® ist eine Marke von Cloud Imperium Rights LLC.',
+  },
+  en: {
+    title: 'Layout gallery',
+    sub: 'Ready-made layouts for Screen Citizen, the free touch panel for Star Citizen.',
+    how: 'How to: copy the code, open “＋ Add layout …” in Screen Citizen’s layout list and paste it.',
+    search: 'Search: ship, name, author …',
+    all: 'All',
+    official: 'Template',
+    community: 'Community',
+    by: 'by {a}',
+    buttons: '{n} buttons',
+    pages: '{n} pages',
+    page1: '1 page',
+    macros: '{n} macros',
+    macro1: '1 macro',
+    onFoot: 'on foot',
+    copy: 'Copy code',
+    copied: 'Copied ✓',
+    file: 'File',
+    none: 'Nothing found.',
+    noneCommunity: 'No community layouts yet. Be the first to share yours!',
+    submitTitle: 'Share your layout',
+    submitText: 'Tap “Share” in the editor, copy the code and submit it on GitHub. After a short check it appears here.',
+    submit: 'Submit layout',
+    download: 'Download Screen Citizen',
+    tools: { power: 'Power' } as Record<string, string>,
+    foot: 'Unofficial fan project. Not affiliated with Cloud Imperium Games. Star Citizen® is a trademark of Cloud Imperium Rights LLC.',
+  },
+};
+
+export function fill(s: string, vars: Record<string, string | number>): string {
+  return s.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ''));
+}

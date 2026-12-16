@@ -35,8 +35,12 @@ impl Drop for TestServer {
 }
 
 async fn start_test_server(lan: bool) -> TestServer {
+    start_test_server_with(lan, crate::GameLog::Off).await
+}
+
+async fn start_test_server_with(lan: bool, game_log: crate::GameLog) -> TestServer {
     let dir = std::env::temp_dir().join(format!("sc-srv-{}", security::random_token()));
-    let config = Config { port: 0, local_port: 0, layouts_dir: dir.join("layouts"), data_dir: dir.clone(), lan, game_log: crate::GameLog::Off, actionmaps: Some(dir.join("actionmaps.xml")) };
+    let config = Config { port: 0, local_port: 0, layouts_dir: dir.join("layouts"), data_dir: dir.clone(), lan, game_log, actionmaps: Some(dir.join("actionmaps.xml")) };
     let rec = Arc::new(Recorder::default());
     let running = start_with_token(config, rec.clone(), TokenStore::fixed(TOKEN)).await.unwrap();
     let base = format!("127.0.0.1:{}", running.local_addr.port());
@@ -86,6 +90,30 @@ async fn api_requires_token_and_sends_security_headers() {
 }
 
 #[tokio::test]
+async fn web_files_are_cached_and_compressed() {
+    let srv = start_test_server(false).await;
+    let get = |path: &str, extra: &str| {
+        let (base, path, extra) = (srv.base.clone(), path.to_string(), extra.to_string());
+        async move { raw_get(tokio::net::TcpStream::connect(&base).await.unwrap(), &base, &path, &extra).await }
+    };
+    let (status, head, _) = get("/", "").await;
+    assert_eq!(status, 200);
+    assert!(head.contains("cache-control: no-cache"), "{head}");
+    let etag = head.lines().find_map(|l| l.strip_prefix("etag: ")).expect("ETag fehlt").to_string();
+    // Unverändert: 304 ohne Inhalt.
+    let (status, _, body) = get("/", &format!("If-None-Match: {etag}\r\n")).await;
+    assert_eq!(status, 304);
+    assert!(body.is_empty());
+    // Dateien mit Hash im Namen bleiben im Browser.
+    if let Some(js) = WebAssets::iter().find(|p| p.starts_with("assets/") && p.ends_with(".js")) {
+        let (status, head, _) = get(&format!("/{js}"), "Accept-Encoding: gzip, br\r\n").await;
+        assert_eq!(status, 200);
+        assert!(head.contains("immutable"), "{head}");
+        assert!(head.contains("content-encoding: gzip"), "{head}");
+    }
+}
+
+#[tokio::test]
 async fn brute_force_is_throttled() {
     let srv = start_test_server(false).await;
     for _ in 0..security::MAX_FAILS {
@@ -122,7 +150,9 @@ async fn websocket_presses_keys_from_layout() {
         tokio_tungstenite::connect_async(format!("ws://{}/ws?token={TOKEN}", srv.base)).await.unwrap();
     // Zuerst meldet der Server das aktuelle Schiff (hier: keins).
     let hello = ws.next().await.unwrap().unwrap().into_text().unwrap();
-    assert_eq!(hello.as_str(), r#"{"t":"ship","class":null}"#);
+    assert!(hello.starts_with(r#"{"t":"game","#) && hello.contains(r#""ship":null"#), "{hello}");
+    let layouts = ws.next().await.unwrap().unwrap().into_text().unwrap();
+    assert!(layouts.starts_with(r#"{"t":"layouts","#), "{layouts}");
 
     // Tap: Fahrwerk (N = 0x31) wird gedrückt und wieder losgelassen.
     ws.send(TMsg::text(r#"{"t":"down","layout":"standard","button":"landing_gear"}"#)).await.unwrap();
@@ -154,7 +184,9 @@ async fn websocket_closes_after_token_rotation() {
         tokio_tungstenite::connect_async(format!("ws://{}/ws?token={TOKEN}", srv.base)).await.unwrap();
     // Zuerst meldet der Server das aktuelle Schiff (hier: keins).
     let hello = ws.next().await.unwrap().unwrap().into_text().unwrap();
-    assert_eq!(hello.as_str(), r#"{"t":"ship","class":null}"#);
+    assert!(hello.starts_with(r#"{"t":"game","#) && hello.contains(r#""ship":null"#), "{hello}");
+    let layouts = ws.next().await.unwrap().unwrap().into_text().unwrap();
+    assert!(layouts.starts_with(r#"{"t":"layouts","#), "{layouts}");
     srv.running.rotate_token().unwrap();
     ws.send(TMsg::text(r#"{"t":"down","layout":"standard","button":"landing_gear"}"#)).await.unwrap();
     let msg = ws.next().await;
@@ -316,4 +348,154 @@ async fn keybinds_import_from_local_file_and_upload() {
     let (status, _, list) = http_get(&srv.base, &format!("/api/keybinds?token={TOKEN}")).await;
     assert_eq!(status, 200);
     assert!(list.contains(r#""action":"v_toggle_landing_system""#));
+}
+
+#[tokio::test]
+async fn macro_runs_steps_in_order() {
+    let srv = start_test_server(false).await;
+    let layout = r#"{"name":"M","pages":[{"id":"p","title":"P","groups":[{"buttons":[
+        {"id":"ready","label":"Startklar","key":"U","then":[{"key":"I","delayMs":50},{"key":"N","delayMs":50,"holdMs":120}]}]}]}]}"#;
+    assert_eq!(http_send(&srv.base, "PUT", &format!("/api/layouts/makro?token={TOKEN}"), layout).await.0, 200);
+    let (mut ws, _) = tokio_tungstenite::connect_async(format!("ws://{}/ws?token={TOKEN}", srv.base)).await.unwrap();
+    let _hello = ws.next().await;
+    ws.send(TMsg::text(r#"{"t":"down","layout":"makro","button":"ready"}"#)).await.unwrap();
+    // Zweiter Druck, während das Makro läuft: wird ignoriert.
+    ws.send(TMsg::text(r#"{"t":"down","layout":"makro","button":"ready"}"#)).await.unwrap();
+    tokio::time::sleep(Duration::from_millis(700)).await;
+    // U = 0x16, I = 0x17, N = 0x31
+    assert_eq!(*srv.rec.0.lock().unwrap(), vec![(0x16, true), (0x16, false), (0x17, true), (0x17, false), (0x31, true), (0x31, false)]);
+}
+
+#[tokio::test]
+async fn overlay_token_can_only_watch() {
+    let srv = start_test_server(false).await;
+    let (_, _, info) = http_get(&srv.base, &format!("/api/info?token={TOKEN}")).await;
+    let overlay = info.split("?overlay=").nth(1).unwrap().split('"').next().unwrap().to_string();
+    // Kein Zugriff auf die API mit dem Overlay-Schlüssel …
+    assert_eq!(http_get(&srv.base, &format!("/api/layouts?token={overlay}")).await.0, 401);
+    // … aber die WebSocket-Verbindung zum Mitlesen geht, Knopfdrücke werden ignoriert.
+    let (mut ws, _) = tokio_tungstenite::connect_async(format!("ws://{}/ws?token={overlay}", srv.base)).await.unwrap();
+    let hello = ws.next().await.unwrap().unwrap().into_text().unwrap();
+    assert!(hello.starts_with(r#"{"t":"game","#));
+    ws.send(TMsg::text(r#"{"t":"down","layout":"standard","button":"landing_gear"}"#)).await.unwrap();
+    tokio::time::sleep(Duration::from_millis(200)).await;
+    assert!(srv.rec.0.lock().unwrap().is_empty(), "Overlay darf keine Tasten auslösen");
+    // Neuer Overlay-Schlüssel: alter geht nicht mehr.
+    assert_eq!(http_send(&srv.base, "POST", &format!("/api/overlay/rotate?token={TOKEN}"), "").await.0, 200);
+    assert!(tokio_tungstenite::connect_async(format!("ws://{}/ws?token={overlay}", srv.base)).await.is_err());
+}
+
+#[tokio::test]
+async fn game_folder_can_be_set_and_cleared() {
+    let srv = start_test_server_with(false, crate::GameLog::Auto).await;
+    let live = srv.dir.join("Spiele").join("StarCitizen").join("LIVE");
+    std::fs::create_dir_all(&live).unwrap();
+    std::fs::write(live.join("Game.log"), "x\n").unwrap();
+    let url = format!("/api/game?token={TOKEN}");
+    let (status, _, body) = http_get(&srv.base, &url).await;
+    assert_eq!(status, 200);
+    assert!(body.contains(r#""mode":"auto""#) && body.contains(r#""logPath":null"#), "{body}");
+    // Falscher Ordner: freundliche Fehlermeldung, nichts gespeichert.
+    let bad = serde_json::json!({ "folder": srv.dir.join("leer").display().to_string() }).to_string();
+    assert_eq!(http_send(&srv.base, "PUT", &url, &bad).await.0, 422);
+    // Der Nutzer gibt einen Ordner über dem Spiel an: wird gefunden und gespeichert.
+    let good = serde_json::json!({ "folder": srv.dir.join("Spiele").display().to_string() }).to_string();
+    let (status, body) = http_send(&srv.base, "PUT", &url, &good).await;
+    assert_eq!(status, 200, "{body}");
+    assert!(body.contains("Game.log"), "{body}");
+    assert!(std::fs::read_to_string(srv.dir.join("settings.json")).unwrap().contains("Spiele"));
+    // Zurück auf automatisch.
+    let (status, body) = http_send(&srv.base, "PUT", &url, r#"{"folder":null}"#).await;
+    assert_eq!(status, 200);
+    assert!(body.contains(r#""folder":null"#), "{body}");
+}
+
+#[tokio::test]
+async fn templates_are_listed_and_valid() {
+    let srv = start_test_server(false).await;
+    let (status, _, body) = http_get(&srv.base, &format!("/api/templates?token={TOKEN}")).await;
+    assert_eq!(status, 200);
+    let list: Vec<serde_json::Value> = serde_json::from_str(&body).unwrap();
+    assert_eq!(list.len(), layouts::BUNDLED.len(), "alle Vorlagen gültig");
+    assert!(list.iter().any(|l| l["onFoot"] == true));
+}
+
+/// Community-Layouts der Galerie (`gallery/layouts/*.json`) müssen gültige Layouts sein.
+#[test]
+fn gallery_layouts_are_valid() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../gallery/layouts");
+    let Ok(entries) = std::fs::read_dir(&dir) else { return };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if path.extension().and_then(|e| e.to_str()) != Some("json") {
+            continue;
+        }
+        let text = std::fs::read_to_string(&path).unwrap();
+        let file: serde_json::Value = serde_json::from_str(&text).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+        let obj = file.as_object().unwrap_or_else(|| panic!("{}: kein Objekt", path.display()));
+        for key in obj.keys() {
+            assert!(key == "author" || key == "layout", "{}: unbekanntes Feld {key}", path.display());
+        }
+        let id = path.file_stem().unwrap().to_string_lossy();
+        sc_core::Layout::from_json(&id, &obj["layout"].to_string()).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+    }
+}
+
+#[tokio::test]
+async fn active_layout_is_shared_and_announced() {
+    let srv = start_test_server(false).await;
+    let t = format!("?token={TOKEN}");
+    let (mut ws, _) = tokio_tungstenite::connect_async(format!("ws://{}/ws{t}", srv.base)).await.unwrap();
+    let game = ws.next().await.unwrap().unwrap().into_text().unwrap();
+    assert!(game.starts_with(r#"{"t":"game""#), "{game}");
+    let first = ws.next().await.unwrap().unwrap().into_text().unwrap();
+    assert!(first.starts_with(r#"{"t":"layouts""#), "{first}");
+
+    // Speichern macht das Layout zum aktiven und meldet es allen Geräten.
+    let json = r#"{"name":"Cutlass","pages":[{"id":"p","title":"P","groups":[{"buttons":[{"id":"g","label":"Gear","key":"N"}]}]}]}"#;
+    assert_eq!(http_send(&srv.base, "PUT", &format!("/api/layouts/cutlass{t}"), json).await.0, 200);
+    let msg = ws.next().await.unwrap().unwrap().into_text().unwrap();
+    assert!(msg.contains(r#""active":"cutlass""#), "{msg}");
+    let (_, _, list) = http_get(&srv.base, &format!("/api/layouts{t}")).await;
+    assert!(list.contains(r#""active":"cutlass""#), "{list}");
+
+    // Umschalten, Unbekanntes wird abgelehnt, und die Wahl überlebt einen Neustart der Liste.
+    assert_eq!(http_send(&srv.base, "PUT", &format!("/api/active{t}"), r#"{"id":"standard"}"#).await.0, 204);
+    assert_eq!(http_send(&srv.base, "PUT", &format!("/api/active{t}"), r#"{"id":"gibtsnicht"}"#).await.0, 404);
+    assert_eq!(http_send(&srv.base, "PUT", "/api/active", r#"{"id":"standard"}"#).await.0, 401);
+    let (_, _, list) = http_get(&srv.base, &format!("/api/layouts{t}")).await;
+    assert!(list.contains(r#""active":"standard""#), "{list}");
+    assert!(srv.dir.join("active-layout.txt").exists());
+}
+
+#[tokio::test]
+async fn presets_can_be_saved_listed_restored_and_deleted() {
+    let srv = start_test_server(false).await;
+    let t = format!("?token={TOKEN}");
+    let layout = r#"{"name":"Mein Stand","pages":[{"id":"p","title":"P","groups":[{"buttons":[{"id":"g","label":"Gear","key":"N"}]}]}]}"#;
+    let body = format!(r#"{{"name":"Vor dem Umbau","layoutId":"cutlass","layout":{layout}}}"#);
+
+    let (status, created) = http_send(&srv.base, "POST", &format!("/api/presets{t}"), &body).await;
+    assert_eq!(status, 200, "{created}");
+    assert!(created.contains(r#""id":"vor-dem-umbau""#), "{created}");
+    // Gleicher Name: eigene ID, nichts wird überschrieben.
+    let (_, again) = http_send(&srv.base, "POST", &format!("/api/presets{t}"), &body).await;
+    assert!(again.contains(r#""id":"vor-dem-umbau-2""#), "{again}");
+
+    let (_, _, list) = http_get(&srv.base, &format!("/api/presets{t}")).await;
+    assert!(list.contains("Vor dem Umbau") && list.contains("Mein Stand"), "{list}");
+    assert!(srv.dir.join("presets/vor-dem-umbau.json").exists());
+
+    let (status, _, got) = http_get(&srv.base, &format!("/api/presets/vor-dem-umbau{t}")).await;
+    assert_eq!(status, 200);
+    assert!(got.contains(r#""name":"Mein Stand""#) && !got.contains(r#""id":"cutlass""#), "{got}");
+
+    // Ungültig: leerer Name, kaputtes Layout, ohne Schlüssel, Pfadtricks.
+    assert_eq!(http_send(&srv.base, "POST", &format!("/api/presets{t}"), &body.replace("Vor dem Umbau", " ")).await.0, 400);
+    assert_eq!(http_send(&srv.base, "POST", &format!("/api/presets{t}"), &body.replace("\"N\"", "\"Hyper\"")).await.0, 400);
+    assert_eq!(http_send(&srv.base, "POST", "/api/presets", &body).await.0, 401);
+    assert_eq!(http_get(&srv.base, &format!("/api/presets/..%2Fx{t}")).await.0, 404);
+
+    assert_eq!(http_send(&srv.base, "DELETE", &format!("/api/presets/vor-dem-umbau{t}"), "").await.0, 204);
+    assert_eq!(http_send(&srv.base, "DELETE", &format!("/api/presets/vor-dem-umbau{t}"), "").await.0, 404);
 }

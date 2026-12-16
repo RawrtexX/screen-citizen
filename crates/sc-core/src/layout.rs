@@ -25,7 +25,49 @@ pub struct Layout {
     /// ohne Sprache oder in der eingestellten Sprache.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub lang: Option<String>,
+    /// Layout für unterwegs zu Fuß: Verlässt man das Schiff, wechselt das Panel hierher.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub on_foot: bool,
     pub pages: Vec<Page>,
+    /// Eigene Handy-Oberfläche: freies Raster im Format 16:9, ohne Gruppen.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub phone: Option<PhoneLayout>,
+}
+
+/// Mindest- und Höchstzahl Spalten der Handy-Oberfläche. Die Zeilenzahl ergibt sich aus 16:9.
+pub const PHONE_COLUMNS: std::ops::RangeInclusive<u32> = 8..=24;
+pub const PHONE_MAX_PAGES: usize = 8;
+pub const PHONE_MAX_BUTTONS: usize = 300;
+
+/// Zeilen des Handy-Rasters bei `columns` Spalten (quadratische Felder, 16:9).
+pub fn phone_rows(columns: u32) -> u32 {
+    (columns * 9 + 8) / 16
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct PhoneLayout {
+    /// Spalten des Rasters (8–24); die Zeilen folgen aus dem Format 16:9.
+    #[serde(default = "default_phone_columns")]
+    pub columns: u32,
+    pub pages: Vec<PhonePage>,
+}
+
+fn default_phone_columns() -> u32 {
+    16
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct PhonePage {
+    pub id: String,
+    pub title: String,
+    /// Seite für unterwegs zu Fuß: Das Handy springt hierher, wenn man das Schiff verlässt.
+    /// Solche Seiten stehen immer vor den Schiffsseiten.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub foot: bool,
+    #[serde(default)]
+    pub buttons: Vec<Button>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -66,6 +108,9 @@ pub struct Page {
     /// Anzahl Spalten im Knopf-Raster.
     #[serde(default = "default_columns")]
     pub columns: u32,
+    /// Frühere Spaltenzahl der Handy-Ansicht. Wird ignoriert und nicht mehr gespeichert.
+    #[serde(default, skip_serializing, rename = "phoneColumns")]
+    pub _legacy_phone_columns: Option<serde_json::Value>,
     pub groups: Vec<Group>,
 }
 
@@ -83,57 +128,10 @@ pub struct Group {
     /// Optionales Power-Modul (Energieverteilung) in dieser Gruppe.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub power: Option<PowerModule>,
-    /// Optionales Hilfsmittel ohne Tasten (Timer, Notizen, Checkliste).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub widget: Option<Widget>,
-}
-
-/// Hilfsmittel im Panel. Sie senden keine Tasten; ihr Zustand bleibt auf dem Gerät.
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(tag = "type", rename_all = "camelCase", deny_unknown_fields)]
-pub enum Widget {
-    /// Countdown-Timer mit Schnellwahl in Minuten.
-    Timer {
-        #[serde(default)]
-        presets: Vec<TimerPreset>,
-    },
-    /// Freies Notizfeld.
-    Notes {},
-    /// Abhakliste, z. B. für den Start.
-    Checklist {
-        #[serde(default)]
-        items: Vec<String>,
-    },
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct TimerPreset {
-    pub label: String,
-    pub minutes: u32,
-}
-
-impl Widget {
-    fn validate(&self) -> Result<(), LayoutError> {
-        let err = |m: &str| Err(LayoutError::Widget(m.to_string()));
-        match self {
-            Widget::Timer { presets } => {
-                if presets.len() > 12 {
-                    return err("höchstens 12 Timer-Vorlagen");
-                }
-                if presets.iter().any(|p| p.minutes == 0 || p.minutes > 7 * 24 * 60 || p.label.len() > 40) {
-                    return err("Timer: 1 Minute bis 7 Tage, Name bis 40 Zeichen");
-                }
-            }
-            Widget::Notes {} => {}
-            Widget::Checklist { items } => {
-                if items.len() > 40 || items.iter().any(|i| i.len() > 120) {
-                    return err("Checkliste: höchstens 40 Punkte mit je 120 Zeichen");
-                }
-            }
-        }
-        Ok(())
-    }
+    /// Frühere Hilfsmittel (Timer, Notizen …) im Layout. Gibt es nicht mehr: alte Dateien werden
+    /// gelesen, das Feld wird ignoriert und beim nächsten Speichern weggelassen.
+    #[serde(default, skip_serializing, rename = "widget")]
+    pub _legacy_widget: Option<serde_json::Value>,
 }
 
 /// Energieverteilung: eine Säule pro Komponente mit + und −.
@@ -206,9 +204,12 @@ pub struct Button {
     /// Knopf merkt sich optisch „an/aus“. Der echte Zustand im Spiel ist nicht bekannt.
     #[serde(default)]
     pub toggle: bool,
-    /// Eigene Akzentfarbe für diesen Knopf.
+    /// Eigene Akzentfarbe für diesen Knopf (Linie am oberen Rand). Ohne Angabe keine Linie.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub color: Option<String>,
+    /// Symbol statt (oder vor) der Beschriftung, z. B. ein Emoji. Höchstens 8 Zeichen.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub icon: Option<String>,
     /// Breite im Raster (Anzahl Spalten).
     #[serde(default = "default_span")]
     pub span: u32,
@@ -220,10 +221,84 @@ pub struct Button {
     pub col: Option<u32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub row: Option<u32>,
+    /// Frühere eigene Handy-Position am Knopf. Wird ignoriert und nicht mehr gespeichert.
+    #[serde(default, skip_serializing, rename = "phone")]
+    pub _legacy_phone: Option<serde_json::Value>,
     /// Aktion im Spiel (z. B. `v_toggle_landing_system`). Beim Import der Tastenbelegung
     /// wird daraus `key` (und bei Bedarf `mode`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub action: Option<String>,
+    /// Makro: weitere Tasten, die nach `key` der Reihe nach gedrückt werden.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub then: Vec<MacroStep>,
+}
+
+/// Ein weiterer Schritt eines Makros.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct MacroStep {
+    /// Pause vor diesem Schritt in Millisekunden.
+    #[serde(default = "default_step_delay")]
+    pub delay_ms: u64,
+    pub key: KeyCombo,
+    /// Wie lange die Taste gehalten wird. Ohne Angabe ein kurzer Tipp.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hold_ms: Option<u64>,
+    /// Aktion im Spiel; beim Import der Tastenbelegung wird daraus `key`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub action: Option<String>,
+    /// Beschriftung für die Anzeige im Editor.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub label: String,
+}
+
+/// Höchstens so viele weitere Schritte pro Makro.
+pub const MAX_STEPS: usize = 20;
+/// Längste Pause bzw. Haltezeit pro Schritt.
+pub const MAX_STEP_MS: u64 = 10_000;
+/// Längste Gesamtdauer eines Makros.
+pub const MAX_MACRO_MS: u64 = 30_000;
+
+fn default_step_delay() -> u64 {
+    300
+}
+
+impl Button {
+    /// Gesamtdauer des Makros (Pausen und Haltezeiten), ohne den ersten Tastendruck.
+    pub fn macro_ms(&self) -> u64 {
+        self.then.iter().map(|s| s.delay_ms + s.hold_ms.unwrap_or(0)).sum()
+    }
+
+    fn validate(&self) -> Result<(), LayoutError> {
+        let err = |m: &str| Err(LayoutError::Macro(self.id.clone(), m.to_string()));
+        if self.icon.as_deref().is_some_and(|i| !valid_icon(i)) {
+            return Err(LayoutError::Icon(self.id.clone()));
+        }
+        if self.then.is_empty() {
+            return Ok(());
+        }
+        if self.mode == PressMode::Hold {
+            return err("ein Makro kann nicht „gedrückt halten“ sein");
+        }
+        if self.then.len() > MAX_STEPS {
+            return err("höchstens 20 weitere Tasten");
+        }
+        if self.then.iter().any(|s| s.delay_ms > MAX_STEP_MS || s.hold_ms.unwrap_or(0) > MAX_STEP_MS || s.label.len() > 60) {
+            return err("Pause und Haltezeit je höchstens 10 Sekunden");
+        }
+        if self.macro_ms() > MAX_MACRO_MS {
+            return err("ein Makro darf höchstens 30 Sekunden dauern");
+        }
+        Ok(())
+    }
+}
+
+/// Symbol: `ic:<name>` aus dem mitgelieferten Set oder höchstens 8 Zeichen (z. B. ein Emoji).
+fn valid_icon(i: &str) -> bool {
+    match i.strip_prefix("ic:") {
+        Some(name) => (1..=24).contains(&name.len()) && name.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-'),
+        None => i.chars().count() <= 8,
+    }
 }
 
 fn default_hold_ms() -> u64 {
@@ -261,10 +336,15 @@ pub enum LayoutError {
     Power(String, String),
     #[error("ungültiger Schiffsname: {0}")]
     Ship(String),
-    #[error("Hilfsmittel: {0}")]
-    Widget(String),
     #[error("ungültiges Farbthema: {0}")]
     Mfd(String),
+    #[error("Makro {0}: {1}")]
+    Macro(String, String),
+    #[error("Knopf {0}: Symbol höchstens 8 Zeichen")]
+    Icon(String),
+    #[error("Handy-Ansicht: {0}")]
+    Phone(String),
+
 }
 
 impl Layout {
@@ -314,8 +394,38 @@ impl Layout {
                 if let Some(power) = &group.power {
                     power.validate()?;
                 }
-                if let Some(widget) = &group.widget {
-                    widget.validate()?;
+                for b in &group.buttons {
+                    b.validate()?;
+                }
+            }
+        }
+        if let Some(phone) = &self.phone {
+            let err = |m: String| Err(LayoutError::Phone(m));
+            if !PHONE_COLUMNS.contains(&phone.columns) {
+                return err("Spaltenzahl muss zwischen 8 und 24 liegen".into());
+            }
+            if phone.pages.is_empty() || phone.pages.len() > PHONE_MAX_PAGES {
+                return err("1 bis 8 Seiten".into());
+            }
+            let rows = phone_rows(phone.columns);
+            let mut phone_pages = HashSet::new();
+            for page in &phone.pages {
+                if !phone_pages.insert(page.id.as_str()) {
+                    return Err(LayoutError::DuplicatePage(page.id.clone()));
+                }
+                if page.buttons.len() > PHONE_MAX_BUTTONS {
+                    return err(format!("Seite {}: höchstens {PHONE_MAX_BUTTONS} Knöpfe", page.id));
+                }
+                for b in &page.buttons {
+                    if !buttons.insert(b.id.clone()) {
+                        return Err(LayoutError::DuplicateButton(b.id.clone()));
+                    }
+                    b.validate()?;
+                    let (col, row) = (b.col.unwrap_or(1), b.row.unwrap_or(1));
+                    let fits = b.span >= 1 && b.rows >= 1 && col >= 1 && row >= 1 && col + b.span - 1 <= phone.columns && row + b.rows - 1 <= rows;
+                    if !fits {
+                        return err(format!("Knopf {} liegt außerhalb des Rasters", b.id));
+                    }
                 }
             }
         }
@@ -325,6 +435,9 @@ impl Layout {
     /// Knopf mit dieser ID. Die + / − / Zurücksetzen-Knöpfe eines Power-Moduls haben
     /// die IDs `<komponente>.up`, `<komponente>.down` und `<modul>.reset`.
     pub fn button(&self, id: &str) -> Option<Button> {
+        if let Some(b) = self.phone.iter().flat_map(|p| &p.pages).flat_map(|p| &p.buttons).find(|b| b.id == id) {
+            return Some(b.clone());
+        }
         let groups = self.pages.iter().flat_map(|p| &p.groups);
         for group in groups {
             if let Some(b) = group.buttons.iter().find(|b| b.id == id) {
@@ -334,6 +447,13 @@ impl Layout {
                 if let Some(b) = power.button(id) {
                     return Some(b);
                 }
+            }
+        }
+        // Solange keine Handy-Oberfläche gestaltet wurde, leitet die Oberfläche sie aus den Seiten
+        // ab. Die abgeleiteten Knöpfe heißen `ph-<Original>` und lösen denselben Knopf aus.
+        if self.phone.is_none() {
+            if let Some(original) = id.strip_prefix("ph-") {
+                return self.button(original);
             }
         }
         None
@@ -375,17 +495,40 @@ impl Layout {
             report.changed.push((id, combo.to_string()));
             Some(Some(combo))
         };
-        for group in self.pages.iter_mut().flat_map(|p| p.groups.iter_mut()) {
-            for b in &mut group.buttons {
-                if let Some(Some(k)) = resolve(b.id.clone(), &b.action, Some(&b.key)) {
-                    b.key = k;
-                    if let Some((mode, ms)) = b.action.as_deref().and_then(|a| actions.get(a)).and_then(|a| crate::bindings::press_mode_for(&a.mode)) {
-                        b.mode = mode;
-                        if ms > 0 {
-                            b.hold_ms = ms;
-                        }
+        type Resolve<'a> = &'a mut dyn FnMut(String, &Option<String>, Option<&KeyCombo>) -> Option<Option<KeyCombo>>;
+        fn fix_button(
+            b: &mut Button,
+            actions: &std::collections::BTreeMap<String, crate::bindings::ResolvedAction>,
+            resolve: Resolve,
+        ) {
+            if let Some(Some(k)) = resolve(b.id.clone(), &b.action, Some(&b.key)) {
+                b.key = k;
+                if let Some((mode, ms)) = b.action.as_deref().and_then(|a| actions.get(a)).and_then(|a| crate::bindings::press_mode_for(&a.mode)) {
+                    b.mode = mode;
+                    // Ein Makro bleibt ein Tipp bzw. langer Druck; „halten“ geht dort nicht.
+                    if !b.then.is_empty() && b.mode == PressMode::Hold {
+                        b.mode = PressMode::Tap;
+                    }
+                    if ms > 0 {
+                        b.hold_ms = ms;
                     }
                 }
+            }
+            for (i, step) in b.then.iter_mut().enumerate() {
+                if let Some(Some(k)) = resolve(format!("{}#{}", b.id, i + 2), &step.action, Some(&step.key)) {
+                    step.key = k;
+                    if let Some((PressMode::Long, ms)) = step.action.as_deref().and_then(|a| actions.get(a)).and_then(|a| crate::bindings::press_mode_for(&a.mode)) {
+                        step.hold_ms = Some(ms);
+                    }
+                }
+            }
+        }
+        for b in self.phone.iter_mut().flat_map(|p| p.pages.iter_mut()).flat_map(|p| p.buttons.iter_mut()) {
+            fix_button(b, actions, &mut resolve);
+        }
+        for group in self.pages.iter_mut().flat_map(|p| p.groups.iter_mut()) {
+            for b in &mut group.buttons {
+                fix_button(b, actions, &mut resolve);
             }
             if let Some(power) = &mut group.power {
                 if let Some(k) = resolve(format!("{}.reset", power.id), &power.reset_action, power.reset.as_ref()) {
@@ -420,8 +563,8 @@ impl PowerModule {
         if !(1..=64).contains(&self.total) {
             return err("total muss zwischen 1 und 64 liegen".into());
         }
-        if self.components.is_empty() || self.components.len() > 12 {
-            return err("1 bis 12 Komponenten erlaubt".into());
+        if self.components.is_empty() || self.components.len() > 16 {
+            return err("1 bis 16 Komponenten erlaubt".into());
         }
         for c in &self.components {
             if !(1..=32).contains(&c.max) {
@@ -443,11 +586,14 @@ impl PowerModule {
             hold_ms: default_hold_ms(),
             toggle: false,
             color: None,
+            icon: None,
             span: 1,
             rows: 1,
             col: None,
             row: None,
+            _legacy_phone: None,
             action: None,
+            then: Vec::new(),
         };
         if id == format!("{}.reset", self.id) {
             return self.reset.as_ref().map(synth);
@@ -548,17 +694,34 @@ mod tests {
     }
 
     #[test]
-    fn widgets_roundtrip_and_validate() {
-        let json = r#"{"name":"W","pages":[{"id":"p","title":"P","groups":[
+    fn legacy_widgets_and_phone_places_are_ignored_and_dropped() {
+        let json = r#"{"name":"W","pages":[{"id":"p","title":"P","phoneColumns":3,"groups":[
             {"title":"T","widget":{"type":"timer","presets":[{"label":"Raffinerie","minutes":90}]}},
-            {"title":"N","widget":{"type":"notes"}},
-            {"title":"C","widget":{"type":"checklist","items":["Tür zu","Flight Ready"]}}]}]}"#;
+            {"buttons":[{"id":"a","label":"A","key":"N","phone":{"col":1,"row":1,"span":2,"rows":2}}]}]}]}"#;
         let l = Layout::from_json("w", json).unwrap();
         let out = serde_json::to_string(&l).unwrap();
-        assert!(out.contains(r#""type":"timer""#) && out.contains(r#""type":"notes""#));
-        let bad = json.replace("\"minutes\":90", "\"minutes\":0");
-        assert!(matches!(Layout::from_json("w", &bad), Err(LayoutError::Widget(_))));
-        assert!(Layout::from_json("w", &json.replace("notes", "spiel")).is_err());
+        assert!(!out.contains("widget") && !out.contains("phone") && !out.contains("timer"), "{out}");
+    }
+
+    #[test]
+    fn macro_steps_validate_and_roundtrip() {
+        let json = r#"{"name":"M","onFoot":true,"pages":[{"id":"p","title":"P","groups":[{"buttons":[
+            {"id":"start","label":"Startklar","key":"U","then":[{"key":"I","delayMs":500},{"key":"N","holdMs":1200,"action":"v_toggle_landing_system"}]}]}]}]}"#;
+        let l = Layout::from_json("m", json).unwrap();
+        assert!(l.on_foot);
+        let b = l.button("start").unwrap();
+        assert_eq!(b.then.len(), 2);
+        assert_eq!(b.then[0].delay_ms, 500);
+        assert_eq!(b.then[1].delay_ms, 300, "Standardpause");
+        assert_eq!(b.macro_ms(), 500 + 300 + 1200);
+        let out = serde_json::to_string(&l).unwrap();
+        assert!(out.contains(r#""onFoot":true"#) && out.contains(r#""then":["#));
+        assert!(matches!(Layout::from_json("m", &json.replace("1200", "20000")), Err(LayoutError::Macro(..))));
+        let hold = json.replace(r#""key":"U","#, r#""key":"U","mode":"hold","#);
+        assert!(matches!(Layout::from_json("m", &hold), Err(LayoutError::Macro(..))));
+        let plain = r#"{"name":"P","pages":[{"id":"p","title":"P","groups":[{"buttons":[{"id":"a","label":"A","key":"U"}]}]}]}"#;
+        let out = serde_json::to_string(&Layout::from_json("p", plain).unwrap()).unwrap();
+        assert!(!out.contains("then") && !out.contains("onFoot"), "leere Felder nicht speichern");
     }
 
     #[test]
@@ -572,5 +735,56 @@ mod tests {
         assert!(matches!(Layout::from_json("m", &bad), Err(LayoutError::Mfd(_))));
         let none = json.replace(r#","mfd":"drake""#, "");
         assert!(Layout::from_json("m", &none).unwrap().theme.mfd.is_none());
+    }
+
+    #[test]
+    fn phone_pages_can_be_marked_as_on_foot() {
+        let with = MINIMAL.replace("\"pages\"", r#""phone": { "columns": 16, "pages": [
+            { "id": "f", "title": "Zu Fuß", "foot": true, "buttons": [{ "id": "ph-a", "label": "a", "key": "F2" }]},
+            { "id": "s", "title": "Schiff", "buttons": [{ "id": "ph-b", "label": "b", "key": "F3" }]}]}, "pages""#);
+        let l = Layout::from_json("t", &with).unwrap();
+        let pages = &l.phone.as_ref().unwrap().pages;
+        assert!(pages[0].foot && !pages[1].foot);
+        let out = serde_json::to_string(&l).unwrap();
+        assert_eq!(out.matches("\"foot\":true").count(), 1, "{out}");
+    }
+
+    #[test]
+    fn derived_phone_buttons_resolve_until_a_phone_view_is_designed() {
+        let l = Layout::from_json("t", MINIMAL).unwrap();
+        assert_eq!(l.button("ph-gear").unwrap().label, "Fahrwerk");
+        assert!(l.button("ph-nope").is_none());
+        // mit eigener Handy-Oberfläche zählen nur deren Knöpfe
+        let with = MINIMAL.replace("\"pages\"", r#""phone": { "columns": 16, "pages": [{ "id": "p1", "title": "x", "buttons": [{ "id": "ph-own", "label": "a", "key": "F2" }]}]}, "pages""#);
+        let l = Layout::from_json("t", &with).unwrap();
+        assert!(l.button("ph-gear").is_none());
+        assert_eq!(l.button("ph-own").unwrap().label, "a");
+    }
+
+    #[test]
+    fn phone_layout_validates_and_is_searchable() {
+        let with = |phone: &str| MINIMAL.replace("\"pages\"", &format!("\"phone\": {phone}, \"pages\""));
+        let ok = with(r##"{ "columns": 16, "pages": [{ "id": "p1", "title": "Flug", "buttons": [
+            { "id": "ph-gear", "label": "Fahrwerk", "icon": "🛬", "key": "N", "col": 3, "row": 2, "span": 2, "rows": 2, "color": "#ff9a2e" }
+        ]}]}"##);
+        let l = Layout::from_json("t", &ok).unwrap();
+        assert_eq!(l.button("ph-gear").unwrap().icon.as_deref(), Some("🛬"));
+        assert_eq!(phone_rows(16), 9);
+        assert_eq!(phone_rows(24), 14);
+        // außerhalb des Rasters (16:9 bei 16 Spalten = 9 Zeilen)
+        let out = with(r#"{ "columns": 16, "pages": [{ "id": "p1", "title": "x", "buttons": [
+            { "id": "a", "label": "a", "key": "N", "col": 1, "row": 9, "span": 1, "rows": 2 } ]}]}"#);
+        assert!(Layout::from_json("t", &out).is_err());
+        // doppelte ID auch über PC- und Handy-Ansicht hinweg
+        let dup = with(r#"{ "pages": [{ "id": "p1", "title": "x", "buttons": [{ "id": "gear", "label": "a", "key": "N" }]}]}"#);
+        assert!(matches!(Layout::from_json("t", &dup), Err(LayoutError::DuplicateButton(_))));
+        let cols = with(r#"{ "columns": 40, "pages": [{ "id": "p1", "title": "x" }]}"#);
+        assert!(Layout::from_json("t", &cols).is_err());
+        let icon = with(r#"{ "pages": [{ "id": "p1", "title": "x", "buttons": [{ "id": "i", "label": "a", "key": "N", "icon": "123456789" }]}]}"#);
+        assert!(Layout::from_json("t", &icon).is_err());
+        let set = |v: &str| with(&format!(r#"{{ "pages": [{{ "id": "p1", "title": "x", "buttons": [{{ "id": "i", "label": "a", "key": "N", "icon": "{v}" }}]}}]}}"#));
+        assert!(Layout::from_json("t", &set("ic:landing-gear")).is_ok());
+        assert!(Layout::from_json("t", &set("ic:Bad Name")).is_err());
+        assert!(Layout::from_json("t", &set("ic:")).is_err());
     }
 }

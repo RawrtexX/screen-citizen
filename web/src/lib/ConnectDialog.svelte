@@ -1,6 +1,7 @@
 <script lang="ts">
   import { TOKEN_KEY, type Api } from './api';
   import type { Info } from './types';
+  import CertGuide from './CertGuide.svelte';
   import { lang, setLang, t } from './i18n.svelte';
 
   let { api, info, onclose }: { api: Api; info: Info | null; onclose: () => void } = $props();
@@ -30,9 +31,13 @@
       <div class="sec">
         <strong>{t('encrypted')}</strong>
         <p>{t('certWarning')}</p>
-        {#if info.tlsFingerprint}<code class="fp">{info.tlsFingerprint}</code>{/if}
+        {#if info.caFingerprint ?? info.tlsFingerprint}<code class="fp">{info.caFingerprint ?? info.tlsFingerprint}</code>{/if}
       </div>
       <p class="hint">{t('homescreenTip')}</p>
+      <details class="cert">
+        <summary>{t('certTitle')}</summary>
+        <CertGuide fingerprint={info.caFingerprint ?? null} qr={api.qrUrl('ca')} />
+      </details>
     {:else}
       <p>{t('localOnly')}</p>
     {/if}
@@ -89,7 +94,7 @@
     display: inline;
   }
   code.fp {
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     letter-spacing: 0.02em;
   }
   .sec {
@@ -104,7 +109,7 @@
   }
   .hint {
     font-size: 0.8rem;
-    opacity: 0.7;
+    color: var(--label-2);
   }
   .warn {
     color: var(--red);

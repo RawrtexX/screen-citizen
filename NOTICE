@@ -18,6 +18,13 @@ web/src/data/ships.json
   Ship data from the Star Citizen Wiki (https://star-citizen.wiki) via api.star-citizen.wiki,
   used non-commercially with attribution.
 
+web/src/data/loadouts.json
+  Ship loadouts and stats from the Star Citizen Wiki via api.star-citizen.wiki (as above).
+
+Trade and mining prices (loaded at runtime, not bundled)
+  UEX, https://uexcorp.space, public API 2.0 at api.uexcorp.uk. Data reported by players,
+  shown with attribution.
+
 Star Citizen(R) is a trademark of Cloud Imperium Rights LLC. This is an unofficial fan
 project, not affiliated with Cloud Imperium Games.
 

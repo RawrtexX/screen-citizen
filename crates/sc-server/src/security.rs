@@ -122,7 +122,7 @@ pub fn add_security_headers(headers: &mut HeaderMap) {
     set(
         headers,
         header::CONTENT_SECURITY_POLICY,
-        "default-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; \
+        "default-src 'self'; connect-src 'self' https://api.uexcorp.uk; img-src 'self' data:; style-src 'self' 'unsafe-inline'; \
          script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
     );
     set(headers, header::X_CONTENT_TYPE_OPTIONS, "nosniff");

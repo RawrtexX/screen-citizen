@@ -2,8 +2,10 @@
 //!
 //! Panel → Server: `{"t":"down","layout":"standard","button":"gear"}` und `{"t":"up",…}`.
 //! Server → Panel: `{"t":"error","message":"…"}` bei Problemen und
-//! `{"t":"ship","class":"AEGS_Gladius"}` (oder `"class":null`), wenn die Game.log einen
-//! Schiffswechsel zeigt. Gleich nach dem Verbinden kommt einmal der aktuelle Stand.
+//! `{"t":"game", …}` mit dem Spielgeschehen aus der Game.log (Schiff, Ereignisse, Statistik,
+//! siehe [`crate::gamelog::GameState`]). Gleich nach dem Verbinden kommt einmal der aktuelle Stand.
+//!
+//! Mit dem Overlay-Schlüssel ist die Verbindung nur zum Mitlesen: Knopfdrücke werden ignoriert.
 //!
 //! Das Panel schickt nur Knopf-IDs, keine Tasten. Der Server entscheidet anhand der
 //! Layout-Datei, welche Taste gedrückt wird. So kann ein Gerät im WLAN nur Knöpfe auslösen,
@@ -12,6 +14,7 @@
 use crate::AppState;
 use axum::extract::ws::{Message, WebSocket, WebSocketUpgrade};
 use axum::extract::State;
+use axum::Extension;
 use axum::response::Response;
 use sc_core::input::{combo_down, combo_up};
 use sc_core::{Button, PressMode};
@@ -33,43 +36,63 @@ enum ClientMsg {
 
 #[derive(Debug, Serialize)]
 #[serde(tag = "t", rename_all = "lowercase")]
-enum ServerMsg {
+enum ServerMsg<'a> {
     Error { message: String },
-    Ship { class: Option<String> },
+    Game(&'a crate::gamelog::GameState),
+    /// Layouts oder aktives Layout haben sich geändert: Geräte laden neu.
+    Layouts { rev: u64, active: Option<String> },
 }
 
 fn json(msg: &ServerMsg) -> Message {
     Message::Text(serde_json::to_string(msg).unwrap_or_default().into())
 }
 
-pub async fn handler(ws: WebSocketUpgrade, State(state): State<Arc<AppState>>) -> Response {
+/// Markiert eine Verbindung mit dem Overlay-Schlüssel: nur mitlesen.
+#[derive(Clone, Copy)]
+pub struct ReadOnly;
+
+pub async fn handler(
+    ws: WebSocketUpgrade,
+    State(state): State<Arc<AppState>>,
+    read_only: Option<Extension<ReadOnly>>,
+) -> Response {
     // Der Schlüssel wurde vorher geprüft. Wir merken ihn uns, damit die Verbindung endet,
     // sobald der Schlüssel erneuert wird.
-    let token = state.token.get();
-    ws.max_message_size(16 * 1024).on_upgrade(move |socket| session(socket, state, token))
+    let read_only = read_only.is_some();
+    let token = if read_only { state.overlay_token.get() } else { state.token.get() };
+    ws.max_message_size(16 * 1024).on_upgrade(move |socket| session(socket, state, token, read_only))
 }
 
-async fn session(mut socket: WebSocket, state: Arc<AppState>, token: String) {
+async fn session(mut socket: WebSocket, state: Arc<AppState>, token: String, read_only: bool) {
     // Knöpfe im Modus „hold“, die dieses Gerät gerade gedrückt hält.
     let mut held: HashMap<(String, String), Button> = HashMap::new();
-    let mut ship = state.ship.clone();
-    let mut ship_alive = true;
+    let mut game = state.game_state.clone();
+    let mut game_alive = true;
+    let mut rev = state.layouts_rev.subscribe();
     // Höchstens 40 Nachrichten am Stück, danach 20 pro Sekunde.
     let mut rate = crate::security::RateLimit::new(40, 20);
-    let current = ship.borrow_and_update().clone();
-    if socket.send(json(&ServerMsg::Ship { class: current })).await.is_err() {
+    let current = json(&ServerMsg::Game(&game.borrow_and_update()));
+    if socket.send(current).await.is_err() {
         return;
     }
+    let layouts_msg = |state: &AppState, rev: u64| json(&ServerMsg::Layouts { rev, active: state.active_id() });
+    let first = *rev.borrow_and_update();
+    if socket.send(layouts_msg(&state, first)).await.is_err() {
+        return;
+    }
+    let token_ok = |state: &AppState| {
+        if read_only { state.overlay_token.matches(&token) } else { state.token.matches(&token) }
+    };
     loop {
         tokio::select! {
             msg = socket.recv() => {
                 let Some(Ok(msg)) = msg else { break };
-                if !state.token.matches(&token) {
+                if !token_ok(&state) {
                     let _ = socket.send(Message::Close(None)).await;
                     break;
                 }
                 let Message::Text(text) = msg else { continue };
-                if !rate.allow() {
+                if read_only || !rate.allow() {
                     continue;
                 }
                 let reply = match serde_json::from_str::<ClientMsg>(&text) {
@@ -82,14 +105,27 @@ async fn session(mut socket: WebSocket, state: Arc<AppState>, token: String) {
                     }
                 }
             }
-            changed = ship.changed(), if ship_alive => {
+            changed = rev.changed() => {
                 if changed.is_err() {
-                    // Keine Schiffserkennung aktiv.
-                    ship_alive = false;
+                    break;
+                }
+                let n = *rev.borrow_and_update();
+                if socket.send(layouts_msg(&state, n)).await.is_err() {
+                    break;
+                }
+            }
+            changed = game.changed(), if game_alive => {
+                if changed.is_err() {
+                    // Keine Game.log-Auswertung aktiv.
+                    game_alive = false;
                     continue;
                 }
-                let class = ship.borrow_and_update().clone();
-                if socket.send(json(&ServerMsg::Ship { class })).await.is_err() {
+                if !token_ok(&state) {
+                    let _ = socket.send(Message::Close(None)).await;
+                    break;
+                }
+                let msg = json(&ServerMsg::Game(&game.borrow_and_update()));
+                if socket.send(msg).await.is_err() {
                     break;
                 }
             }
@@ -109,6 +145,10 @@ fn handle(
     match msg {
         ClientMsg::Down { layout, button } => {
             let b = find_button(state, &layout, &button)?;
+            if !b.then.is_empty() {
+                spawn_macro(state, layout, button, b);
+                return Ok(());
+            }
             match b.mode {
                 PressMode::Tap => spawn_press(state, b, TAP_MS),
                 PressMode::Long => {
@@ -116,10 +156,9 @@ fn handle(
                     spawn_press(state, b, ms)
                 }
                 PressMode::Hold => {
-                    let key = (layout, button);
-                    if !held.contains_key(&key) {
+                    if let std::collections::hash_map::Entry::Vacant(e) = held.entry((layout, button)) {
                         combo_down(state.backend.as_ref(), &b.key).map_err(|e| e.to_string())?;
-                        held.insert(key, b);
+                        e.insert(b);
                     }
                 }
             }
@@ -151,5 +190,35 @@ fn spawn_press(state: &Arc<AppState>, button: Button, ms: u64) {
         if let Err(e) = combo_up(backend, &button.key) {
             tracing::error!(error = %e, "Taste konnte nicht losgelassen werden");
         }
+    });
+}
+
+/// Makro: erste Taste wie eingestellt, dann die weiteren Schritte mit ihren Pausen.
+/// Läuft dasselbe Makro schon, wird der zweite Druck ignoriert.
+fn spawn_macro(state: &Arc<AppState>, layout: String, button: String, b: Button) {
+    let key = (layout, button);
+    if !state.running_macros.lock().unwrap().insert(key.clone()) {
+        return;
+    }
+    let state = state.clone();
+    tokio::spawn(async move {
+        let backend = state.backend.as_ref();
+        let press = |combo: &sc_core::KeyCombo, ms: u64| {
+            let combo = combo.clone();
+            async move {
+                if let Err(e) = combo_down(backend, &combo) {
+                    tracing::error!(error = %e, "Taste konnte nicht gesendet werden");
+                }
+                tokio::time::sleep(Duration::from_millis(ms)).await;
+                let _ = combo_up(backend, &combo);
+            }
+        };
+        let first_ms = if b.mode == PressMode::Long { b.hold_ms } else { TAP_MS };
+        press(&b.key, first_ms).await;
+        for step in &b.then {
+            tokio::time::sleep(Duration::from_millis(step.delay_ms)).await;
+            press(&step.key, step.hold_ms.unwrap_or(TAP_MS).max(TAP_MS)).await;
+        }
+        state.running_macros.lock().unwrap().remove(&key);
     });
 }

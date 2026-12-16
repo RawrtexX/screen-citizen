@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { feedback } from './prefs.svelte';
   import Icon from './Icon.svelte';
   import { t } from './i18n.svelte';
   let { items, storageKey }: { items: string[]; storageKey: string } = $props();
@@ -21,7 +22,7 @@
   function toggle(i: number) {
     checked[i] = !checked[i];
     localStorage.setItem(storageKey, JSON.stringify(checked));
-    navigator.vibrate?.(8);
+    feedback();
   }
   function reset() {
     checked = [];

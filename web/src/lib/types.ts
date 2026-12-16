@@ -25,8 +25,22 @@ export interface Button {
   rows: number;
   col?: number;
   row?: number;
+  /** Symbol (z. B. Emoji), höchstens 8 Zeichen. */
+  icon?: string;
   /** Aktion im Spiel, z. B. v_toggle_landing_system. */
   action?: string;
+  /** Makro: weitere Tasten nach `key`, der Reihe nach. */
+  then?: MacroStep[];
+}
+
+export interface MacroStep {
+  /** Pause vor diesem Schritt (ms). */
+  delayMs: number;
+  key: string;
+  /** Haltezeit; ohne Angabe ein kurzer Tipp. */
+  holdMs?: number;
+  action?: string;
+  label?: string;
 }
 
 export interface PowerComponent {
@@ -56,16 +70,10 @@ export interface TimerPreset {
   minutes: number;
 }
 
-export type Widget =
-  | { type: 'timer'; presets: TimerPreset[] }
-  | { type: 'notes' }
-  | { type: 'checklist'; items: string[] };
-
 export interface Group {
   title: string;
   buttons: Button[];
   power?: PowerModule;
-  widget?: Widget;
 }
 
 export interface Page {
@@ -73,6 +81,21 @@ export interface Page {
   title: string;
   columns: number;
   groups: Group[];
+}
+
+/** Eigene Handy-Oberfläche: freies Raster im Format 16:9, ohne Gruppen. */
+export interface PhonePage {
+  id: string;
+  title: string;
+  /** Seite für unterwegs zu Fuß: steht vor den Schiffsseiten, das Handy springt beim Aussteigen hierher. */
+  foot?: boolean;
+  buttons: Button[];
+}
+
+export interface PhoneLayout {
+  /** Spalten (8–24); die Zeilen folgen aus 16:9 (quadratische Felder). */
+  columns: number;
+  pages: PhonePage[];
 }
 
 export interface Layout {
@@ -83,7 +106,10 @@ export interface Layout {
   /** Schiffe (Klassennamen), bei denen das Panel automatisch zu diesem Layout wechselt. */
   ships?: string[];
   lang?: string;
+  /** Layout für unterwegs zu Fuß: Verlässt man das Schiff, wechselt das Panel hierher. */
+  onFoot?: boolean;
   pages: Page[];
+  phone?: PhoneLayout;
 }
 
 export interface LayoutSummary {
@@ -92,10 +118,13 @@ export interface LayoutSummary {
   description: string;
   ships: string[];
   lang?: string | null;
+  onFoot?: boolean;
 }
 
 export interface LayoutList {
   layouts: LayoutSummary[];
+  /** Layout, das alle Geräte gerade zeigen. */
+  active?: string | null;
   errors: { file: string; message: string }[];
 }
 
@@ -104,7 +133,55 @@ export interface Info {
   backend: string;
   lanUrl: string | null;
   tlsFingerprint: string | null;
+  caFingerprint: string | null;
   layoutsDir: string;
+  /** Adresse für ein Stream-Overlay (nur auf dem PC, nur lesen). */
+  overlayUrl: string;
+}
+
+/** Spielgeschehen aus der Game.log (crates/sc-server/src/gamelog.rs). */
+export interface GameShip {
+  class: string | null;
+  name: string | null;
+  pilot: boolean;
+}
+
+export interface GameEvent {
+  time: string;
+  kind: string;
+  detail: string;
+}
+
+export interface GameSession {
+  started: string | null;
+  deaths: number;
+  kills: number;
+  shipsDestroyed: number;
+  shipsLost: number;
+  contractsDone: number;
+  contractsFailed: number;
+  jumps: number;
+}
+
+export interface GameState {
+  logPath: string | null;
+  player: string | null;
+  server: string | null;
+  ship: GameShip | null;
+  armistice: boolean;
+  monitored: boolean | null;
+  jurisdiction: string | null;
+  quantum: string | null;
+  session: GameSession;
+  events: GameEvent[];
+}
+
+export interface GameStatus {
+  mode: 'auto' | 'file' | 'off';
+  folder: string | null;
+  channels: string[];
+  logPath: string | null;
+  actionmaps: string | null;
 }
 
 export interface KeybindAction {
@@ -134,4 +211,14 @@ export interface ImportResult {
   source: string | null;
   changed: number;
   layouts: { id: string; name: string; lang?: string | null; report: BindingReport }[];
+}
+
+/** Ein eigenes Preset: gesicherter Stand eines Layouts. */
+export interface PresetSummary {
+  id: string;
+  name: string;
+  layoutId: string;
+  layoutName: string;
+  /** Sekunden seit 1970. */
+  savedAt: number;
 }
