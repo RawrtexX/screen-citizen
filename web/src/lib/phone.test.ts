@@ -121,6 +121,6 @@ describe('Handy-Raster', () => {
   it('Schrift skaliert mit dem Knopf', () => {
     expect(fontFor(30, 30)).toBeLessThan(fontFor(60, 60));
     expect(fontFor(10, 10)).toBe(9);
-    expect(fontFor(400, 400)).toBe(24);
+    expect(fontFor(400, 400)).toBe(40);
   });
 });
