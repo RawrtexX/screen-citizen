@@ -5,7 +5,7 @@
   import type { Button, GameState, Layout, LayoutSummary } from './lib/types';
   import PhonePanel from './lib/PhonePanel.svelte';
   import { lang, t } from './lib/i18n.svelte';
-  import { phoneOf } from './lib/phone';
+  import { phoneOf, phoneSlides, withFoot, POWER_SLIDE } from './lib/phone';
   import { view } from './lib/viewport.svelte';
   import { findShip, powerFor } from './lib/ships';
   import { effectiveTheme } from './lib/mfd';
@@ -18,6 +18,8 @@
   const api = token ? new Api(token) : null;
 
   let layout = $state<Layout | null>(null);
+  /** Das „Zu Fuß“-Layout: liefert die Zu-Fuß-Seite, wenn das gezeigte Layout keine eigene hat. */
+  let footLayout = $state<Layout | null>(null);
   let conn = $state<ConnectionState>('connecting');
   let toast = $state<string | null>(null);
   let game = $state<GameState | null>(null);
@@ -46,6 +48,9 @@
       if (id) {
         layout = await api.layout(id);
         localStorage.setItem('sc-layout', id);
+        const feet = list.layouts.filter((s: LayoutSummary) => s.onFoot && s.id !== id);
+        const footId = (feet.find((s: LayoutSummary) => s.lang === lang()) ?? feet.find((s: LayoutSummary) => !s.lang) ?? feet[0])?.id;
+        footLayout = layout.onFoot || !footId ? null : await api.layout(footId);
       }
     } catch (e) {
       notify(`${t('layoutsFailed')}: ${e}`);
@@ -84,7 +89,7 @@
 
   function send(kind: 'down' | 'up', id: string): boolean {
     if (!layout) return false;
-    if (!connection?.send(kind, layout.id, id)) {
+    if (!connection?.send(kind, ownerOf(id), id)) {
       if (kind === 'down') notify(t('noConnection'));
       return false;
     }
@@ -105,7 +110,12 @@
   const sendId = (id: string) => send('down', id);
 
   // ---------- Anzeige ----------
-  const phone = $derived(layout ? phoneOf(layout) : null);
+  const phone = $derived(layout ? withFoot(phoneOf(layout), layout, footLayout) : null);
+  /** Knöpfe der Zu-Fuß-Seite aus dem „Zu Fuß“-Layout gehören diesem Layout, nicht dem gezeigten. */
+  const footIds = $derived(new Set(phone?.pages.filter((p) => p.id.startsWith('foot-') && footLayout && !layout?.phone?.pages.some((q) => q.id === p.id)).flatMap((p) => p.buttons.map((b) => b.id)) ?? []));
+  function ownerOf(id: string): string {
+    return footLayout && footIds.has(id) ? footLayout.id : layout!.id;
+  }
   const powerGroup = $derived(layout?.pages.flatMap((p) => p.groups).find((g) => g.power));
   const power = $derived(powerGroup?.power ? powerFor(powerGroup.power, findShip(shipClass) ?? findShip(layout?.ships?.[0])) : undefined);
   const themeShip = $derived.by(() => {
@@ -119,6 +129,17 @@
   });
   $effect(() => {
     if (phone) localStorage.setItem('sc-phone-page', String(phoneIdx));
+  });
+
+  // Schiff betreten oder verlassen: das Handy springt zur Schiffs- oder zur Zu-Fuß-Seite.
+  let lastAboard: boolean | undefined;
+  $effect(() => {
+    const aboard = game ? !!game.ship : null;
+    if (aboard === null || !phone || aboard === lastAboard) return;
+    lastAboard = aboard;
+    const slides = phoneSlides(phone.pages, !!power, '');
+    const i = slides.findIndex((s) => (aboard ? !s.foot && s.id !== POWER_SLIDE : s.foot));
+    if (i >= 0) phoneIdx = i;
   });
 
   // Vollbild (Android, Tablets). Als installierte App ist es ohnehin Vollbild.

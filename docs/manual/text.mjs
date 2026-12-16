@@ -24,7 +24,7 @@ export const TEXT = {
 <li>Knöpfe für Fahrwerk, Flight Ready, Licht, Schilde, Abwehr und vieles mehr</li>
 <li>Energieverteilung mit allen Systemen und Werten deines Schiffs, als eigene Seite auf dem Handy</li>
 <li>Übernimmt deine Tastenbelegung aus dem Spiel mit einem Klick</li>
-<li>Erkennt, in welchem Schiff du bist, und zeigt das passende Layout; zu Fuß das Layout „Zu Fuß“</li>
+<li>Erkennt, ob du im Schiff oder zu Fuß bist, und springt am Handy von selbst zur passenden Seite; für Schiffe mit eigenem Layout wechselt auch das Layout</li>
 <li>Gestaltet wird <b>nur am PC</b>: ein freies Raster, das du per Drag and Drop baust. Handy und Tablet zeigen es genau so</li>
 <li>Eigene Presets: deinen Stand sichern und jederzeit wiederherstellen</li>
 <li>Am PC zusätzlich: Handelsrouten, Erzpreise und Raffinerien (UEX), Ausstattung deines Schiffs, Spielgeschehen, Timer, Checkliste, Notizen und ein Overlay für deinen Stream</li>
@@ -92,44 +92,39 @@ ${fig('overview', [
 
 <section>
 <h3>Am Handy und Tablet</h3>
-${fig('phone-land', [['fs', 'Vollbild', 'l', 80], ['dots', 'Seiten: wischen oder tippen', 'r', 40]])}
+${fig('phone-foot', [['dots', 'Zu Fuß · Im Schiff · Energie', 'r', 40]])}
+${fig('phone-land', [['dots', 'Seiten: wischen oder tippen', 'r', 40], ['fs', 'Vollbild', 't', 60]])}
 <ul>
 <li><b>Nur Knöpfe:</b> Es gibt keine Menüs, keine Einstellungen und keine Layout-Wahl. Alles, was du dort siehst, hast du am PC gestaltet.</li>
+<li><b>Reihenfolge:</b> Seite 1 ist <b>Zu Fuß</b>, Seite 2 <b>Im Schiff</b>, Seite 3 die <b>Energie</b>. Steigst du aus, springt das Handy zur Zu-Fuß-Seite, steigst du ein, zur Schiffsseite. Du kannst jederzeit selbst wischen.</li>
 <li><b>Wischen:</b> Nach links oder rechts wischen wechselt die Seite. Die Punkte unten zeigen, wo du bist. Ein Knopf löst erst beim Loslassen aus, du kannst also auch auf einem Knopf ansetzen und wischen.</li>
 <li><b>Vollbild:</b> Der Knopf unten rechts schaltet Vollbild ein und aus. Als App auf dem Startbildschirm (Kapitel 4) ist es ohnehin Vollbild.</li>
 <li><b>Hochkant</b> wird das Raster in halber Auflösung von oben nach unten angeordnet.</li>
 <li>Der Bildschirm bleibt an, und der Knopfdruck vibriert (wenn das Gerät es kann).</li>
 </ul>
-<table>
-<tr><th>Knopf-Art</th><th>So funktioniert er</th></tr>
-<tr><td>Kurz drücken</td><td>Tippen sendet einen kurzen Tastendruck.</td></tr>
-<tr><td>Halten</td><td>Die Taste bleibt gedrückt, solange dein Finger auf dem Knopf liegt (z. B. Freie Sicht).</td></tr>
-<tr><td>Lang drücken</td><td>Ein Tipp hält die Taste für eine feste Zeit (z. B. Autoland, NAV/SCM). Angezeigt als „lang“.</td></tr>
-<tr><td>An/Aus</td><td>Der Knopf leuchtet nach dem Tippen. Das Spiel meldet den echten Zustand nicht; nach einem Tod setzt sich die Anzeige von selbst zurück.</td></tr>
-</table>
 </section>
 
 <section>
 <h2><span class="n">7</span>Die Oberfläche gestalten</h2>
 <p>Klicke auf die Karte <b>Oberfläche gestalten</b>. Es öffnet sich ein Fenster mit einem leeren 16:9-Raster, so wie ein quer gehaltenes Handy. Du baust die Oberfläche wie aus Bausteinen (Baukastenprinzip) und siehst sofort, wie sie am Handy aussieht. Gestaltet wird immer das aktive Layout.</p>
 ${fig('designer', [
-  ['settings', 'Layout-Einstellungen', [330, 175]], ['presets', 'Eigene Presets', [510, 230]], ['pages', 'Seiten', [860, 175]], ['power', 'Energie = Seite 2', [790, 230]], ['grid', 'Rastergröße', 'b', 55],
+  ['settings', 'Layout-Einstellungen', [330, 175]], ['presets', 'Eigene Presets', [510, 230]], ['pages', 'Seiten', [860, 175]], ['power', 'Energie nach der Schiffsseite', [790, 230]], ['grid', 'Rastergröße', 'b', 55],
   ['kit', 'Baukasten', 'r', 40],
   ['item', 'Verschieben', 'tr', 50], ['handle', 'Größe', 'r', 60],
-  ['icons', 'Symbol', 'l', 60], ['colors', 'Farblinie', 'l', 60], ['more', 'Taste & Aktion', 'l', 40], ['save', 'Speichern', 't', 40],
+  ['icons', 'Symbol', 'l', 60], ['colors', 'Farblinie', 'l', 60], ['more', 'Taste & Aktion', 'l', 40], ['save', 'Speichern', 't', 40], ['foot', 'Seite gilt zu Fuß', 'r', 50],
 ])}
 <ol class="steps">
 <li><b>Baukasten (links):</b> Unter <b>Spielfunktionen</b> suchst du eine Aktion aus dem Spiel (die Namen sind wie im Spiel englisch, z. B. „landing“). Unter <b>Meine Knöpfe</b> liegen die Knöpfe, die schon im Layout sind, und <b>Leerer Knopf</b> legt einen neuen an. Zieh den Eintrag auf das Raster, oder tippe ihn an: Dann landet er an der ersten freien Stelle.</li>
+<li><b>Zu Fuß oder im Schiff:</b> Hinter dem Seitennamen legt der Haken <b>Gilt zu Fuß</b> fest, dass eine Seite zu Fuß gezeigt wird. Solche Seiten stehen immer ganz vorn, danach folgen die Schiffsseiten, dann die Energie. Ohne eigene Zu-Fuß-Seite zeigt das Handy die Seiten des Layouts „Zu Fuß“ (im Gestalter als „Zu Fuß · automatisch“ vermerkt).</li>
 <li><b>Raster (Mitte):</b> Knopf anklicken wählt ihn, Ziehen verschiebt, die Ecke vergrößert, <kbd>Entf</kbd> löscht. Oben stellst du das Raster ein: <b>Grob</b> (12 Spalten), <b>Normal</b> (16) oder <b>Fein</b> (24). Beim Wechsel behalten alle Knöpfe ihre Größe; was nicht mehr passt, landet auf einer neuen Seite. Mit <b>＋</b> legst du weitere Seiten an.</li>
-<li><b>Knopf bearbeiten (rechts):</b> Beschriftung, <b>Symbol</b> (56 mitgelieferte Linien-Symbole oder ein eigenes Emoji), <b>Farblinie oben</b> und Größe. Die Farbe ist nur die feine Linie am oberen Rand und standardmäßig aus.</li>
+<li><b>Knopf bearbeiten (rechts):</b> Beschriftung, <b>Symbol</b> (56 mitgelieferte Linien-Symbole oder ein eigenes Emoji), <b>Farblinie oben</b> und Größe. Die Farbe ist nur die feine Linie am oberen Rand und standardmäßig aus. Wählst du aus den Spielfunktionen, setzt Screen Citizen passend zur Aktion von selbst ein Symbol.</li>
 <li><b>Speichern</b> übernimmt alles. Das Layout wird zum aktiven Layout, und die Geräte zeigen es sofort. <b>Verwerfen</b> macht alle Änderungen seit dem Öffnen rückgängig.</li>
 </ol>
-<div class="tip">Wählst du aus den Spielfunktionen, setzt Screen Citizen passend zur Aktion ein Symbol (zum Beispiel Fahrwerk, Schilde oder Licht). Du kannst es jederzeit ändern oder auf <b>Keins</b> stellen.</div>
 </section>
 
 <section>
 <h2><span class="n">8</span>Energieverteilung</h2>
-<p>Die Energieverteilung deines Schiffs ist immer <b>Seite 2</b> der Handy-Oberfläche. Sie füllt die ganze Seite und zeigt alle Systeme des Schiffs mit ihren Segmenten: Waffen, Triebwerke, Schilde, jeden Kühler einzeln, Radar, Lebenserhaltung und weitere.</p>
+<p>Die Energieverteilung deines Schiffs steht am Handy direkt hinter der Schiffsseite: Seite 1 ist Zu Fuß, Seite 2 Im Schiff, <b>Seite 3 die Energie</b>. Sie füllt die ganze Seite und zeigt alle Systeme des Schiffs mit ihren Segmenten: Waffen, Triebwerke, Schilde, jeden Kühler einzeln, Radar, Lebenserhaltung und weitere.</p>
 ${fig('phone-power', [['power', 'Alle Systeme auf einer Seite', [215, 392]], ['fs', 'Vollbild', 'l', 80]])}
 <ul>
 <li><b>+</b> und <b>−</b> senden die Tasten aus dem Spiel (Standard: <kbd>F5</kbd>–<kbd>F7</kbd>, mit <kbd>Alt</kbd> für weniger) und zählen in der Anzeige mit.</li>
@@ -146,6 +141,7 @@ ${fig('phone-power', [['power', 'Alle Systeme auf einer Seite', [215, 392]], ['f
 ${fig('layout-settings', [['name', 'Name; „zu Fuß“ = Layout zu Fuß', 'r', 60], ['colors', 'MFD-Farben und Ecken', 'r', 60], ['ships', 'Schiffe zuordnen', 'r', 60], ['power', 'Energie-Modul', [800, 560]]])}
 <ul>
 <li><b>MFD-Farben:</b> „Automatisch (nach Schiff)“, ein fester Hersteller oder „Eigene Farben“. Drake leuchtet orange, Aegis cyan, Anvil grün, Origin champagner, MISC türkis, Argo gelb und so weiter.</li>
+<li><b>Layout für zu Fuß:</b> Der Haken „Layout für zu Fuß“ macht das Layout zum Lieferanten der Zu-Fuß-Seite für alle Layouts, die keine eigene haben (das mitgelieferte „Zu Fuß“).</li>
 <li><b>Schiffe:</b> Bei diesen Schiffen wechselt das aktive Layout automatisch hierher. Die Beispiel-Layouts „Mining“ und „Bergung“ sind schon für Prospector, MOLE, Vulture und Reclaimer eingerichtet.</li>
 <li><b>Energie:</b> Segmente, Tasten und Komponenten; mit „Automatisch an erkanntes Schiff anpassen“ übernimmt das Panel sofort die Werte des Schiffs.</li>
 <li><b>Als neues Schiff kopieren</b> macht aus dem Layout eine Kopie für ein anderes Schiff, <b>Teilen</b> erzeugt einen Code (Kapitel 14), <b>Layout löschen</b> entfernt es.</li>
@@ -167,7 +163,8 @@ ${fig('presets', [['save', 'Aktuellen Stand sichern', 'r', 60], ['list', 'Deine 
 <h2><span class="n">10</span>Schiffserkennung und Spielgeschehen</h2>
 <p>Star Citizen schreibt laufend in seine Protokolldatei <code>Game.log</code>, zum Beispiel wenn du in ein Schiff steigst. Screen Citizen liest mit und zeigt das Schiff oben rechts.</p>
 <ul>
-<li>Ist einem Layout das Schiff zugeordnet, wird es automatisch das aktive Layout, am PC und auf allen Geräten. Steigst du aus, wechselt es zum Layout <b>„Zu Fuß“</b> (falls vorhanden).</li>
+<li>Ist einem Layout das Schiff zugeordnet, wird es automatisch das aktive Layout, am PC und auf allen Geräten. Hat das Schiff kein eigenes Layout, gilt wieder das Standard-Layout.</li>
+<li>Steigst du <b>aus</b>, bleibt das Layout, und das Handy springt zur Seite <b>Zu Fuß</b>; steigst du <b>ein</b>, springt es zur Schiffsseite.</li>
 <li>Das Energie-Modul übernimmt sofort die Werte des Schiffs.</li>
 <li>Die Farben wechseln zu den MFD-Farben des Herstellers.</li>
 <li>Das automatische Wechseln steuerst du am PC in den Einstellungen (Abschnitt „Layouts und Sprache“).</li>
@@ -183,6 +180,14 @@ ${fig('info', [['ship', 'Schiff oder zu Fuß', 'b', 40], ['chips', 'Schutzzone, 
 <h2><span class="n">11</span>Knöpfe bearbeiten und Makros</h2>
 <p>Wähle im Gestalter einen Knopf und klicke rechts auf <b>Taste &amp; Aktion ändern …</b>. Am einfachsten suchst du die <b>Aktion im Spiel</b> (z. B. „landing“): Taste, Drück-Art und Beschriftung werden dann automatisch gesetzt, und der Import hält die Taste aktuell.</p>
 ${fig('button-editor', [['action', 'Gewählte Spielaktion', 'r', 60], ['search', 'Aktion suchen', 'r', 60], ['key', 'Taste (falls ohne Aktion)', 'r', 60], ['mode', 'Kurz, halten oder lang', 'r', 60]])}
+<h3>Knopf-Arten</h3>
+<table>
+<tr><th>Knopf-Art</th><th>So funktioniert er</th></tr>
+<tr><td>Kurz drücken</td><td>Tippen sendet einen kurzen Tastendruck.</td></tr>
+<tr><td>Halten</td><td>Die Taste bleibt gedrückt, solange dein Finger auf dem Knopf liegt (z. B. Freie Sicht).</td></tr>
+<tr><td>Lang drücken</td><td>Ein Tipp hält die Taste für eine feste Zeit (z. B. Autoland, NAV/SCM). Angezeigt als „lang“.</td></tr>
+<tr><td>An/Aus</td><td>Der Knopf leuchtet nach dem Tippen. Das Spiel meldet den echten Zustand nicht; nach einem Tod setzt sich die Anzeige von selbst zurück.</td></tr>
+</table>
 <p>Tasten schreibst du so: <kbd>N</kbd>, <kbd>F5</kbd>, <kbd>LAlt+N</kbd>, <kbd>RCtrl+Num5</kbd>. Die komplette Liste steht in <code>docs/layouts.md</code>.</p>
 </section>
 
@@ -275,7 +280,7 @@ ${fig('library', [['cards', 'Vorlage antippen = hinzufügen', 'b', 30], ['code',
 <li>Buttons for landing gear, Flight Ready, lights, shields, countermeasures and much more</li>
 <li>Power distribution with all systems and values of your ship, as a page of its own on the phone</li>
 <li>Imports your key bindings from the game in one click</li>
-<li>Detects which ship you are in and shows the matching layout; on foot the "On foot" layout</li>
+<li>Detects whether you are in a ship or on foot and jumps to the matching page on the phone by itself; ships with a layout of their own also switch the layout</li>
 <li>You design <b>only on the PC</b>: a free grid you build with drag and drop. Phone and tablet show it exactly like that</li>
 <li>Own presets: save your state and restore it any time</li>
 <li>Also on the PC: trade routes, ore prices and refineries (UEX), your ship's loadout, game activity, timers, checklist, notes and an overlay for your stream</li>
@@ -343,44 +348,39 @@ ${fig('overview', [
 
 <section>
 <h3>On phone and tablet</h3>
-${fig('phone-land', [['fs', 'Full screen', 'l', 80], ['dots', 'Pages: swipe or tap', 'r', 40]])}
+${fig('phone-foot', [['dots', 'On foot · In the ship · Power', 'r', 40]])}
+${fig('phone-land', [['dots', 'Pages: swipe or tap', 'r', 40], ['fs', 'Full screen', 't', 60]])}
 <ul>
 <li><b>Buttons only:</b> there are no menus, no settings and no layout choice. Everything you see there, you designed on the PC.</li>
+<li><b>Order:</b> page 1 is <b>On foot</b>, page 2 <b>In the ship</b>, page 3 the <b>power</b>. When you leave the ship the phone jumps to the on-foot page, when you board it jumps to the ship page. You can swipe yourself any time.</li>
 <li><b>Swipe:</b> swiping left or right changes the page. The dots at the bottom show where you are. A button fires when you lift your finger, so you can start on a button and swipe.</li>
 <li><b>Full screen:</b> the button at the bottom right turns full screen on and off. As an app on the home screen (chapter 4) it is full screen anyway.</li>
 <li><b>In portrait</b> the grid is shown at half resolution, laid out from top to bottom.</li>
 <li>The screen stays on, and a press vibrates (if the device can).</li>
 </ul>
-<table>
-<tr><th>Button type</th><th>How it works</th></tr>
-<tr><td>Tap</td><td>A tap sends a short key press.</td></tr>
-<tr><td>Hold</td><td>The key stays pressed while your finger is on the button (e.g. free look).</td></tr>
-<tr><td>Long press</td><td>One tap holds the key for a fixed time (e.g. autoland, NAV/SCM). Shown as "long".</td></tr>
-<tr><td>On/off</td><td>The button lights up after a tap. The game does not report the real state; after a death the display resets by itself.</td></tr>
-</table>
 </section>
 
 <section>
 <h2><span class="n">7</span>Design the interface</h2>
 <p>Click the <b>Design the interface</b> card. A window opens with an empty 16:9 grid, like a phone held sideways. You build the interface like from building blocks and see right away how it looks on the phone. You always design the active layout.</p>
 ${fig('designer', [
-  ['settings', 'Layout settings', [330, 175]], ['presets', 'My presets', [510, 230]], ['pages', 'Pages', [860, 175]], ['power', 'Power = page 2', [790, 230]], ['grid', 'Grid size', 'b', 55],
+  ['settings', 'Layout settings', [330, 175]], ['presets', 'My presets', [510, 230]], ['pages', 'Pages', [860, 175]], ['power', 'Power after the ship page', [790, 230]], ['grid', 'Grid size', 'b', 55],
   ['kit', 'Toolbox', 'r', 40],
   ['item', 'Move', 'tr', 50], ['handle', 'Size', 'r', 60],
-  ['icons', 'Icon', 'l', 60], ['colors', 'Colour line', 'l', 60], ['more', 'Key & action', 'l', 40], ['save', 'Save', 't', 40],
+  ['icons', 'Icon', 'l', 60], ['colors', 'Colour line', 'l', 60], ['more', 'Key & action', 'l', 40], ['save', 'Save', 't', 40], ['foot', 'Page is for on foot', 'r', 50],
 ])}
 <ol class="steps">
 <li><b>Toolbox (left):</b> under <b>Game functions</b> you search an action from the game (e.g. "landing"). Under <b>My buttons</b> are the buttons already in the layout, and <b>Blank button</b> creates a new one. Drag the entry onto the grid, or tap it: it lands on the first free spot.</li>
+<li><b>On foot or in the ship:</b> next to the page name, the <b>On foot</b> tick marks a page as shown on foot. Such pages always come first, then the ship pages, then the power. Without a page of your own the phone shows the pages of the "On foot" layout (marked "On foot · automatic" in the designer).</li>
 <li><b>Grid (middle):</b> click a button to select it, drag to move, drag the corner to resize, <kbd>Del</kbd> deletes. At the top you set the grid: <b>Coarse</b> (12 columns), <b>Normal</b> (16) or <b>Fine</b> (24). When you switch, every button keeps its size; what no longer fits moves to a new page. <b>＋</b> adds more pages.</li>
-<li><b>Edit button (right):</b> label, <b>icon</b> (56 built-in line icons or an emoji of your own), <b>colour line on top</b> and size. The colour is just the thin line along the top edge and is off by default.</li>
+<li><b>Edit button (right):</b> label, <b>icon</b> (56 built-in line icons or an emoji of your own), <b>colour line on top</b> and size. The colour is just the thin line along the top edge and is off by default. If you choose from the game functions, Screen Citizen picks a matching icon for the action by itself.</li>
 <li><b>Save</b> applies everything. The layout becomes the active layout and the devices show it right away. <b>Discard</b> undoes all changes since you opened the window.</li>
 </ol>
-<div class="tip">If you choose from the game functions, Screen Citizen picks a matching icon for the action (for example landing gear, shields or lights). You can change it any time or set it to <b>None</b>.</div>
 </section>
 
 <section>
 <h2><span class="n">8</span>Power distribution</h2>
-<p>Your ship's power distribution is always <b>page 2</b> of the phone interface. It fills the whole page and shows all of the ship's systems with their segments: weapons, thrusters, shields, every cooler on its own, radar, life support and more.</p>
+<p>On the phone, your ship's power distribution comes right after the ship page: page 1 is on foot, page 2 in the ship, <b>page 3 the power</b>. It fills the whole page and shows all of the ship's systems with their segments: weapons, thrusters, shields, every cooler on its own, radar, life support and more.</p>
 ${fig('phone-power', [['power', 'All systems on one page', [200, 392]], ['fs', 'Full screen', 'l', 80]])}
 <ul>
 <li><b>+</b> and <b>−</b> send the game's keys (default: <kbd>F5</kbd>–<kbd>F7</kbd>, with <kbd>Alt</kbd> for less) and count along in the display.</li>
@@ -397,6 +397,7 @@ ${fig('phone-power', [['power', 'All systems on one page', [200, 392]], ['fs', '
 ${fig('layout-settings', [['name', 'Name; "on foot" = on-foot layout', 'r', 60], ['colors', 'MFD colours and corners', 'r', 60], ['ships', 'Assign ships', 'r', 60], ['power', 'Power module', [800, 560]]])}
 <ul>
 <li><b>MFD colours:</b> "Automatic (by ship)", a fixed manufacturer or "Custom colours". Drake glows orange, Aegis cyan, Anvil green, Origin champagne, MISC teal, Argo yellow and so on.</li>
+<li><b>On-foot layout:</b> the "On-foot layout" tick makes a layout the supplier of the on-foot page for all layouts that have none of their own (the bundled "On foot").</li>
 <li><b>Ships:</b> for these ships the active layout switches here automatically. The example layouts "Mining" and "Salvage" are already set up for Prospector, MOLE, Vulture and Reclaimer.</li>
 <li><b>Power:</b> segments, keys and components; with "Adjust automatically to the detected ship" the panel takes the ship's values right away.</li>
 <li><b>Copy as new ship</b> makes a copy of the layout for another ship, <b>Share</b> creates a code (chapter 14), <b>Delete layout</b> removes it.</li>
@@ -418,7 +419,8 @@ ${fig('presets', [['save', 'Save the current state', 'r', 60], ['list', 'Your sa
 <h2><span class="n">10</span>Ship detection and game activity</h2>
 <p>Star Citizen keeps writing into its log file <code>Game.log</code>, for example when you board a ship. Screen Citizen reads along and shows the ship at the top right.</p>
 <ul>
-<li>If a layout is assigned to that ship, it becomes the active layout automatically, on the PC and on all devices. When you leave, it switches to the <b>"On foot"</b> layout (if you have it).</li>
+<li>If a layout is assigned to that ship, it becomes the active layout automatically, on the PC and on all devices. If the ship has no layout of its own, the default layout applies again.</li>
+<li>When you <b>leave</b> the ship the layout stays and the phone jumps to the <b>On foot</b> page; when you <b>board</b> it jumps to the ship page.</li>
 <li>The power module takes the ship's values right away.</li>
 <li>The colours switch to the manufacturer's MFD colours.</li>
 <li>You control automatic switching on the PC in the settings (section "Layouts and language").</li>
@@ -434,6 +436,14 @@ ${fig('info', [['ship', 'Ship or on foot', 'b', 40], ['chips', 'Armistice, monit
 <h2><span class="n">11</span>Editing buttons and macros</h2>
 <p>Select a button in the designer and click <b>Change key &amp; action …</b> on the right. The easiest way is to search the <b>game action</b> (e.g. "landing"): key, press type and label are set automatically, and the import keeps the key up to date.</p>
 ${fig('button-editor', [['action', 'Chosen game action', 'r', 60], ['search', 'Search action', 'r', 60], ['key', 'Key (without action)', 'r', 60], ['mode', 'Tap, hold or long', 'r', 60]])}
+<h3>Button types</h3>
+<table>
+<tr><th>Button type</th><th>How it works</th></tr>
+<tr><td>Tap</td><td>A tap sends a short key press.</td></tr>
+<tr><td>Hold</td><td>The key stays pressed while your finger is on the button (e.g. free look).</td></tr>
+<tr><td>Long press</td><td>One tap holds the key for a fixed time (e.g. autoland, NAV/SCM). Shown as "long".</td></tr>
+<tr><td>On/off</td><td>The button lights up after a tap. The game does not report the real state; after a death the display resets by itself.</td></tr>
+</table>
 <p>Write keys like this: <kbd>N</kbd>, <kbd>F5</kbd>, <kbd>LAlt+N</kbd>, <kbd>RCtrl+Num5</kbd>. The full list is in <code>docs/layouts.md</code>.</p>
 </section>
 

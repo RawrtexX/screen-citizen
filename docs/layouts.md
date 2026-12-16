@@ -145,9 +145,9 @@ nutzt es für den automatischen Layout-Wechsel.
 
 ### Automatischer Layout-Wechsel
 
-Steigt man in ein Schiff, wechselt das Panel zum Layout, dessen `ships` das Schiff enthält.
-Steigt man aus, wechselt es zu einem Layout mit `"onFoot": true` (Vorlage „Zu Fuß“). Abschaltbar
-in den Einstellungen.
+Steigt man in ein Schiff, wechselt das Panel zum Layout, dessen `ships` das Schiff enthält. Hat das
+Schiff kein eigenes Layout, kehrt es zum Standard zurück. Beim Aussteigen bleibt das Layout; das
+Handy springt selbst zur Zu-Fuß-Seite (siehe `foot` unten). Abschaltbar in den Einstellungen.
 
 ## Sprache
 
@@ -182,8 +182,14 @@ Im Power-Modul heißen die Felder `upAction`/`downAction` pro Komponente und `re
 
 Ein freies Raster ohne Gruppen: Jeder Knopf hat Platz (`col`/`row`) und Größe (`span`/`rows`) in
 Feldern. `icon` ist ein eigenes Symbol (`ic:<name>`) oder ein Emoji. Die Energieverteilung des
-Layouts erscheint am Handy automatisch als Seite 2. Knopf-IDs müssen im ganzen Layout eindeutig
+Layouts erscheint am Handy automatisch nach der ersten Schiffsseite. Knopf-IDs müssen im ganzen Layout eindeutig
 sein. Wischen wechselt die Seite; im Querformat sieht man das ganze Raster auf einmal.
+
+**Zu Fuß und im Schiff:** Eine Seite mit `"foot": true` ist eine Zu-Fuß-Seite. Solche Seiten stehen
+am Handy immer vorn, danach kommen die Schiffsseiten, dahinter die Energie (Seite 1 zu Fuß, Seite 2
+im Schiff, Seite 3 Energie). Das Handy springt selbst zur Zu-Fuß-Seite, wenn man das Schiff
+verlässt, und zur ersten Schiffsseite, wenn man einsteigt. Hat ein Layout keine eigene Zu-Fuß-Seite,
+zeigt das Handy die Seiten des Layouts mit `"onFoot": true` (Vorlage „Zu Fuß“).
 
 Zusatzfunktionen wie Handelsrouten, Mining, Schiffsdaten, Timer und Notizen gehören nicht mehr ins
 Layout, sondern stehen in der Desktop-App. Alte Layout-Dateien mit `widget`-Gruppen oder

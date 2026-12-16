@@ -31,6 +31,7 @@
     onshare,
     ondelete,
     onrestore,
+    footName = null,
   }: {
     layout: Layout;
     actions: KeybindAction[];
@@ -45,6 +46,8 @@
     ondelete: () => void;
     /** Stand aus einem Preset oder dem Original in den Gestalter übernehmen. */
     onrestore: (l: Layout) => void;
+    /** Name des „Zu Fuß“-Layouts, dessen Seite das Handy zeigt, solange dieses Layout keine eigene hat. */
+    footName?: string | null;
   } = $props();
   let showSettings = $state(false);
   let showPresets = $state(false);
@@ -52,6 +55,16 @@
   const ph = $derived(layout.phone as PhoneLayout);
   let pageIdx = $state(0);
   const page = $derived(ph.pages[Math.min(pageIdx, ph.pages.length - 1)]);
+  const hasFoot = $derived(ph.pages.some((p) => p.foot));
+  const firstShip = $derived(ph.pages.findIndex((p) => !p.foot));
+  /** Seite als „Zu Fuß“ markieren: solche Seiten stehen immer vor den Schiffsseiten. */
+  function setFoot(on: boolean) {
+    const cur = page;
+    cur.foot = on || undefined;
+    const sorted = [...ph.pages.filter((p) => p.foot), ...ph.pages.filter((p) => !p.foot)];
+    ph.pages.splice(0, ph.pages.length, ...sorted);
+    pageIdx = Math.max(0, ph.pages.findIndex((p) => p.id === cur.id));
+  }
   const hasPower = $derived(layout.pages.some((p) => p.groups.some((g) => g.power)));
   const cols = $derived(ph.columns);
   const rows = $derived(phoneRows(cols));
@@ -328,13 +341,15 @@
     <button onclick={() => (showSettings = true)}>{t('layoutSettings')}</button>
     <button onclick={() => (showPresets = true)}>{t('presets')}</button>
     <div class="pages" role="tablist" aria-label={t('page')}>
+      {#if !hasFoot && footName && !layout.onFoot}<span class="auto" title={t('pdFootFallbackHint', { name: footName })}>{t('pdFootTag')} · {t('pdFootAuto')}</span>{/if}
       {#each ph.pages as p, i (p.id)}
-        <button role="tab" aria-selected={p === page} class:cur={p === page} onclick={() => ((pageIdx = i), (selected = null))}>{p.title}</button>
-        {#if i === 0 && hasPower}<span class="auto" title={t('pdPowerPage')}>⚡ {t('power')}</span>{/if}
+        <button role="tab" aria-selected={p === page} class:cur={p === page} onclick={() => ((pageIdx = i), (selected = null))}>{#if p.foot}<small class="foot">{t('pdFootTag')}</small> {/if}{p.title}</button>
+        {#if i === firstShip && hasPower}<span class="auto" title={t('pdPowerPage')}>⚡ {t('power')}</span>{/if}
       {/each}
       <button onclick={addPage} disabled={ph.pages.length >= PHONE_MAX_PAGES} title={t('addPage')} aria-label={t('addPage')}>＋</button>
     </div>
     <label class="inl">{t('pdPageName')} <input bind:value={page.title} maxlength="30" /></label>
+    <label class="inl chk" title={t('pdFootHint')}><input type="checkbox" checked={!!page.foot} onchange={(e) => setFoot(e.currentTarget.checked)} /> {t('pdFootCheck')}</label>
     <button class="danger" onclick={removePage} disabled={ph.pages.length <= 1}>{t('deletePage')}</button>
     <span class="spacer"></span>
     <div class="seg" role="group" aria-label={t('pdGrid')}>
@@ -564,6 +579,19 @@
     align-items: center;
     gap: 8px;
     color: var(--label-2);
+  }
+  .inl.chk {
+    cursor: pointer;
+  }
+  .inl.chk input {
+    width: auto;
+  }
+  .foot {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    margin-right: 4px;
   }
   .inl input {
     width: 11em;

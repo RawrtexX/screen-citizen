@@ -62,6 +62,10 @@ fn default_phone_columns() -> u32 {
 pub struct PhonePage {
     pub id: String,
     pub title: String,
+    /// Seite für unterwegs zu Fuß: Das Handy springt hierher, wenn man das Schiff verlässt.
+    /// Solche Seiten stehen immer vor den Schiffsseiten.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub foot: bool,
     #[serde(default)]
     pub buttons: Vec<Button>,
 }
@@ -731,6 +735,18 @@ mod tests {
         assert!(matches!(Layout::from_json("m", &bad), Err(LayoutError::Mfd(_))));
         let none = json.replace(r#","mfd":"drake""#, "");
         assert!(Layout::from_json("m", &none).unwrap().theme.mfd.is_none());
+    }
+
+    #[test]
+    fn phone_pages_can_be_marked_as_on_foot() {
+        let with = MINIMAL.replace("\"pages\"", r#""phone": { "columns": 16, "pages": [
+            { "id": "f", "title": "Zu Fuß", "foot": true, "buttons": [{ "id": "ph-a", "label": "a", "key": "F2" }]},
+            { "id": "s", "title": "Schiff", "buttons": [{ "id": "ph-b", "label": "b", "key": "F3" }]}]}, "pages""#);
+        let l = Layout::from_json("t", &with).unwrap();
+        let pages = &l.phone.as_ref().unwrap().pages;
+        assert!(pages[0].foot && !pages[1].foot);
+        let out = serde_json::to_string(&l).unwrap();
+        assert_eq!(out.matches("\"foot\":true").count(), 1, "{out}");
     }
 
     #[test]

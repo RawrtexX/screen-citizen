@@ -157,13 +157,32 @@ export interface Slide {
   title: string;
   /** Fehlt bei der Energie-Seite. */
   page?: PhonePage;
+  /** Zu-Fuß-Seite. */
+  foot?: boolean;
 }
 
-/** Seiten in Wischreihenfolge. Die Energieverteilung des Layouts ist (falls vorhanden) immer Seite 2. */
+/** Seiten in Wischreihenfolge: erst die Zu-Fuß-Seiten, dann Schiff; die Energie folgt auf die erste Schiffsseite. */
 export function phoneSlides(pages: PhonePage[], withPower: boolean, powerTitle: string): Slide[] {
-  const list: Slide[] = pages.map((p) => ({ id: p.id, title: p.title, page: p }));
-  if (withPower) list.splice(Math.min(1, list.length), 0, { id: '__power', title: powerTitle });
+  const foot = pages.filter((p) => p.foot);
+  const ship = pages.filter((p) => !p.foot);
+  const slide = (p: PhonePage): Slide => ({ id: p.id, title: p.title, page: p, foot: !!p.foot });
+  const list: Slide[] = [...foot.map(slide), ...ship.map(slide)];
+  if (withPower) list.splice(Math.min(foot.length + 1, list.length), 0, { id: POWER_SLIDE, title: powerTitle });
   return list;
+}
+
+export const POWER_SLIDE = '__power';
+
+/** Zu-Fuß-Seiten aus einem anderen Layout (dem „Zu Fuß“-Layout), falls dieses Layout keine eigenen hat. */
+export function footPagesOf(foot: Layout): PhonePage[] {
+  return phoneOf(foot).pages.map((p) => ({ ...p, id: `foot-${p.id}`, foot: true }));
+}
+
+/** Handy-Oberfläche mit Zu-Fuß-Seiten ergänzen, wenn das Layout selbst keine hat. */
+export function withFoot(phone: PhoneLayout, own: Layout, footLayout: Layout | null): PhoneLayout {
+  if (own.onFoot || !footLayout || footLayout.id === own.id || phone.pages.some((p) => p.foot)) return phone;
+  const extra = footPagesOf(footLayout).slice(0, Math.max(0, PHONE_MAX_PAGES - phone.pages.length));
+  return extra.length ? { ...phone, pages: [...extra, ...phone.pages] } : phone;
 }
 
 /** Schriftgröße für einen Knopf in Pixeln, nach der kleineren Kante. */

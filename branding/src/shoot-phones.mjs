@@ -8,8 +8,12 @@ await ctx.addInitScript(() => localStorage.setItem('sc-welcomed', '1'));
 const p = await ctx.newPage();
 await p.goto(url);
 await p.waitForTimeout(4500);
+const de = lang === 'de';
+// Seitenfolge am Handy: Zu Fuß, Schiff (Flug), Energie
+await p.locator(`.dots button[aria-label="${de ? 'Flug' : 'Flight'}"]`).click();
+await p.waitForTimeout(3500);
 await p.screenshot({ path: `${out}/phone-flight.png` });
-await p.locator('.dots button').nth(1).click();
-await p.waitForTimeout(600);
+await p.locator(`.dots button[aria-label="${de ? 'Energie' : 'Power'}"]`).click();
+await p.waitForTimeout(3500);
 await p.screenshot({ path: `${out}/phone-systems.png` });
 await b.close();

@@ -95,7 +95,7 @@ await snap(p, 'designer', {
   canvas: p.locator('.canvas'), item: p.locator('.canvas .item.sel'), handle: p.locator('.canvas .handle'),
   label: p.locator('.inspect label').first(), icons: p.locator('.inspect .icons'), colors: p.locator('.inspect .colors'),
   size: p.locator('.inspect .steps'), more: p.locator('.inspect button', { hasText: L.more }), save: p.locator('.bottom .primary'),
-  power: p.locator('.top .auto'),
+  power: p.locator('.top .auto').last(), foot: p.locator('.top .chk'),
 });
 
 // 3b Knopf bearbeiten und Makro
@@ -200,9 +200,17 @@ async function phone(name, dev, act) {
   await snap(q, name, { fs: q.locator('.bar .fs'), dots: q.locator('.dots'), grid: q.locator('.stage .grid'), power: q.locator('.powerpage'), dot: q.locator('.bar .link') });
   await ctx.close();
 }
-await phone('phone-land', devices['Pixel 7 landscape'], async (q) => { await q.locator('.btn', { hasText: DE ? 'Fahrwerk' : 'Landing gear' }).first().click().catch(() => {}); });
+await phone('phone-land', devices['Pixel 7 landscape'], async (q) => {
+  await q.locator(`.dots button[aria-label="${DE ? 'Flug' : 'Flight'}"]`).click();
+  await q.waitForTimeout(3500);
+  await q.locator('.btn', { hasText: DE ? 'Fahrwerk' : 'Landing gear' }).first().click().catch(() => {});
+});
+await phone('phone-foot', devices['Pixel 7 landscape'], async (q) => {
+  await q.locator(`.dots button[aria-label="${DE ? 'Zu Fuß' : 'On foot'}"]`).first().click();
+  await q.waitForTimeout(3500);
+});
 await phone('phone-power', devices['Pixel 7 landscape'], async (q) => {
-  await q.locator('.dots button').nth(1).click();
+  await q.locator(`.dots button[aria-label="${DE ? 'Energie' : 'Power'}"]`).click();
   await q.waitForTimeout(3500);
   await q.locator('.powerpage .pm').nth(0).click().catch(() => {});
   await q.locator('.powerpage .pm').nth(4).click().catch(() => {});

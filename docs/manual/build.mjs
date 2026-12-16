@@ -89,7 +89,7 @@ ol.steps li:before{content:counter(s);position:absolute;left:0;top:0;width:24px;
 .warn{background:#fff5e6;padding:10px 14px;border-radius:12px;margin:12px 0;break-inside:avoid}
 kbd{font-family:ui-monospace,'SF Mono',Consolas,monospace;font-size:8.8pt;background:#f2f2f5;border:0.5px solid #d2d2d7;box-shadow:0 1px 0 #d2d2d7;border-radius:5px;padding:0 5px}
 code{font-family:ui-monospace,'SF Mono',Consolas,monospace;font-size:8.8pt;background:#f2f2f5;padding:1px 5px;border-radius:5px;word-break:break-all}
-table{border-collapse:collapse;width:100%;margin:6px 0 10px;font-size:9.5pt}
+table{border-collapse:collapse;width:100%;margin:6px 0 10px;font-size:9.5pt;break-inside:avoid}
 td,th{border-bottom:0.5px solid #d2d2d7;padding:6px 6px;text-align:left;vertical-align:top}
 th{color:#6e6e73;font-weight:600;font-size:8.5pt;text-transform:uppercase;letter-spacing:.05em}
 .cover{page:cover;position:relative;box-sizing:border-box;width:210mm;height:297mm;break-after:page;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:18px;background:

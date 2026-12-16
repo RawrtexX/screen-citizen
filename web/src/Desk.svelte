@@ -65,7 +65,6 @@
   function onGame(g: GameState) {
     const first = game === null;
     const prevCls = shipClassOf(game?.ship);
-    const wasAboard = !!game?.ship;
     game = g;
     if (g.logPath) gameFound = true;
     const cls = shipClassOf(g.ship);
@@ -73,9 +72,8 @@
     if (cls && cls !== prevCls) {
       notify(t('shipDetected', { ship: shipLabel(cls) }));
       switchForShip(cls);
-    } else if (!g.ship && wasAboard) {
-      switchToFoot();
     }
+    // Beim Aussteigen bleibt das Layout: Das Handy springt selbst zur Zu-Fuß-Seite.
   }
 
   /** Layouts in der eingestellten Sprache zuerst. */
@@ -89,10 +87,11 @@
     if (s && contextApplied) notify(t('autoSwitched', { name: s.name }));
   }
   function switchForShip(cls: string) {
-    autoSelect(preferred().find((s) => s.ships?.some((c) => sameShip(cls, c)))?.id);
-  }
-  function switchToFoot() {
-    autoSelect(preferred().find((s) => s.onFoot)?.id);
+    const own = preferred().find((s) => s.ships?.some((c) => sameShip(cls, c)))?.id;
+    if (own) return autoSelect(own);
+    // Kein eigenes Layout für dieses Schiff: vom Layout eines anderen Schiffs oder dem Zu-Fuß-Layout
+    // zurück zum Standard.
+    if (layout && (layout.onFoot || layout.ships?.length)) autoSelect(preferred().find((s) => s.id === (lang() === 'en' ? 'standard-en' : 'standard'))?.id ?? preferred().find((s) => !s.onFoot && !s.ships?.length)?.id);
   }
   /** Nach dem Laden: Layout passend zum aktuellen Stand im Spiel. */
   function applyContext() {
@@ -211,6 +210,9 @@
     draft = next;
   }
 
+  /** Das „Zu Fuß“-Layout, dessen Seite das Handy zeigt, wenn das gestaltete Layout keine eigene hat. */
+  const footName = $derived(visibleSummaries.find((s) => s.onFoot && s.id !== draft?.id)?.name ?? summaries.find((s) => s.onFoot && s.id !== draft?.id)?.name ?? null);
+
   // Frachtraum des Schiffs für den Handelsrechner.
   let shipCargo = $state<number | null>(null);
   $effect(() => {
@@ -310,6 +312,7 @@
       onshare={() => (showShare = true)}
       ondelete={deleteLayout}
       onrestore={restoreDraft}
+      footName={footName}
     />
   {/if}
 

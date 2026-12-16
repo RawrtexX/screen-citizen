@@ -87,6 +87,8 @@ export interface Page {
 export interface PhonePage {
   id: string;
   title: string;
+  /** Seite für unterwegs zu Fuß: steht vor den Schiffsseiten, das Handy springt beim Aussteigen hierher. */
+  foot?: boolean;
   buttons: Button[];
 }
 

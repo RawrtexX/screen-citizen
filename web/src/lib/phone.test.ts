@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { defaultSize, derivePhone, fontFor, phoneRows, phoneSlides, portraitCells, rescale } from './phone';
+import { defaultSize, derivePhone, fontFor, phoneRows, phoneSlides, portraitCells, rescale, withFoot } from './phone';
 import type { Button, Layout, PhonePage } from './types';
 
 const btn = (id: string, o: Partial<Button> = {}): Button => ({ id, label: id, key: 'N', mode: 'tap', holdMs: 1000, toggle: false, span: 1, rows: 1, ...o });
@@ -89,6 +89,34 @@ describe('Handy-Raster', () => {
     expect(phoneSlides(pages, true, 'E').map((s) => s.id)).toEqual(['a', '__power', 'b']);
     expect(phoneSlides(pages, false, 'E').map((s) => s.id)).toEqual(['a', 'b']);
     expect(phoneSlides(pages.slice(0, 1), true, 'E').map((s) => s.id)).toEqual(['a', '__power']);
+  });
+  it('Reihenfolge: zu Fuß, Schiff, Energie', () => {
+    const pages: PhonePage[] = [
+      { id: 'ship', title: 'Schiff', buttons: [] },
+      { id: 'more', title: 'Mehr', buttons: [] },
+      { id: 'foot', title: 'Zu Fuß', foot: true, buttons: [] },
+    ];
+    const s = phoneSlides(pages, true, 'E');
+    expect(s.map((x) => x.id)).toEqual(['foot', 'ship', '__power', 'more']);
+    expect(s.map((x) => !!x.foot)).toEqual([true, false, false, false]);
+    // nur Zu-Fuß-Seiten: Energie folgt trotzdem
+    expect(phoneSlides([pages[2]], true, 'E').map((x) => x.id)).toEqual(['foot', '__power']);
+  });
+  it('Zu-Fuß-Seite aus dem Zu-Fuß-Layout, wenn das Layout keine eigene hat', () => {
+    const lay = (id: string, onFoot = false, phone?: { columns: number; pages: PhonePage[] }) =>
+      ({ id, name: id, description: '', theme: {}, onFoot, pages: [{ id: 'p', title: 'P', columns: 4, groups: [{ buttons: [{ id: `${id}-b`, label: 'b', key: 'N', mode: 'tap', holdMs: 1000, toggle: false, span: 1, rows: 1 }] }] }], phone }) as unknown as Layout;
+    const ship = lay('ship');
+    const foot = lay('foot', true);
+    const own = withFoot(derivePhone(ship), ship, foot);
+    expect(own.pages[0].foot).toBe(true);
+    expect(own.pages[0].id).toBe('foot-' + derivePhone(foot).pages[0].id);
+    expect(own.pages.length).toBe(derivePhone(ship).pages.length + derivePhone(foot).pages.length);
+    // eigene Zu-Fuß-Seite hat Vorrang, das Zu-Fuß-Layout selbst bekommt nichts dazu
+    const mine = { columns: 16, pages: [{ id: 'm', title: 'M', foot: true, buttons: [] }] };
+    expect(withFoot(mine, ship, foot)).toBe(mine);
+    const plain = derivePhone(foot);
+    expect(withFoot(plain, foot, foot)).toBe(plain);
+    expect(withFoot(derivePhone(ship), ship, null).pages.some((p) => p.foot)).toBe(false);
   });
   it('Schrift skaliert mit dem Knopf', () => {
     expect(fontFor(30, 30)).toBeLessThan(fontFor(60, 60));
