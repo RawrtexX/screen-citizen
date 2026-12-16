@@ -54,14 +54,28 @@
   const fit = $derived(landscape || w >= h);
   const portrait = $derived(page && !fit ? portraitCells(page.buttons, phone.columns) : null);
   const cols = $derived(fit ? phone.columns : (portrait?.cols ?? phone.columns));
-  const cell = $derived.by(() => {
-    if (w <= 12 || h <= 12) return 0;
+  /**
+   * Feldgröße. Querformat: das Raster füllt den ganzen Bildschirm; die Felder dürfen dafür bis zu
+   * 25 % in die Länge oder Breite wachsen (Tablets im Format 4:3 oder 16:10), danach bleiben seitlich
+   * oder oben und unten Ränder. Hochformat: Spaltenbreite wie zuvor, die Höhe füllt den Bildschirm
+   * (bis zu 1,8 mal so hoch wie breit); was nicht passt, wird gescrollt.
+   */
+  const cells = $derived.by(() => {
+    if (w <= 12 || h <= 12) return { w: 0, h: 0 };
     const byW = (w - 12 - GAP * (cols - 1)) / cols;
-    if (!fit) return Math.max(24, Math.floor(Math.min(byW, 110)));
+    if (!fit) {
+      const cw = Math.max(24, Math.floor(Math.min(byW, 110)));
+      const used = Math.max(1, ...(portrait?.cells.map((c) => c.row + c.rows - 1) ?? [1]));
+      const fill = (h - 12 - GAP * (used - 1)) / used;
+      return { w: cw, h: Math.floor(Math.max(cw, Math.min(fill, cw * 1.8))) };
+    }
     const byH = (h - 12 - GAP * (rows - 1)) / rows;
-    return Math.max(12, Math.floor(Math.min(byW, byH)));
+    const base = Math.min(byW, byH);
+    return { w: Math.max(12, Math.floor(Math.min(byW, base * 1.25))), h: Math.max(12, Math.floor(Math.min(byH, base * 1.25))) };
   });
-  const size = (n: number) => n * cell + (n - 1) * GAP;
+  const cell = $derived(cells.w);
+  const sizeW = (n: number) => n * cells.w + (n - 1) * GAP;
+  const sizeH = (n: number) => n * cells.h + (n - 1) * GAP;
 
   function placeOf(i: number) {
     const b = page!.buttons[i];
@@ -113,7 +127,7 @@
         class="grid"
         style:--dir={dir}
         style:grid-template-columns="repeat({cols}, {cell}px)"
-        style:grid-auto-rows="{cell}px"
+        style:grid-auto-rows="{cells.h}px"
         style:gap="{GAP}px"
       >
         {#each page.buttons as b, i (b.id)}
@@ -121,7 +135,7 @@
           <div class="cell" style="grid-column:{c.col} / span {c.span};grid-row:{c.row} / span {c.rows}">
             <PanelButton
               button={b}
-              fs={fontFor(size(c.span), size(c.rows))}
+              fs={fontFor(sizeW(c.span), sizeH(c.rows))}
               active={isActive(b)}
               onpress={() => onpress(b)}
               onrelease={() => onrelease(b)}
