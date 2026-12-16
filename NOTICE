@@ -20,3 +20,10 @@ web/src/data/ships.json
 
 Star Citizen(R) is a trademark of Cloud Imperium Rights LLC. This is an unofficial fan
 project, not affiliated with Cloud Imperium Games.
+
+Third-party fonts
+-----------------
+
+Inter (bundled via @fontsource-variable/inter)
+  Copyright (c) 2016 The Inter Project Authors, https://github.com/rsms/inter
+  Licensed under the SIL Open Font License, Version 1.1.

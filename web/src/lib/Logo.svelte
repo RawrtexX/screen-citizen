@@ -1,14 +1,31 @@
 <script lang="ts">
-  // Logo: ein Bildschirm mit Knopf-Raster, ein Knopf leuchtet, dazu eine Umlaufbahn.
+  // Logo: dunkler Bildschirm mit Knopf-Raster, ein Knopf leuchtet in der MFD-Farbe, dazu eine Umlaufbahn.
   let { size = 32 }: { size?: number } = $props();
 </script>
 
 <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden="true">
-  <rect x="8" y="12" width="48" height="40" rx="9" fill="none" stroke="var(--accent, #36c6f4)" stroke-width="4" />
-  <rect x="16" y="20" width="13" height="10" rx="3" fill="var(--accent, #36c6f4)" />
-  <rect x="35" y="20" width="13" height="10" rx="3" fill="none" stroke="var(--accent, #36c6f4)" stroke-width="2.5" opacity="0.6" />
-  <rect x="16" y="34" width="13" height="10" rx="3" fill="none" stroke="var(--accent, #36c6f4)" stroke-width="2.5" opacity="0.6" />
-  <rect x="35" y="34" width="13" height="10" rx="3" fill="none" stroke="var(--accent, #36c6f4)" stroke-width="2.5" opacity="0.6" />
-  <path d="M4 40 C 14 60, 50 60, 60 24" fill="none" stroke="var(--text, #d7f2ff)" stroke-width="2.5" stroke-linecap="round" opacity="0.85" />
-  <circle cx="60" cy="24" r="3.2" fill="var(--text, #d7f2ff)" />
+  <g transform="translate(32 32) scale(1.15) translate(-32.8 -36)">
+    <rect x="13" y="14" width="38" height="34" rx="8" fill="#17191c" />
+    <rect class="lit" x="18" y="19" width="12.5" height="10.5" rx="3" />
+    <rect x="33.5" y="19" width="12.5" height="10.5" rx="3" fill="#fff" fill-opacity=".09" />
+    <rect x="18" y="32.5" width="12.5" height="10.5" rx="3" fill="#fff" fill-opacity=".09" />
+    <rect x="33.5" y="32.5" width="12.5" height="10.5" rx="3" fill="#fff" fill-opacity=".09" />
+    <path class="orbit" d="M8 41 C 15 57, 47 58, 55.5 25" fill="none" stroke-width="1.8" stroke-linecap="round" />
+    <circle class="moon" cx="55.5" cy="25" r="2.2" />
+  </g>
 </svg>
+
+<style>
+  .lit {
+    fill: var(--accent, #ff9a2e);
+    transition: fill 600ms;
+  }
+  .orbit {
+    stroke: var(--accent, #ff9a2e);
+    stroke-opacity: 0.7;
+    transition: stroke 600ms;
+  }
+  .moon {
+    fill: color-mix(in srgb, var(--accent, #ff9a2e) 45%, white);
+  }
+</style>

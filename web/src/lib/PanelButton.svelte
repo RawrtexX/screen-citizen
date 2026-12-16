@@ -36,6 +36,7 @@
   class:pressed
   class:active
   class:hold={button.mode !== 'tap'}
+  class:colored={!!button.color}
   style:--btn-accent={button.color ?? 'var(--accent)'}
   onpointerdown={down}
   onpointerup={up}
@@ -51,73 +52,113 @@
   .btn {
     position: relative;
     min-height: 84px;
-    padding: 10px;
-    border: 2px solid color-mix(in srgb, var(--btn-accent) 45%, transparent);
+    padding: 12px 10px;
     border-radius: var(--radius);
+    color: var(--text);
     background:
-      linear-gradient(180deg, color-mix(in srgb, var(--btn-accent) 12%, transparent), transparent 70%),
-      var(--surface);
-    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 8%, transparent), 0 2px 6px #0004;
+      linear-gradient(180deg, color-mix(in srgb, var(--text) 5%, transparent), transparent 60%),
+      var(--card);
+    box-shadow:
+      inset 0 0.5px 0 color-mix(in srgb, var(--text) 16%, transparent),
+      inset 0 0 0 0.5px var(--separator),
+      0 1px 2px rgb(0 0 0 / 0.35);
     overflow: hidden;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 7px;
     touch-action: none;
-    cursor: pointer;
-    transition: transform 60ms, background 60ms, box-shadow 120ms;
+    transition:
+      transform 320ms var(--spring),
+      background-color 200ms var(--ease),
+      box-shadow 260ms var(--ease);
+  }
+  @media (hover: hover) {
+    .btn:hover:not(:disabled) {
+      background:
+        linear-gradient(180deg, color-mix(in srgb, var(--text) 8%, transparent), transparent 60%),
+        var(--card);
+    }
+  }
+  /* Eigene Knopffarbe: feiner Leuchtstreifen oben, wie eine MFD-Markierung. */
+  .btn.colored::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 22%;
+    right: 22%;
+    height: 2px;
+    border-radius: 0 0 2px 2px;
+    background: var(--btn-accent);
+    box-shadow: 0 0 10px var(--btn-accent);
+    opacity: 0.85;
   }
   .label {
-    font-size: clamp(0.85rem, 2.2vw, 1.05rem);
+    font-size: clamp(0.88rem, 2.2vw, 1.05rem);
     overflow-wrap: anywhere;
     hyphens: auto;
     line-height: 1.15;
     max-width: 100%;
     font-weight: 600;
     text-align: center;
-    letter-spacing: 0.02em;
+    letter-spacing: -0.01em;
+    transition: color 200ms var(--ease);
   }
   .key {
-    font-size: 0.72rem;
-    opacity: 0.55;
-    font-family: ui-monospace, 'SF Mono', Consolas, monospace;
-    letter-spacing: 0.03em;
+    font-size: 0.68rem;
+    color: var(--label-3);
+    font-family: var(--font-mono);
+    letter-spacing: 0.02em;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--fill);
   }
+  /* Druck: Licht in der Knopffarbe von der Mitte aus. */
   .btn::after {
     content: '';
     position: absolute;
     inset: 0;
-    background: radial-gradient(circle at center, color-mix(in srgb, var(--btn-accent) 45%, transparent), transparent 70%);
+    background: radial-gradient(120% 90% at center, color-mix(in srgb, var(--btn-accent) 40%, transparent), transparent 70%);
     opacity: 0;
-    transition: opacity 250ms;
+    transition: opacity 420ms var(--ease);
     pointer-events: none;
   }
   .btn.pressed::after {
     opacity: 1;
     transition: opacity 0ms;
   }
+  .btn.pressed {
+    transform: scale(0.96);
+    transition: transform 80ms var(--ease);
+  }
+  /* Eingeschaltet (Toggle): getönte Fläche, Ring und Statuslicht. */
+  .btn.active {
+    background:
+      linear-gradient(180deg, color-mix(in srgb, var(--btn-accent) 24%, transparent), color-mix(in srgb, var(--btn-accent) 10%, transparent)),
+      var(--card);
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--btn-accent) 65%, transparent),
+      0 0 22px color-mix(in srgb, var(--btn-accent) 28%, transparent);
+  }
+  .btn.active .label {
+    color: color-mix(in srgb, var(--btn-accent) 70%, white);
+  }
+  .btn.active .key {
+    color: color-mix(in srgb, var(--btn-accent) 80%, white);
+    background: color-mix(in srgb, var(--btn-accent) 18%, transparent);
+  }
   .btn.active::before {
     content: '';
     position: absolute;
-    top: 8px;
-    right: 8px;
-    width: 8px;
-    height: 8px;
+    top: 10px;
+    right: 10px;
+    left: auto;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
     background: var(--btn-accent);
     box-shadow: 0 0 8px var(--btn-accent);
-  }
-  .btn.active {
-    border-color: var(--btn-accent);
-    box-shadow: 0 0 14px color-mix(in srgb, var(--btn-accent) 45%, transparent),
-      inset 0 0 18px color-mix(in srgb, var(--btn-accent) 22%, transparent);
-  }
-  .btn.active .label {
-    color: var(--btn-accent);
-  }
-  .btn.pressed {
-    transform: scale(0.96);
-    background: color-mix(in srgb, var(--btn-accent) 30%, var(--surface));
+    opacity: 1;
   }
 </style>

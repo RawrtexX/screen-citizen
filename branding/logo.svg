@@ -1,10 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="512" height="512">
-  <title>Screen Citizen</title>
-  <rect x="8" y="12" width="48" height="40" rx="9" fill="none" stroke="#36c6f4" stroke-width="4"/>
-  <rect x="16" y="20" width="13" height="10" rx="3" fill="#36c6f4"/>
-  <rect x="35" y="20" width="13" height="10" rx="3" fill="none" stroke="#36c6f4" stroke-width="2.5" opacity="0.6"/>
-  <rect x="16" y="34" width="13" height="10" rx="3" fill="none" stroke="#36c6f4" stroke-width="2.5" opacity="0.6"/>
-  <rect x="35" y="34" width="13" height="10" rx="3" fill="none" stroke="#36c6f4" stroke-width="2.5" opacity="0.6"/>
-  <path d="M4 40 C 14 60, 50 60, 60 24" fill="none" stroke="#d7f2ff" stroke-width="2.5" stroke-linecap="round" opacity="0.85"/>
-  <circle cx="60" cy="24" r="3.2" fill="#d7f2ff"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="512" height="512"><title>Screen Citizen</title><defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f1113"/><stop offset="1" stop-color="#000"/></linearGradient>
+<linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1f23"/><stop offset="1" stop-color="#101214"/></linearGradient>
+<linearGradient id="orb" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ff9a2e" stop-opacity="0"/><stop offset=".55" stop-color="#ff9a2e" stop-opacity=".85"/><stop offset="1" stop-color="#ffc47e"/></linearGradient>
+<radialGradient id="pl" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#25292e"/><stop offset="1" stop-color="#08090b"/></radialGradient>
+</defs><g transform="translate(32 32) scale(1.15) translate(-32.8 -36)"><rect x="13" y="14" width="38" height="34" rx="8" fill="url(#glass)"/><rect x="18" y="19" width="12.5" height="10.5" rx="3" fill="#ff9a2e"/><rect x="33.5" y="19" width="12.5" height="10.5" rx="3" fill="#fff" fill-opacity=".07"/><rect x="18" y="32.5" width="12.5" height="10.5" rx="3" fill="#fff" fill-opacity=".07"/><rect x="33.5" y="32.5" width="12.5" height="10.5" rx="3" fill="#fff" fill-opacity=".07"/><path d="M8 41 C 15 57, 47 58, 55.5 25" fill="none" stroke="url(#orb)" stroke-width="1.8" stroke-linecap="round"/><circle cx="55.5" cy="25" r="2.2" fill="#ffd9a8"/></g></svg>

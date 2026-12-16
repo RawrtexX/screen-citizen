@@ -106,13 +106,14 @@ ${fig('power', [
 <ul>
 <li>Ist einem Layout das Schiff zugeordnet, wechselt das Panel automatisch dorthin. Die Beispiel-Layouts „Mining“ und „Bergung“ sind schon für Prospector, MOLE, Vulture und Reclaimer eingerichtet.</li>
 <li>Ein Power-Modul mit „Automatisch an erkanntes Schiff anpassen“ übernimmt sofort die Werte des Schiffs.</li>
+<li>Die Farben des Panels wechseln zu den MFD-Farben des Herstellers: Drake leuchtet orange, Aegis cyan, Anvil grün, Origin champagner, MISC türkis, Argo gelb und so weiter.</li>
 <li>Steigst du aus, verschwindet der Name wieder.</li>
 </ul>
 <div class="tip">Eigenes Layout für dein Schiff: Layout öffnen, ✎ Bearbeiten, <b>„Als neues Schiff kopieren“</b>, dann unter <b>Schiffe</b> dein Schiff suchen und hinzufügen.</div>
 <h2 style="margin-top:22px"><span class="n">9</span>Anpassen mit dem Editor</h2>
-<p>Tippe auf ✎. Jetzt kannst du alles ändern; mit <b>Speichern</b> übernimmst du es.</p>
+<p>Tippe auf ✎. Jetzt kannst du alles ändern; mit <b>Speichern</b> übernimmst du es. Unter <b>MFD-Farben</b> wählst du „Automatisch (nach Schiff)“, einen festen Hersteller oder „Eigene Farben“.</p>
 ${fig('editor', [
-  ['colors', 'Name und Farben', 'b', 30], ['ships', 'Schiffe zuordnen', 'b', 40], ['addrow', 'Gruppen, Power-Modul, Timer …', 'b', 30],
+  ['colors', 'Name und MFD-Farben', 'b', 30], ['ships', 'Schiffe zuordnen', 'b', 40], ['addrow', 'Gruppen, Power-Modul, Timer …', 'b', 30],
   ['save', 'Speichern', 'b', 40], ['handle', 'Ecke ziehen = Größe', 'r', 40], ['empty', 'Neuen Knopf anlegen', 'b', 40], ['cell', 'Ziehen = verschieben', 'b', 60],
 ])}
 </section>
@@ -256,13 +257,14 @@ ${fig('power', [
 <ul>
 <li>If a layout is assigned to that ship, the panel switches to it automatically. The example layouts "Mining" and "Salvage" are already set up for Prospector, MOLE, Vulture and Reclaimer.</li>
 <li>A power module with "Adjust automatically to the detected ship" takes the ship's values right away.</li>
+<li>The panel switches to the manufacturer's MFD colours: Drake glows orange, Aegis cyan, Anvil green, Origin champagne, MISC teal, Argo yellow and so on.</li>
 <li>When you leave the seat, the name disappears.</li>
 </ul>
 <div class="tip">Own layout for your ship: open a layout, ✎ Edit, <b>"Copy as new ship"</b>, then search and add your ship under <b>Ships</b>.</div>
 <h2 style="margin-top:22px"><span class="n">9</span>Customise with the editor</h2>
-<p>Tap ✎. Now you can change everything; <b>Save</b> keeps it.</p>
+<p>Tap ✎. Now you can change everything; <b>Save</b> keeps it. Under <b>MFD colours</b> pick "Automatic (by ship)", a fixed manufacturer or "Custom colours".</p>
 ${fig('editor', [
-  ['colors', 'Name and colours', 'b', 30], ['ships', 'Assign ships', 'b', 40], ['addrow', 'Groups, power module, timers …', 'b', 30],
+  ['colors', 'Name and MFD colours', 'b', 30], ['ships', 'Assign ships', 'b', 40], ['addrow', 'Groups, power module, timers …', 'b', 30],
   ['save', 'Save', 'b', 40], ['handle', 'Drag corner = size', 'r', 40], ['empty', 'Add a new button', 'b', 40], ['cell', 'Drag = move', 'b', 60],
 ])}
 </section>

@@ -64,19 +64,7 @@
 </div>
 
 <style>
-  .backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgb(0 0 0 / 0.65);
-    display: grid;
-    place-items: center;
-    z-index: 10;
-    overflow-y: auto;
-  }
   .dialog {
-    background: var(--surface);
-    border: 1px solid var(--accent);
-    border-radius: var(--radius);
     padding: 20px 24px;
     max-width: min(520px, 92vw);
     text-align: center;
@@ -119,7 +107,7 @@
     opacity: 0.7;
   }
   .warn {
-    color: #ff8a80;
+    color: var(--red);
     font-size: 0.85rem;
   }
   .rotate {
@@ -128,9 +116,6 @@
   }
   button {
     padding: 10px 18px;
-    border-radius: var(--radius);
-    border: 1px solid var(--accent);
-    background: transparent;
     margin: 4px;
   }
   .lang {
@@ -139,9 +124,5 @@
   .lang .sel {
     background: var(--accent);
     color: var(--bg);
-  }
-  .danger {
-    border-color: #ff5b5b;
-    color: #ff8a80;
   }
 </style>

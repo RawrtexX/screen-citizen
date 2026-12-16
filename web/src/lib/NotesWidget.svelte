@@ -19,13 +19,11 @@
     width: 100%;
     min-height: 180px;
     resize: vertical;
-    font: inherit;
     line-height: 1.45;
-    color: var(--text);
-    background: var(--surface);
-    border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+    padding: 14px 16px;
     border-radius: var(--radius);
-    padding: 12px;
+    background: var(--card);
+    box-shadow: inset 0 0 0 0.5px var(--separator);
     box-sizing: border-box;
   }
 </style>

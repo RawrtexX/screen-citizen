@@ -151,12 +151,20 @@
   }
   .editing .cell :global(.btn) {
     pointer-events: none;
-    border-style: dashed;
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent),
+      0 1px 2px rgb(0 0 0 / 0.35);
+  }
+  .editing .cell:hover :global(.btn) {
+    box-shadow:
+      inset 0 0 0 1.5px var(--accent),
+      0 4px 14px rgb(0 0 0 / 0.4);
   }
   .cell.dragging {
     z-index: 5;
-    opacity: 0.85;
+    opacity: 0.92;
     cursor: grabbing;
+    filter: drop-shadow(0 14px 24px rgb(0 0 0 / 0.5));
   }
   .handle {
     position: absolute;
@@ -167,18 +175,22 @@
     border-right: 3px solid var(--accent);
     border-bottom: 3px solid var(--accent);
     border-bottom-right-radius: var(--radius);
+    opacity: 0.8;
     cursor: nwse-resize;
     touch-action: none;
   }
   .empty {
-    border: 1px dashed color-mix(in srgb, var(--accent) 25%, transparent);
+    border: 1px dashed var(--separator);
     border-radius: var(--radius);
     background: transparent;
-    color: color-mix(in srgb, var(--accent) 50%, transparent);
+    color: var(--label-3);
     font-size: 1.4rem;
+    font-weight: 300;
     z-index: 0;
   }
   .empty:hover {
-    background: color-mix(in srgb, var(--accent) 8%, transparent);
+    background: var(--tint);
+    color: var(--accent);
+    border-color: color-mix(in srgb, var(--accent) 40%, transparent);
   }
 </style>

@@ -83,18 +83,7 @@
 </div>
 
 <style>
-  .backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgb(0 0 0 / 0.6);
-    display: grid;
-    place-items: center;
-    z-index: 10;
-  }
   .dialog {
-    background: var(--surface);
-    border: 1px solid var(--accent);
-    border-radius: var(--radius);
     padding: 18px 22px;
     width: min(420px, 92vw);
     display: flex;
@@ -118,11 +107,6 @@
   }
   input:not([type='checkbox']):not([type='color']),
   select {
-    font: inherit;
-    color: var(--text);
-    background: var(--bg);
-    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
-    border-radius: 6px;
     padding: 8px;
   }
   .row2 {
@@ -145,17 +129,8 @@
   }
   button {
     padding: 9px 14px;
-    border-radius: 6px;
-    border: 1px solid var(--accent);
-    background: transparent;
-  }
-  .primary {
-    background: var(--accent);
-    color: var(--bg);
   }
   .danger {
-    border-color: #ff5b5b;
-    color: #ff8a80;
     margin-right: auto;
   }
   .action {
@@ -175,7 +150,7 @@
     gap: 8px;
     padding: 6px 10px;
     border-radius: 8px;
-    background: color-mix(in srgb, var(--accent) 18%, transparent);
+    background: var(--tint);
   }
   .cur em {
     font-style: normal;
@@ -191,24 +166,24 @@
     padding: 4px;
     max-height: 14em;
     overflow-y: auto;
-    border: 1px solid var(--accent);
-    border-radius: 8px;
-    background: var(--bg);
+    border-radius: var(--r-sm);
+    background: var(--fill);
   }
   .action li button {
     width: 100%;
     display: grid;
     grid-template-columns: 1fr auto;
     text-align: left;
-    border: none;
     gap: 0 8px;
     padding: 6px 8px;
+    border-radius: 8px;
+    background: transparent;
   }
   .action li button:hover {
-    background: color-mix(in srgb, var(--accent) 20%, transparent);
+    background: var(--tint);
   }
   .action small {
-    opacity: 0.6;
+    color: var(--label-3);
     font-size: 0.75rem;
   }
   .action kbd {
@@ -217,8 +192,8 @@
     align-self: center;
     font-family: ui-monospace, monospace;
     font-size: 0.8rem;
-    padding: 2px 6px;
-    border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
-    border-radius: 4px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--fill-2);
   }
 </style>

@@ -19,12 +19,16 @@ Wo liegt der Ordner? Im Panel auf ⧉ tippen, dort steht der Pfad. Unter Windows
   "name": "Drake Cutlass Black",          // Anzeigename im Auswahlmenü
   "description": "Optional",
   "theme": {                              // optional, sonst Standardfarben
-    "background": "#071019",
-    "surface": "#10212e",                 // Knopf-Hintergrund
-    "accent": "#36c6f4",                  // Rahmen, aktive Knöpfe, Überschriften
-    "text": "#d7f2ff",
-    "radius": 10,                         // Eckenradius in Pixeln
-    "font": "system-ui, sans-serif"
+    "mfd": "auto",                        // MFD-Farben: "auto" = nach erkanntem Schiff,
+                                          // oder fest: rsi, aegis, anvil, drake, origin, misc, crusader,
+                                          // argo, cnou, esperia, aopoa, banu, gatac, mirai, kruger, greycat;
+                                          // weglassen = die eigenen Farben darunter
+    "background": "#030609",              // eigene Farben (auch Rückfall, wenn "auto" kein Schiff kennt)
+    "surface": "#1f262e",                 // Knopf-Hintergrund
+    "accent": "#4aa8ff",                  // Leuchtfarbe: aktive Knöpfe, Balken, Markierungen
+    "text": "#e7eff8",
+    "radius": 14,                         // Eckenradius in Pixeln
+    "font": "system-ui, sans-serif"       // leer/Standard = Systemschrift (SF Pro, Segoe UI, sonst Inter)
   },
   "pages": [
     {

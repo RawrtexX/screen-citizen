@@ -6,7 +6,7 @@
   Quadrat 1080×1080, Vorschaubild 1280×720, Hero 1920×1080, vier Funktionskarten) auf Deutsch und Englisch
   aus Screenshots des Panels.
 
-Farben: Hintergrund `#071019`, Akzent `#36c6f4`, Text `#d7f2ff`.
+Farben: Hintergrund `#000`, Marke Orange `#ff9a2e` (im Panel färbt sich das Logo je nach Hersteller), Text `#f5f5f7`. Schrift: Inter / SF Pro.
 
 Hinweis für Werbung: Screen Citizen ist ein inoffizielles Fan-Projekt und nicht mit Cloud Imperium Games
 verbunden. Star Citizen® ist eine Marke von Cloud Imperium Rights LLC. Keine Spiel-Logos oder -Grafiken verwenden.

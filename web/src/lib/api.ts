@@ -23,7 +23,8 @@ export function themeVars(theme: Theme): string {
     `--accent:${theme.accent}`,
     `--text:${theme.text}`,
     `--radius:${theme.radius}px`,
-    `--font:${theme.font}`,
+    // Altes Standard-Schriftbild durch die Systemschrift des Panels ersetzen.
+    `--font:${!theme.font || theme.font === 'system-ui, sans-serif' ? 'var(--font-ui)' : theme.font}`,
   ].join(';');
 }
 
