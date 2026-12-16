@@ -1,29 +1,31 @@
-# Layout-Galerie
+# Layout gallery
 
-Die öffentliche Galerie zeigt die mitgelieferten Vorlagen (`layouts/`) und Layouts aus der Community
-(`gallery/layouts/`). Jedes Layout lässt sich dort als Code (`SC1:…`) kopieren oder als Datei laden und in
-Screen Citizen unter **＋ Layout hinzufügen …** einfügen.
+**English** · [Deutsch](README.de.md)
 
-## Eigenes Layout einreichen
+The public gallery shows the bundled templates (`layouts/`) and layouts from the community
+(`gallery/layouts/`). Every layout can be copied there as a code (`SC1:…`) or downloaded as a file, and
+added in Screen Citizen under **Add layout**.
 
-Am einfachsten über ein Issue mit der Vorlage „Layout einreichen“: Im Editor auf **Teilen** tippen, Code kopieren
-und ins Formular einfügen. Oder per Pull Request eine Datei `gallery/layouts/<name>.json` anlegen:
+## Submit your own layout
+
+The easiest way is an issue with the "Submit a layout" template: tap **Share** in the editor, copy the
+code and paste it into the form. Or open a pull request that adds a file `gallery/layouts/<name>.json`:
 
 ```json
 {
-  "author": "Dein Name im Spiel oder auf GitHub",
+  "author": "Your in-game or GitHub name",
   "layout": { "name": "Cutlass Black", "description": "…", "ships": ["DRAK_Cutlass_Black"], "pages": [ … ] }
 }
 ```
 
-`layout` ist ein Layout wie in [docs/layouts.md](../docs/layouts.md), ohne `id`. Die Tests prüfen jede Datei.
-Eingereichte Layouts stehen wie das Projekt unter GPL-3.0-or-later.
+`layout` is a layout as described in [docs/layouts.md](../docs/layouts.md), without `id`. The tests check
+every file. Submitted layouts are licensed like the project, under GPL-3.0-or-later.
 
-## Bauen
+## Build
 
 ```
 cd web && npm run build:gallery   # → web/dist-gallery
 ```
 
-Auf GitHub baut `.github/workflows/pages.yml` die Galerie bei jedem Push auf `main` und veröffentlicht sie mit
-GitHub Pages (Einstellungen → Pages → Quelle „GitHub Actions“). Pages ist für öffentliche Repositorys kostenlos.
+On GitHub, `.github/workflows/pages.yml` builds the gallery on every push to `main` and publishes it with
+GitHub Pages (Settings → Pages → Source "GitHub Actions"). Pages is free for public repositories.
