@@ -144,6 +144,9 @@ pub(crate) async fn import(State(state): State<Arc<AppState>>, body: String) -> 
         }
         results.push(LayoutResult { id: id.clone(), name: layout.name.clone(), lang: layout.lang.clone(), report });
     }
+    if changed > 0 {
+        state.bump_layouts();
+    }
     tracing::info!(?source, changed, "Tastenbelegung importiert");
     Json(ImportResult { source, layouts: results, changed }).into_response()
 }

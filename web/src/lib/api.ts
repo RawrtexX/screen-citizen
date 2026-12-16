@@ -78,6 +78,15 @@ export class Api {
     if (!res.ok) throw new Error(await res.text());
     return res.json() as Promise<Layout>;
   }
+  /** Dieses Layout auf allen Geräten zeigen (Handy und PC folgen einander). */
+  async setActive(id: string): Promise<void> {
+    const res = await fetch('/api/active', {
+      method: 'PUT',
+      headers: { 'x-screen-citizen-token': this.token, 'content-type': 'application/json' },
+      body: JSON.stringify({ id }),
+    });
+    if (!res.ok) throw new Error(await res.text());
+  }
   async deleteLayout(id: string): Promise<void> {
     const res = await fetch(`/api/layouts/${encodeURIComponent(id)}`, {
       method: 'DELETE',
@@ -133,6 +142,7 @@ export class Connection {
     private onState: (s: ConnectionState) => void,
     private onError: (msg: string) => void,
     private onGame: (state: GameState) => void = () => {},
+    private onLayouts: (rev: number, active: string | null) => void = () => {},
   ) {
     this.open();
   }
@@ -152,6 +162,8 @@ export class Connection {
         else if (msg.t === 'game') {
           delete msg.t;
           this.onGame(msg as GameState);
+        } else if (msg.t === 'layouts') {
+          this.onLayouts(Number(msg.rev), msg.active ?? null);
         }
       } catch {
         /* ignorieren */

@@ -10,7 +10,31 @@
     module,
     storageKey,
     send,
-  }: { module: PowerModule; storageKey: string; send: (buttonId: string) => boolean } = $props();
+    fill = false,
+  }: {
+    module: PowerModule;
+    storageKey: string;
+    send: (buttonId: string) => boolean;
+    /** Ganze Fläche füllen (Handy-Seite): alle Komponenten sichtbar, Größen passen sich an. */
+    fill?: boolean;
+  } = $props();
+
+  // Platz, den die Komponenten im Füllmodus haben, und daraus: wie viele Zeilen, wie groß alles ist.
+  let aw = $state(0);
+  let ah = $state(0);
+  const n = $derived(module.components.length);
+  const fillRows = $derived.by(() => {
+    if (!fill || !aw || !ah) return 1;
+    // So wenige Zeilen wie möglich, solange jede Spalte mindestens ~58 Pixel breit bleibt.
+    let r = 1;
+    while (r < 3 && aw / Math.ceil(n / r) < 58 && ah / (r + 1) >= 130) r++;
+    return r;
+  });
+  const fillCols = $derived(Math.max(1, Math.ceil(n / fillRows)));
+  const cw = $derived(aw / fillCols);
+  const chh = $derived(ah / fillRows);
+  const pm = $derived(Math.round(Math.max(30, Math.min(54, cw * 0.78, chh * 0.24))));
+  const small = $derived(chh < 170);
 
   function load(): Levels {
     try {
@@ -80,7 +104,7 @@
   }
 </script>
 
-<div class="power">
+<div class="power" class:fill>
   <div class="summary">
     <span class="title">{t('power')}</span>
     <div class="totalbar" role="meter" aria-valuemin="0" aria-valuemax={module.total} aria-valuenow={total}>
@@ -92,7 +116,13 @@
     <button class="reset" onclick={reset}>{t('powerReset')}</button>
   </div>
 
-  <div class="cols">
+  <div
+    class="cols"
+    class:grid={fill}
+    bind:clientWidth={aw}
+    bind:clientHeight={ah}
+    style={fill ? `--n:${fillCols};--r:${fillRows};--pm:${pm}px;--nm:${small ? 10 : 12}px` : undefined}
+  >
     {#each module.components as c (c.id)}
       {@const lvl = levels[c.id] ?? 0}
       <div class="col">
@@ -103,14 +133,14 @@
           {/each}
         </div>
         <div class="lvl">{lvl}/{c.max}</div>
-        <Icon name={c.icon} />
+        {#if !small}<Icon name={c.icon} />{/if}
         <div class="name">{compLabel(c)}</div>
         <button class="pm" disabled={!c.down} onclick={() => change(c.id, -1)} aria-label="− {compLabel(c)}">−</button>
       </div>
     {/each}
   </div>
   {#if flash}<div class="flash">{flash.split(':').slice(1).join(':')}</div>{/if}
-  <p class="hint">{t('powerEstimate')}</p>
+  {#if !fill}<p class="hint">{t('powerEstimate')}</p>{/if}
 </div>
 
 <style>
@@ -263,5 +293,69 @@
     box-shadow: var(--shadow-sheet), inset 0 0 0 1px color-mix(in srgb, var(--red) 60%, transparent);
     font-weight: 500;
     animation: sheet-in 260ms var(--spring);
+  }
+
+  /* ---------- Füllmodus: eine ganze Handy-Seite ---------- */
+  .power.fill {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 8px 10px;
+    border-radius: var(--r-md, 14px);
+    overflow: hidden;
+  }
+  .fill .summary {
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  .fill .count {
+    font-size: 0.9rem;
+    min-width: 3.5em;
+  }
+  .fill .reset {
+    padding: 5px 10px;
+    font-size: 0.78rem;
+  }
+  .fill .cols.grid {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    grid-template-rows: repeat(var(--r), minmax(0, 1fr));
+    gap: 6px 4px;
+    overflow: hidden;
+  }
+  .fill .col {
+    min-width: 0;
+    min-height: 0;
+    gap: 4px;
+  }
+  .fill .bar {
+    flex: 1;
+    min-height: 24px;
+    width: min(38px, 60%);
+    height: auto;
+    gap: 2px;
+    padding: 2px;
+    border-radius: 8px;
+  }
+  .fill .pm {
+    flex: none;
+    width: var(--pm);
+    height: var(--pm);
+    font-size: calc(var(--pm) * 0.5);
+  }
+  .fill .lvl {
+    font-size: var(--nm);
+    flex: none;
+  }
+  .fill .name {
+    font-size: var(--nm);
+    max-width: 100%;
+    flex: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 </style>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { defaultSize, derivePhone, fontFor, phoneRows, portraitCells, rescale } from './phone';
+import { defaultSize, derivePhone, fontFor, phoneRows, phoneSlides, portraitCells, rescale } from './phone';
 import type { Button, Layout, PhonePage } from './types';
 
 const btn = (id: string, o: Partial<Button> = {}): Button => ({ id, label: id, key: 'N', mode: 'tap', holdMs: 1000, toggle: false, span: 1, rows: 1, ...o });
@@ -45,13 +45,50 @@ describe('Handy-Raster', () => {
     expect(cells[1]).toMatchObject({ col: 3, row: 1 });
     expect(bs[0].span).toBe(3); // Original bleibt unverändert
   });
-  it('rescale behält Reihenfolge und bleibt im Raster', () => {
+  it('rescale bleibt im Raster und überlappt nicht', () => {
     const page: PhonePage = { id: 'p', title: 'p', buttons: [btn('a', { col: 15, row: 8, span: 2, rows: 2 }), btn('b', { col: 1, row: 1, span: 3, rows: 2 })] };
-    rescale(page, 16, 8);
-    for (const b of page.buttons) {
-      expect(b.col! + b.span - 1).toBeLessThanOrEqual(8);
-      expect(b.row! + b.rows - 1).toBeLessThanOrEqual(5);
+    for (const to of [8, 12, 24, 16]) {
+      const from = page.buttons.length ? (to === 8 ? 16 : to === 12 ? 8 : to === 24 ? 12 : 24) : 16;
+      rescale(page, from, to);
+      for (const b of page.buttons) {
+        expect(b.col! + b.span - 1).toBeLessThanOrEqual(to);
+        expect(b.row! + b.rows - 1).toBeLessThanOrEqual(phoneRows(to));
+      }
     }
+  });
+  it('rescale vergrößert Knöpfe nicht (Hin und zurück)', () => {
+    const bs = [btn('a', { col: 1, row: 1, span: 3, rows: 2 }), btn('b', { col: 4, row: 1, span: 3, rows: 2 }), btn('c', { col: 7, row: 3, span: 2, rows: 1 })];
+    const page: PhonePage = { id: 'p', title: 'p', buttons: bs.map((b) => ({ ...b })) };
+    rescale(page, 16, 24);
+    // breiter in Feldern, aber derselbe Anteil der Fläche: 3/16 ≈ 4,5/24
+    expect(page.buttons[0].span).toBeGreaterThanOrEqual(4);
+    expect(page.buttons[0].span).toBeLessThanOrEqual(5);
+    rescale(page, 24, 16);
+    for (let i = 0; i < bs.length; i++) {
+      expect(Math.abs(page.buttons[i].span - bs[i].span)).toBeLessThanOrEqual(1);
+      expect(Math.abs(page.buttons[i].rows - bs[i].rows)).toBeLessThanOrEqual(1);
+    }
+  });
+  it('rescale lässt nichts überlappen, auch beim Vergröbern', () => {
+    const buttons: Button[] = [];
+    for (let r = 1; r <= 14; r++) for (let c = 1; c <= 24; c += 2) buttons.push(btn(`b${r}-${c}`, { col: c, row: r, span: 2, rows: 1 }));
+    const page: PhonePage = { id: 'p', title: 'p', buttons };
+    const lost = rescale(page, 24, 8);
+    expect(page.buttons.length + lost.length).toBe(buttons.length);
+    const cells = new Set<string>();
+    for (const b of page.buttons)
+      for (let x = 0; x < b.span; x++)
+        for (let y = 0; y < b.rows; y++) {
+          const k = `${b.col! + x}/${b.row! + y}`;
+          expect(cells.has(k)).toBe(false);
+          cells.add(k);
+        }
+  });
+  it('Energie ist Seite 2', () => {
+    const pages: PhonePage[] = [{ id: 'a', title: 'A', buttons: [] }, { id: 'b', title: 'B', buttons: [] }];
+    expect(phoneSlides(pages, true, 'E').map((s) => s.id)).toEqual(['a', '__power', 'b']);
+    expect(phoneSlides(pages, false, 'E').map((s) => s.id)).toEqual(['a', 'b']);
+    expect(phoneSlides(pages.slice(0, 1), true, 'E').map((s) => s.id)).toEqual(['a', '__power']);
   });
   it('Schrift skaliert mit dem Knopf', () => {
     expect(fontFor(30, 30)).toBeLessThan(fontFor(60, 60));

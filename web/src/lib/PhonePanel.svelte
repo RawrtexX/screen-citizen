@@ -1,9 +1,10 @@
 <script lang="ts">
   import PanelButton from './PanelButton.svelte';
+  import PowerPanel from './PowerPanel.svelte';
   import Icon from './Icon.svelte';
   import { t } from './i18n.svelte';
-  import { fontFor, phoneRows, portraitCells } from './phone';
-  import type { Button, PhoneLayout } from './types';
+  import { fontFor, phoneRows, phoneSlides, portraitCells } from './phone';
+  import type { Button, PhoneLayout, PowerModule } from './types';
 
   let {
     phone,
@@ -15,6 +16,9 @@
     conn = 'online',
     onmenu,
     ontitle,
+    power,
+    powerKey = '',
+    sendId = () => false,
   }: {
     phone: PhoneLayout;
     index?: number;
@@ -26,12 +30,18 @@
     onmenu: () => void;
     /** Seitenname kurz einblenden, wenn die Seite wechselt. */
     ontitle?: (title: string) => void;
+    /** Energieverteilung des Layouts: erscheint als Seite 2 und füllt die ganze Seite. */
+    power?: PowerModule;
+    powerKey?: string;
+    sendId?: (buttonId: string) => boolean;
   } = $props();
 
   let w = $state(0);
   let h = $state(0);
   const GAP = 4;
-  const page = $derived(phone.pages[Math.min(index, phone.pages.length - 1)]);
+  const slides = $derived(phoneSlides(phone.pages, !!power, t('power')));
+  const slide = $derived(slides[Math.min(index, slides.length - 1)]);
+  const page = $derived(slide?.page);
   const rows = $derived(phoneRows(phone.columns));
 
   /** Querformat: das ganze 16:9-Raster auf einmal. Hochformat: halbe Auflösung, von oben nach unten. */
@@ -48,7 +58,7 @@
   const size = (n: number) => n * cell + (n - 1) * GAP;
 
   function placeOf(i: number) {
-    const b = page.buttons[i];
+    const b = page!.buttons[i];
     const c = fit ? { col: b.col ?? 1, row: b.row ?? 1, span: b.span, rows: b.rows } : portrait!.cells[i];
     return c;
   }
@@ -58,10 +68,10 @@
   let dir = $state(1);
   function go(delta: number) {
     const to = index + delta;
-    if (to < 0 || to >= phone.pages.length) return;
+    if (to < 0 || to >= slides.length) return;
     dir = delta;
     index = to;
-    ontitle?.(phone.pages[to].title);
+    ontitle?.(slides[to].title);
   }
   function tstart(e: TouchEvent) {
     const t = e.touches[0];
@@ -85,7 +95,13 @@
 
 <div class="panel" ontouchstart={tstart} ontouchend={tend} role="presentation">
 <div class="stage" class:fit bind:clientWidth={w} bind:clientHeight={h}>
-  {#if page && cell}
+  {#if slide && !page && power}
+    {#key slide.id}
+      <div class="powerpage" style:--dir={dir}>
+        <PowerPanel module={power} storageKey={powerKey} send={sendId} fill />
+      </div>
+    {/key}
+  {:else if page && cell}
     {#key page.id}
       <div
         class="grid"
@@ -114,8 +130,8 @@
   <div class="bar">
     <button class="menu" onclick={onmenu} aria-label={t('phoneMenu')} title={t('phoneMenu')}><Icon name="menu" size={18} /></button>
     <div class="dots" role="tablist">
-      {#if phone.pages.length > 1}
-        {#each phone.pages as p, i (p.id)}
+      {#if slides.length > 1}
+        {#each slides as p, i (p.id)}
           <button role="tab" aria-selected={i === index} aria-label={p.title} title={p.title} class:on={i === index} onclick={() => go(i - index)}></button>
         {/each}
       {/if}
@@ -150,6 +166,14 @@
   }
   .grid {
     display: grid;
+    animation: slide 260ms var(--ease) both;
+  }
+  .powerpage {
+    align-self: stretch;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
     animation: slide 260ms var(--ease) both;
   }
   @keyframes slide {

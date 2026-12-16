@@ -3097,7 +3097,6 @@ dependencies = [
  "tauri-plugin-window-state",
  "tracing",
  "tracing-subscriber",
- "windows-sys 0.60.2",
 ]
 
 [[package]]

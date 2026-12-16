@@ -131,6 +131,8 @@ export interface LayoutSummary {
 
 export interface LayoutList {
   layouts: LayoutSummary[];
+  /** Layout, das alle Geräte gerade zeigen. */
+  active?: string | null;
   errors: { file: string; message: string }[];
 }
 

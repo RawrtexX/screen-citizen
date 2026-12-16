@@ -1,5 +1,5 @@
 // Handy-Oberfläche: freies Raster im Format 16:9 ohne Gruppen. Hier die Logik dazu.
-import { placeAll, rowsUsed } from './grid';
+import { fits, placeAll, rowsUsed } from './grid';
 import { allIds, uniqueId } from './editor';
 import type { Button, Layout, PhoneLayout, PhonePage } from './types';
 
@@ -96,18 +96,74 @@ export function portraitCells(buttons: Button[], columns: number): { cols: numbe
   return { cols, cells: cells as { col: number; row: number; span: number; rows: number }[] };
 }
 
-/** Raster auf eine andere Spaltenzahl umrechnen: Plätze und Größen wachsen/schrumpfen mit. */
-export function rescale(page: PhonePage, from: number, to: number): void {
-  if (from === to) return;
-  const f = to / from;
-  const rows = phoneRows(to);
-  for (const b of page.buttons) {
-    b.span = Math.max(1, Math.min(to, Math.round(b.span * f)));
-    b.rows = Math.max(1, Math.min(rows, Math.round(b.rows * f)));
-    b.col = Math.max(1, Math.min(to - b.span + 1, Math.round(((b.col ?? 1) - 1) * f) + 1));
-    b.row = Math.max(1, Math.min(rows - b.rows + 1, Math.round(((b.row ?? 1) - 1) * f) + 1));
+/**
+ * Raster auf eine andere Spaltenzahl umrechnen. Die Kanten jedes Knopfs wandern mit dem Raster
+ * (gleicher Anteil der Fläche), nur auf ganze Felder gerundet; so bleibt er etwa gleich groß und
+ * Nachbarn überlappen nicht. Was trotzdem nicht passt, wird auf freie Plätze verteilt (notfalls
+ * kleiner). Liefert die Knöpfe, für die auf dieser Seite kein Platz mehr blieb.
+ */
+export function rescale(page: PhonePage, from: number, to: number): Button[] {
+  if (from === to) return [];
+  const rowsFrom = phoneRows(from);
+  const rowsTo = phoneRows(to);
+  const fx = to / from;
+  const fy = rowsTo / rowsFrom;
+  const edge = (start: number, size: number, f: number, max: number) => {
+    const a = Math.min(max - 1, Math.max(0, Math.round((start - 1) * f)));
+    const e = Math.min(max, Math.max(a + 1, Math.round((start - 1 + size) * f)));
+    return { pos: a + 1, size: e - a };
+  };
+  const order = page.buttons
+    .map((b, i) => ({ b, i }))
+    .sort((x, y) => (x.b.row ?? 1) - (y.b.row ?? 1) || (x.b.col ?? 1) - (y.b.col ?? 1) || x.i - y.i);
+  const done: Button[] = [];
+  const lost: Button[] = [];
+  for (const { b } of order) {
+    const x = edge(b.col ?? 1, b.span, fx, to);
+    const y = edge(b.row ?? 1, b.rows, fy, rowsTo);
+    let r = { col: x.pos, row: y.pos, span: x.size, rows: y.size };
+    if (!fits(done, r, to, rowsTo)) {
+      // erst verkleinern (Breite/Höhe um eins), dann irgendwo frei suchen
+      const tries: { span: number; rows: number }[] = [];
+      for (let s = r.span; s >= 1; s--) for (let h = r.rows; h >= 1; h--) tries.push({ span: s, rows: h });
+      tries.sort((p, q) => q.span * q.rows - p.span * p.rows);
+      let found: typeof r | null = null;
+      for (const t of tries) {
+        for (let row = 1; row + t.rows - 1 <= rowsTo && !found; row++)
+          for (let col = 1; col + t.span - 1 <= to && !found; col++) {
+            const c = { col, row, span: t.span, rows: t.rows };
+            if (fits(done, c, to, rowsTo)) found = c;
+          }
+        if (found) break;
+      }
+      if (!found) {
+        lost.push(b);
+        continue;
+      }
+      r = found;
+    }
+    b.col = r.col;
+    b.row = r.row;
+    b.span = r.span;
+    b.rows = r.rows;
+    done.push(b);
   }
-  placeAll(page.buttons, to);
+  page.buttons = done;
+  return lost;
+}
+
+export interface Slide {
+  id: string;
+  title: string;
+  /** Fehlt bei der Energie-Seite. */
+  page?: PhonePage;
+}
+
+/** Seiten in Wischreihenfolge. Die Energieverteilung des Layouts ist (falls vorhanden) immer Seite 2. */
+export function phoneSlides(pages: PhonePage[], withPower: boolean, powerTitle: string): Slide[] {
+  const list: Slide[] = pages.map((p) => ({ id: p.id, title: p.title, page: p }));
+  if (withPower) list.splice(Math.min(1, list.length), 0, { id: '__power', title: powerTitle });
+  return list;
 }
 
 /** Schriftgröße für einen Knopf in Pixeln, nach der kleineren Kante. */

@@ -151,6 +151,8 @@ async fn websocket_presses_keys_from_layout() {
     // Zuerst meldet der Server das aktuelle Schiff (hier: keins).
     let hello = ws.next().await.unwrap().unwrap().into_text().unwrap();
     assert!(hello.starts_with(r#"{"t":"game","#) && hello.contains(r#""ship":null"#), "{hello}");
+    let layouts = ws.next().await.unwrap().unwrap().into_text().unwrap();
+    assert!(layouts.starts_with(r#"{"t":"layouts","#), "{layouts}");
 
     // Tap: Fahrwerk (N = 0x31) wird gedrückt und wieder losgelassen.
     ws.send(TMsg::text(r#"{"t":"down","layout":"standard","button":"landing_gear"}"#)).await.unwrap();
@@ -183,6 +185,8 @@ async fn websocket_closes_after_token_rotation() {
     // Zuerst meldet der Server das aktuelle Schiff (hier: keins).
     let hello = ws.next().await.unwrap().unwrap().into_text().unwrap();
     assert!(hello.starts_with(r#"{"t":"game","#) && hello.contains(r#""ship":null"#), "{hello}");
+    let layouts = ws.next().await.unwrap().unwrap().into_text().unwrap();
+    assert!(layouts.starts_with(r#"{"t":"layouts","#), "{layouts}");
     srv.running.rotate_token().unwrap();
     ws.send(TMsg::text(r#"{"t":"down","layout":"standard","button":"landing_gear"}"#)).await.unwrap();
     let msg = ws.next().await;
@@ -435,4 +439,31 @@ fn gallery_layouts_are_valid() {
         let id = path.file_stem().unwrap().to_string_lossy();
         sc_core::Layout::from_json(&id, &obj["layout"].to_string()).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
     }
+}
+
+#[tokio::test]
+async fn active_layout_is_shared_and_announced() {
+    let srv = start_test_server(false).await;
+    let t = format!("?token={TOKEN}");
+    let (mut ws, _) = tokio_tungstenite::connect_async(format!("ws://{}/ws{t}", srv.base)).await.unwrap();
+    let game = ws.next().await.unwrap().unwrap().into_text().unwrap();
+    assert!(game.starts_with(r#"{"t":"game""#), "{game}");
+    let first = ws.next().await.unwrap().unwrap().into_text().unwrap();
+    assert!(first.starts_with(r#"{"t":"layouts""#), "{first}");
+
+    // Speichern macht das Layout zum aktiven und meldet es allen Geräten.
+    let json = r#"{"name":"Cutlass","pages":[{"id":"p","title":"P","groups":[{"buttons":[{"id":"g","label":"Gear","key":"N"}]}]}]}"#;
+    assert_eq!(http_send(&srv.base, "PUT", &format!("/api/layouts/cutlass{t}"), json).await.0, 200);
+    let msg = ws.next().await.unwrap().unwrap().into_text().unwrap();
+    assert!(msg.contains(r#""active":"cutlass""#), "{msg}");
+    let (_, _, list) = http_get(&srv.base, &format!("/api/layouts{t}")).await;
+    assert!(list.contains(r#""active":"cutlass""#), "{list}");
+
+    // Umschalten, Unbekanntes wird abgelehnt, und die Wahl überlebt einen Neustart der Liste.
+    assert_eq!(http_send(&srv.base, "PUT", &format!("/api/active{t}"), r#"{"id":"standard"}"#).await.0, 204);
+    assert_eq!(http_send(&srv.base, "PUT", &format!("/api/active{t}"), r#"{"id":"gibtsnicht"}"#).await.0, 404);
+    assert_eq!(http_send(&srv.base, "PUT", "/api/active", r#"{"id":"standard"}"#).await.0, 401);
+    let (_, _, list) = http_get(&srv.base, &format!("/api/layouts{t}")).await;
+    assert!(list.contains(r#""active":"standard""#), "{list}");
+    assert!(srv.dir.join("active-layout.txt").exists());
 }

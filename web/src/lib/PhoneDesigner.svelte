@@ -9,10 +9,10 @@
   import { lazy } from './lazy';
   import { t } from './i18n.svelte';
   import { assignAction, searchActions } from './actions';
-  import { fits, moveTo, resize } from './grid';
+  import { fits, moveTo, placeAll, resize, rowsUsed } from './grid';
   import { PHONE_MAX_PAGES, defaultSize, derivePhone, fontFor, phoneButton, phoneRows, rescale } from './phone';
   import { allIds, uniqueId } from './editor';
-  import type { Button, KeybindAction, Layout, PhoneLayout } from './types';
+  import type { Button, KeybindAction, Layout, PhoneLayout, PhonePage } from './types';
 
   let {
     layout,
@@ -31,6 +31,7 @@
   const ph = $derived(layout.phone as PhoneLayout);
   let pageIdx = $state(0);
   const page = $derived(ph.pages[Math.min(pageIdx, ph.pages.length - 1)]);
+  const hasPower = $derived(layout.pages.some((p) => p.groups.some((g) => g.power)));
   const cols = $derived(ph.columns);
   const rows = $derived(phoneRows(cols));
 
@@ -263,8 +264,26 @@
   function setColumns(n: number) {
     const from = ph.columns;
     if (n === from) return;
-    for (const p of ph.pages) rescale(p, from, n);
+    const lost: Button[] = [];
+    for (const p of [...ph.pages]) lost.push(...rescale(p, from, n));
     ph.columns = n;
+    if (lost.length) {
+      // Was im gröberen Raster nicht mehr Platz hat, kommt auf eine eigene Seite – nichts geht verloren.
+      const ids = [...ph.pages.map((p) => p.id), ...allIds(layout)];
+      const extra: PhonePage = { id: uniqueId('handy', ids), title: `${t('page')} ${ph.pages.length + 1}`, buttons: [] };
+      const rows = phoneRows(n);
+      for (const b of lost) {
+        b.col = b.row = undefined;
+        b.span = Math.min(b.span, n);
+        b.rows = Math.min(b.rows, rows);
+        extra.buttons.push(b);
+      }
+      placeAll(extra.buttons, n);
+      if (ph.pages.length < PHONE_MAX_PAGES && rowsUsed(extra.buttons) <= rows) {
+        ph.pages.push(extra);
+        say(t('pdRescaleMoved', { n: String(lost.length) }));
+      } else say(t('pdRescaleLost', { n: String(lost.length) }));
+    }
     selected = null;
   }
   function restart() {
@@ -297,6 +316,7 @@
     <div class="pages" role="tablist" aria-label={t('page')}>
       {#each ph.pages as p, i (p.id)}
         <button role="tab" aria-selected={p === page} class:cur={p === page} onclick={() => ((pageIdx = i), (selected = null))}>{p.title}</button>
+        {#if i === 0 && hasPower}<span class="auto" title={t('pdPowerPage')}>⚡ {t('power')}</span>{/if}
       {/each}
       <button onclick={addPage} disabled={ph.pages.length >= PHONE_MAX_PAGES} title={t('addPage')} aria-label={t('addPage')}>＋</button>
     </div>
@@ -581,6 +601,16 @@
     text-transform: uppercase;
     letter-spacing: 0.07em;
     color: var(--label-2);
+  }
+  .auto {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px dashed var(--separator);
+    color: var(--label-2);
+    font-size: 0.78rem;
+    cursor: help;
   }
   .tabs {
     align-self: stretch;

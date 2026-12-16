@@ -8,7 +8,8 @@
   import { lang, t } from './lib/i18n.svelte';
   import { firstFree, phoneColumnsOf, placeAll } from './lib/grid';
   import PhonePanel from './lib/PhonePanel.svelte';
-  import { derivePhone, phoneOf } from './lib/phone';
+  import DesktopHome from './lib/DesktopHome.svelte';
+  import { derivePhone, phoneOf, phoneSlides } from './lib/phone';
   import { view } from './lib/viewport.svelte';
   import { powerTemplate } from './lib/power';
   import TimerWidget from './lib/TimerWidget.svelte';
@@ -30,6 +31,13 @@
   import { shipClassOf } from './lib/game';
   import { applyWakeLock, dimOpacity, feedback, prefs, savePrefs } from './lib/prefs.svelte';
   import { cargoOf } from './lib/loadouts';
+
+  /** Desktop-App (Tauri-Fenster): nur Editoren und Zusatzfunktionen, gespielt wird am Handy/Tablet. */
+  const desktop = (() => {
+    const q = new URLSearchParams(location.search).get('app');
+    if (q === '1') sessionStorage.setItem('sc-desktop', '1');
+    return sessionStorage.getItem('sc-desktop') === '1';
+  })();
 
   const token = resolveToken(location.search, localStorage);
   // Schlüssel nicht sichtbar in der Adresszeile stehen lassen.
@@ -83,9 +91,13 @@
   );
   const page = $derived(pages.find((p) => p.id === pageId) ?? pages[0] ?? null);
   /** Am Handy (auch quer) die eigene Handy-Oberfläche statt des klassischen Panels. */
-  const usePhone = $derived(view.phone && !draft && !prefs.phoneClassic && !!layout);
+  const usePhone = $derived(!desktop && view.phone && !draft && !prefs.phoneClassic && !!layout);
   const phoneLayout = $derived(usePhone && layout ? phoneOf(layout) : null);
   const phoneHeader = $derived(view.phone && !draft);
+  /** Energieverteilung für die Handy-Seite 2: das erste Power-Modul des Layouts. */
+  const phonePowerGroup = $derived(layout?.pages.flatMap((p) => p.groups).find((g) => g.power));
+  const phonePower = $derived(phonePowerGroup?.power ? effectivePower(phonePowerGroup.power) : undefined);
+  const phoneSlideList = $derived(phoneLayout ? phoneSlides(phoneLayout.pages, !!phonePower, t('power')) : []);
   $effect(() => {
     if (phoneLayout) localStorage.setItem('sc-phone-page', String(phoneIdx));
   });
@@ -192,28 +204,57 @@
     if (!draft.ships.includes(cls)) draft.ships.push(cls);
   }
 
-  const connection = token ? new Connection(token, (s) => (conn = s), notify, onGame) : null;
+  /** Zuletzt gemeldeter Stand der Layouts auf dem PC; ändert er sich, wird neu geladen. */
+  let layoutsRev: number | null = null;
+  let activeId: string | null = null;
+  let followPending = $state(false);
+  function onLayouts(rev: number, active: string | null) {
+    activeId = active;
+    const changed = layoutsRev !== null && rev !== layoutsRev;
+    layoutsRev = rev;
+    if (!changed) return;
+    // Beim Bearbeiten nichts überschreiben; nach dem Speichern oder Verwerfen wird nachgeholt.
+    if (draft) followPending = true;
+    else loadLayouts(true);
+  }
 
-  async function loadLayouts() {
+  $effect(() => {
+    if (!draft && followPending) {
+      followPending = false;
+      loadLayouts(true);
+    }
+  });
+
+  const connection = token ? new Connection(token, (s) => (conn = s), notify, onGame, onLayouts) : null;
+
+  /** `follow`: dem PC folgen (aktives Layout), sonst bei dem bleiben, was gerade gezeigt wird. */
+  async function loadLayouts(follow = false) {
     if (!api) return;
     try {
       const list = await api.layouts();
       summaries = list.layouts;
       fileErrors = list.errors;
-      const wanted = layout?.id ?? localStorage.getItem('sc-layout');
+      activeId = list.active ?? null;
+      // Beim Start und bei Änderungen zählt das gemeinsame Layout des PCs, nicht die Erinnerung dieses Geräts.
+      const wanted = follow || !layout ? (list.active ?? layout?.id ?? localStorage.getItem('sc-layout')) : layout.id;
       const preferred = lang() === 'en' ? 'standard-en' : 'standard';
       const id = (summaries.find((s) => s.id === wanted) ?? summaries.find((s) => s.id === preferred) ?? summaries.find((s) => s.id === 'standard') ?? summaries[0])?.id;
-      if (id) await selectLayout(id);
+      if (id) await selectLayout(id, false);
       applyContext();
     } catch (e) {
       notify(`${t('layoutsFailed')}: ${e}`);
     }
   }
 
-  async function selectLayout(id: string) {
+  async function selectLayout(id: string, share = true) {
     if (!api) return;
     layout = await api.layout(id);
     localStorage.setItem('sc-layout', id);
+    // Alle Geräte zeigen dasselbe Layout: der PC merkt sich die Wahl und sagt sie weiter.
+    if (share && id !== activeId) {
+      activeId = id;
+      api.setActive(id).catch(() => {});
+    }
   }
 
   function selectPage(id: string) {
@@ -428,9 +469,12 @@
       {/each}
       <option value="__add">＋ {t('addLayout')} …</option>
     </select>
+    {#if desktop && !draft}
+      <span class="spacer"></span>
+    {:else}
     <nav>
       {#if phoneLayout}
-        {#each phoneLayout.pages as p, i (p.id)}
+        {#each phoneSlideList as p, i (p.id)}
           <button class="tab" class:current={i === phoneIdx} onclick={() => selectPhonePage(i)}>{p.title}</button>
         {/each}
       {:else}
@@ -440,6 +484,7 @@
       {/if}
       {#if draft}<button class="tab" onclick={addPage} title={t('addPage')}>＋</button>{/if}
     </nav>
+    {/if}
     <div class="tools">
       <span class="ship" class:none={!shipClass} title={shipClass ? t('shipDetected', { ship: shipLabel(shipClass) }) : t('noShip')}>
         <Icon name="ship" size={14} /> <span class="shipname">{shipClass ? (detected?.name ?? shipClass) : '–'}</span>
@@ -447,13 +492,13 @@
       {#if !draft}
         <button class="icon desk" title={t('phoneDesign')} aria-label={t('phoneDesign')} onclick={openDesigner}><Icon name="phone" size={20} /></button>
         <button class="icon desk" title={t('editLayout')} aria-label={t('editLayout')} onclick={startEdit}><Icon name="edit" size={20} /></button>
-        <button class="icon optional" title={t('resetDisplay')} aria-label={t('resetDisplay')} onclick={resetToggles}><Icon name="reset" size={20} /></button>
+        {#if !desktop}<button class="icon optional" title={t('resetDisplay')} aria-label={t('resetDisplay')} onclick={resetToggles}><Icon name="reset" size={20} /></button>{/if}
         <button class="icon desk" title={t('importKeys')} aria-label={t('importKeys')} onclick={() => (showKeys = true)}><Icon name="keyboard" size={20} /></button>
       {/if}
       {#if view.phone && !draft}
         <button class="icon" title={prefs.phoneClassic ? t('phoneBack') : t('phoneTools')} aria-label={prefs.phoneClassic ? t('phoneBack') : t('phoneTools')} onclick={phoneToolsToggle}><Icon name={prefs.phoneClassic ? 'plus' : 'tools'} size={20} /></button>
       {/if}
-      {#if canFullscreen}
+      {#if canFullscreen && !desktop}
         <button class="icon" title={isFullscreen ? t('fullscreenExit') : t('fullscreen')} aria-label={isFullscreen ? t('fullscreenExit') : t('fullscreen')} onclick={toggleFullscreen}><Icon name={isFullscreen ? 'fullscreen-exit' : 'fullscreen'} size={20} /></button>
       {/if}
       <button class="icon desk" title={t('connectDevice')} aria-label={t('connectDevice')} onclick={() => (showConnect = true)}><Icon name="connect" size={20} /></button>
@@ -538,7 +583,22 @@
     </div>
   {/if}
 
-  {#if phoneLayout}
+  {#if desktop && !draft}
+    <DesktopHome
+      layoutName={layout?.name ?? ''}
+      {game}
+      {gameFound}
+      shipClass={shipClass ?? layout?.ships?.[0] ?? null}
+      {shipCargo}
+      onedit={startEdit}
+      ondesign={openDesigner}
+      onkeys={() => (showKeys = true)}
+      onlibrary={() => (showLibrary = true)}
+      onconnect={() => (showConnect = true)}
+      onsetup={() => (showSettings = true)}
+      onnotify={notify}
+    />
+  {:else if phoneLayout}
     <main class="phonemain">
       <PhonePanel
         phone={phoneLayout}
@@ -550,6 +610,9 @@
         onrelease={release}
         onmenu={() => (headerOpen = !headerOpen)}
         ontitle={notify}
+        power={phonePower}
+        powerKey={phonePowerGroup && layout ? `sc-power/${layout.id}/${phonePowerGroup.power!.id}` : ''}
+        {sendId}
       />
     </main>
   {:else}

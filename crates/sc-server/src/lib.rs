@@ -101,6 +101,11 @@ pub(crate) struct AppState {
     pub overlay_token: TokenStore,
     /// Makros, die gerade laufen (Layout, Knopf), damit Doppeltippen sie nicht doppelt startet.
     pub running_macros: std::sync::Mutex<std::collections::HashSet<(String, String)>>,
+    /// Das Layout, das gerade auf allen Geräten gezeigt wird (Handy folgt dem PC und umgekehrt).
+    pub active: RwLock<Option<String>>,
+    active_file: PathBuf,
+    /// Zählt jede Änderung an Layouts oder am aktiven Layout; Geräte laden dann neu.
+    pub layouts_rev: tokio::sync::watch::Sender<u64>,
 }
 
 impl AppState {
@@ -108,6 +113,28 @@ impl AppState {
         let result = layouts::load_all(&self.layouts_dir);
         *self.layouts.write().unwrap() = result.layouts;
         result.errors
+    }
+
+    /// Das aktive Layout, falls es noch existiert.
+    pub(crate) fn active_id(&self) -> Option<String> {
+        let id = self.active.read().unwrap().clone()?;
+        self.layouts.read().unwrap().contains_key(&id).then_some(id)
+    }
+
+    /// Meldet allen verbundenen Geräten, dass sich Layouts oder das aktive Layout geändert haben.
+    pub(crate) fn bump_layouts(&self) {
+        self.layouts_rev.send_modify(|n| *n += 1);
+    }
+
+    fn set_active(&self, id: &str) {
+        if self.active.read().unwrap().as_deref() == Some(id) {
+            return;
+        }
+        *self.active.write().unwrap() = Some(id.to_string());
+        if let Err(e) = std::fs::write(&self.active_file, id) {
+            tracing::warn!("Aktives Layout konnte nicht gespeichert werden: {e}");
+        }
+        self.bump_layouts();
     }
 
     fn with_token(base: &str, token: &str) -> String {
@@ -202,6 +229,9 @@ pub async fn start_with_token(
         actionmaps: config.actionmaps.clone(),
         overlay_token,
         running_macros: Default::default(),
+        active: RwLock::new(std::fs::read_to_string(config.data_dir.join("active-layout.txt")).ok().map(|s| s.trim().to_string()).filter(|s| layouts::valid_id(s))),
+        active_file: config.data_dir.join("active-layout.txt"),
+        layouts_rev: tokio::sync::watch::channel(0).0,
     });
     state.reload();
     let app = router(state.clone());
@@ -250,6 +280,7 @@ fn router(state: Arc<AppState>) -> Router {
         .route("/api/info", get(info))
         .route("/api/layouts", get(list_layouts))
         .route("/api/layouts/{id}", get(get_layout).put(put_layout).delete(delete_layout))
+        .route("/api/active", axum::routing::put(put_active))
         .route("/api/qr.svg", get(qr_svg))
         .route("/api/token/rotate", post(rotate_token))
         .route("/api/keybinds", get(keybinds::list))
@@ -381,6 +412,8 @@ struct LayoutSummary {
 #[derive(Serialize)]
 struct LayoutList {
     layouts: Vec<LayoutSummary>,
+    /// Das Layout, das alle Geräte gerade zeigen sollen.
+    active: Option<String>,
     errors: Vec<LayoutFileError>,
 }
 
@@ -409,6 +442,7 @@ async fn list_layouts(State(state): State<Arc<AppState>>) -> Json<LayoutList> {
         .collect();
     Json(LayoutList {
         layouts,
+        active: state.active_id(),
         errors: errors.into_iter().map(|(file, message)| LayoutFileError { file, message }).collect(),
     })
 }
@@ -442,8 +476,25 @@ async fn put_layout(State(state): State<Arc<AppState>>, Path(id): Path<String>, 
         return (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response();
     }
     tracing::info!(%id, "Layout gespeichert");
-    state.layouts.write().unwrap().insert(id, layout.clone());
+    state.layouts.write().unwrap().insert(id.clone(), layout.clone());
+    // Wer ein Layout speichert, will es auch sehen: es wird zum aktiven Layout aller Geräte.
+    state.set_active(&id);
+    state.bump_layouts();
     Json(layout).into_response()
+}
+
+#[derive(Deserialize)]
+struct ActiveBody {
+    id: String,
+}
+
+/// Stellt das Layout ein, das alle Geräte zeigen (z. B. nach einem Wechsel am PC oder am Handy).
+async fn put_active(State(state): State<Arc<AppState>>, Json(body): Json<ActiveBody>) -> Response {
+    if !state.layouts.read().unwrap().contains_key(&body.id) {
+        return (StatusCode::NOT_FOUND, "Layout nicht gefunden").into_response();
+    }
+    state.set_active(&body.id);
+    StatusCode::NO_CONTENT.into_response()
 }
 
 async fn delete_layout(State(state): State<Arc<AppState>>, Path(id): Path<String>) -> Response {
@@ -458,6 +509,7 @@ async fn delete_layout(State(state): State<Arc<AppState>>, Path(id): Path<String
     }
     tracing::info!(%id, "Layout gelöscht");
     state.layouts.write().unwrap().remove(&id);
+    state.bump_layouts();
     StatusCode::NO_CONTENT.into_response()
 }
 

@@ -39,6 +39,8 @@ enum ClientMsg {
 enum ServerMsg<'a> {
     Error { message: String },
     Game(&'a crate::gamelog::GameState),
+    /// Layouts oder aktives Layout haben sich geändert: Geräte laden neu.
+    Layouts { rev: u64, active: Option<String> },
 }
 
 fn json(msg: &ServerMsg) -> Message {
@@ -66,10 +68,16 @@ async fn session(mut socket: WebSocket, state: Arc<AppState>, token: String, rea
     let mut held: HashMap<(String, String), Button> = HashMap::new();
     let mut game = state.game_state.clone();
     let mut game_alive = true;
+    let mut rev = state.layouts_rev.subscribe();
     // Höchstens 40 Nachrichten am Stück, danach 20 pro Sekunde.
     let mut rate = crate::security::RateLimit::new(40, 20);
     let current = json(&ServerMsg::Game(&game.borrow_and_update()));
     if socket.send(current).await.is_err() {
+        return;
+    }
+    let layouts_msg = |state: &AppState, rev: u64| json(&ServerMsg::Layouts { rev, active: state.active_id() });
+    let first = *rev.borrow_and_update();
+    if socket.send(layouts_msg(&state, first)).await.is_err() {
         return;
     }
     let token_ok = |state: &AppState| {
@@ -95,6 +103,15 @@ async fn session(mut socket: WebSocket, state: Arc<AppState>, token: String, rea
                     if socket.send(json(&ServerMsg::Error { message })).await.is_err() {
                         break;
                     }
+                }
+            }
+            changed = rev.changed() => {
+                if changed.is_err() {
+                    break;
+                }
+                let n = *rev.borrow_and_update();
+                if socket.send(layouts_msg(&state, n)).await.is_err() {
+                    break;
                 }
             }
             changed = game.changed(), if game_alive => {
