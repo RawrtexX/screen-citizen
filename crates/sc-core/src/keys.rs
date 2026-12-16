@@ -86,6 +86,11 @@ pub fn parse_key(name: &str) -> Result<Key, KeyError> {
 
 /// Eine Kombination wie `LAlt+N`: alle Tasten werden der Reihe nach gedrückt
 /// und in umgekehrter Reihenfolge losgelassen.
+/// Kanonischer Name einer Taste (z. B. `N`, `LAlt`).
+pub fn key_name(key: Key) -> Option<&'static str> {
+    KEYS.iter().find(|(_, k)| *k == key).map(|(n, _)| *n)
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct KeyCombo {
     text: String,

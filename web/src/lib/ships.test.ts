@@ -30,7 +30,7 @@ describe('ships', () => {
     expect(w.start).toBe(2);
     expect(w.up).toBe('F5');
     // Ohne Daten bleibt der Wert.
-    expect(m.components.find((c) => c.id === 'quantum')!.max).toBe(4);
+    expect(m.components.find((c) => c.id === 'coolers')!.max).toBe(6);
   });
 
   it('adds missing systems', () => {

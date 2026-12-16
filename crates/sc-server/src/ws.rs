@@ -54,6 +54,8 @@ async fn session(mut socket: WebSocket, state: Arc<AppState>, token: String) {
     let mut held: HashMap<(String, String), Button> = HashMap::new();
     let mut ship = state.ship.clone();
     let mut ship_alive = true;
+    // Höchstens 40 Nachrichten am Stück, danach 20 pro Sekunde.
+    let mut rate = crate::security::RateLimit::new(40, 20);
     let current = ship.borrow_and_update().clone();
     if socket.send(json(&ServerMsg::Ship { class: current })).await.is_err() {
         return;
@@ -67,6 +69,9 @@ async fn session(mut socket: WebSocket, state: Arc<AppState>, token: String) {
                     break;
                 }
                 let Message::Text(text) = msg else { continue };
+                if !rate.allow() {
+                    continue;
+                }
                 let reply = match serde_json::from_str::<ClientMsg>(&text) {
                     Ok(m) => handle(&state, m, &mut held).err(),
                     Err(e) => Some(format!("Unbekannte Nachricht: {e}")),

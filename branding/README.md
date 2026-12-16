@@ -1,0 +1,12 @@
+# Branding
+
+- `logo.svg`: Logo für dunklen Hintergrund, `logo-light.svg` für hellen.
+- `app-icon.svg`: App-Symbol (Windows, Homescreen).
+- `src/render.mjs`: erzeugt Logo-PNGs und Werbegrafiken (GitHub-Vorschau 1280×640, Banner 1500×500,
+  Quadrat 1080×1080, Vorschaubild 1280×720, Hero 1920×1080, vier Funktionskarten) auf Deutsch und Englisch
+  aus Screenshots des Panels.
+
+Farben: Hintergrund `#071019`, Akzent `#36c6f4`, Text `#d7f2ff`.
+
+Hinweis für Werbung: Screen Citizen ist ein inoffizielles Fan-Projekt und nicht mit Cloud Imperium Games
+verbunden. Star Citizen® ist eine Marke von Cloud Imperium Rights LLC. Keine Spiel-Logos oder -Grafiken verwenden.

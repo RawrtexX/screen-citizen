@@ -41,13 +41,14 @@ export function powerTemplate(): PowerModule {
   return {
     id: 'power',
     total: 12,
+    auto: true,
     reset: 'F8',
+    resetAction: 'v_engineering_assignment_reset',
     components: [
-      { id: 'weapons', label: '', icon: 'weapons', max: 6, start: 3, up: 'F5' },
-      { id: 'thrusters', label: '', icon: 'thrusters', max: 6, start: 3, up: 'F6' },
-      { id: 'shields', label: '', icon: 'shields', max: 6, start: 3, up: 'F7' },
-      { id: 'quantum', label: '', icon: 'quantum', max: 4, start: 0 },
-      { id: 'coolers', label: '', icon: 'coolers', max: 4, start: 2 },
+      { id: 'weapons', label: '', icon: 'weapons', max: 6, start: 3, up: 'F5', down: 'LAlt+F5', upAction: 'v_engineering_assignment_weapons_increase', downAction: 'v_engineering_assignment_weapons_decrease' },
+      { id: 'thrusters', label: '', icon: 'thrusters', max: 6, start: 3, up: 'F6', down: 'LAlt+F6', upAction: 'v_engineering_assignment_engine_increase', downAction: 'v_engineering_assignment_engine_decrease' },
+      { id: 'shields', label: '', icon: 'shields', max: 6, start: 3, up: 'F7', down: 'LAlt+F7', upAction: 'v_engineering_assignment_shields_increase', downAction: 'v_engineering_assignment_shields_decrease' },
+      { id: 'coolers', label: '', icon: 'coolers', max: 6, start: 2 },
     ],
   };
 }

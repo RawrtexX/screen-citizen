@@ -12,6 +12,7 @@ const HELP: &str = "screen-citizen-server [OPTIONEN]
   --layouts ORDNER   Ordner mit Layout-Dateien (Standard: <data>/layouts)
   --localhost-only   Nur vom eigenen PC erreichbar, kein Tablet/Handy
   --game-log DATEI    Pfad zur Game.log, falls sie nicht automatisch gefunden wird
+  --actionmaps DATEI  Pfad zur actionmaps.xml für den Tasten-Import
   --no-game-log      Keine Schiffserkennung
   --new-token        Neuen Zugangsschlüssel erzeugen (alle Geräte müssen neu scannen)
   --log-only         Keine echten Tastendrücke, nur protokollieren (zum Testen)";
@@ -42,6 +43,10 @@ async fn main() -> anyhow::Result<()> {
             "--game-log" => {
                 let p = args.next().context("--game-log braucht eine Datei")?;
                 config.game_log = sc_server::GameLog::Path(PathBuf::from(p));
+            }
+            "--actionmaps" => {
+                let p = args.next().context("--actionmaps braucht eine Datei")?;
+                config.actionmaps = Some(PathBuf::from(p));
             }
             "--no-game-log" => config.game_log = sc_server::GameLog::Off,
             "--new-token" => new_token = true,

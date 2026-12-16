@@ -1,0 +1,173 @@
+{
+  "lang": "en",
+  "name": "Mining (Prospector, MOLE)",
+  "description": "Mining with scanning, modules and cargo.",
+  "ships": [
+    "MISC_Prospector",
+    "ARGO_MOLE"
+  ],
+  "theme": {
+    "background": "#120d05",
+    "surface": "#2a1d0b",
+    "accent": "#ffb547",
+    "text": "#fff1d6",
+    "radius": 12,
+    "font": "system-ui, sans-serif"
+  },
+  "pages": [
+    {
+      "id": "mining",
+      "title": "Mining",
+      "columns": 4,
+      "groups": [
+        {
+          "title": "Mode",
+          "buttons": [
+            {
+              "id": "industrial_mode",
+              "label": "Mining mode",
+              "key": "M",
+              "action": "v_cycle_industrial_mode",
+              "span": 2,
+              "color": "#ffb547"
+            },
+            {
+              "id": "scan_mode",
+              "label": "Scan mode",
+              "key": "V",
+              "action": "v_toggle_scan_mode"
+            },
+            {
+              "id": "ping",
+              "label": "Ping (hold)",
+              "key": "Tab",
+              "mode": "hold",
+              "action": "v_invoke_ping"
+            },
+            {
+              "id": "beam",
+              "label": "Beam high/low",
+              "key": "LAlt+4",
+              "action": "v_mining_use_permanent_modifier"
+            }
+          ]
+        },
+        {
+          "title": "Modules",
+          "buttons": [
+            {
+              "id": "module1",
+              "label": "Module 1",
+              "key": "LAlt+1",
+              "action": "v_mining_use_consumable1"
+            },
+            {
+              "id": "module2",
+              "label": "Module 2",
+              "key": "LAlt+2",
+              "action": "v_mining_use_consumable2"
+            },
+            {
+              "id": "module3",
+              "label": "Module 3",
+              "key": "LAlt+3",
+              "action": "v_mining_use_consumable3"
+            },
+            {
+              "id": "jettison",
+              "label": "Jettison cargo",
+              "key": "LAlt+J",
+              "action": "v_jettison_volatile_cargo",
+              "color": "#ff6b5b"
+            }
+          ]
+        },
+        {
+          "title": "Power distribution",
+          "power": {
+            "total": 12,
+            "auto": true,
+            "reset": "F8",
+            "resetAction": "v_engineering_assignment_reset",
+            "components": [
+              {
+                "id": "pw_weapons",
+                "label": "",
+                "icon": "weapons",
+                "max": 6,
+                "start": 3,
+                "up": "F5",
+                "upAction": "v_engineering_assignment_weapons_increase",
+                "down": "LAlt+F5",
+                "downAction": "v_engineering_assignment_weapons_decrease"
+              },
+              {
+                "id": "pw_thrusters",
+                "label": "",
+                "icon": "thrusters",
+                "max": 6,
+                "start": 3,
+                "up": "F6",
+                "upAction": "v_engineering_assignment_engine_increase",
+                "down": "LAlt+F6",
+                "downAction": "v_engineering_assignment_engine_decrease"
+              },
+              {
+                "id": "pw_shields",
+                "label": "",
+                "icon": "shields",
+                "max": 6,
+                "start": 3,
+                "up": "F7",
+                "upAction": "v_engineering_assignment_shields_increase",
+                "down": "LAlt+F7",
+                "downAction": "v_engineering_assignment_shields_decrease"
+              },
+              {
+                "id": "pw_coolers",
+                "label": "",
+                "icon": "coolers",
+                "max": 6,
+                "start": 2
+              }
+            ]
+          }
+        },
+        {
+          "title": "Ship",
+          "buttons": [
+            {
+              "id": "flight_ready",
+              "label": "Flight Ready",
+              "key": "RAlt+R",
+              "action": "v_flightready",
+              "color": "#3ddc84"
+            },
+            {
+              "id": "landing_gear",
+              "label": "Landing gear",
+              "key": "N",
+              "action": "v_toggle_landing_system",
+              "toggle": true
+            },
+            {
+              "id": "headlights",
+              "label": "Lights",
+              "key": "L",
+              "action": "v_lights",
+              "toggle": true
+            },
+            {
+              "id": "exit_seat",
+              "label": "Exit seat",
+              "key": "Y",
+              "action": "pl_exit",
+              "mode": "long",
+              "holdMs": 1000
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

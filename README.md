@@ -4,8 +4,21 @@ Ein freies, quelloffenes Touch-Panel für **Star Citizen**: Knöpfe für Fahrwer
 Mining und alles andere auf einem Touch-Monitor, Tablet oder Handy. Jedes Schiff kann ein eigenes
 Layout mit eigenen Farben und eigener Anordnung bekommen.
 
-> Status: **Prototyp**. Ziel dieses Stands ist zu prüfen, ob Star Citizen die Tastendrücke annimmt
-> und ob der Touch-Monitor dem Spiel den Fokus lässt.
+> Status: **Vorabversion**. Noch offen ist der Praxistest im Spiel: nimmt Star Citizen die
+> Tastendrücke an, und lässt der Touch-Monitor dem Spiel den Fokus?
+
+**Anleitung:** [Deutsch (PDF)](docs/Screen-Citizen-Anleitung.pdf) · [English (PDF)](docs/Screen-Citizen-Manual.pdf)
+
+Was drin ist:
+
+- Fertige Layouts für Flug, Kampf, Navigation, Mining und Bergung, auf Deutsch und Englisch.
+- **Tastenbelegung mit einem Klick importieren**: liest die `actionmaps.xml` des Spiels und passt
+  alle Knöpfe an die eigene Belegung an.
+- **Energieverteilung** mit Maximalwerten für über 300 Schiffe.
+- **Schiffserkennung** über die `Game.log`: das passende Layout öffnet sich von selbst.
+- Werkzeuge: Timer (z. B. Raffinerie), Checklisten, Notizen.
+- Editor im Panel: Knöpfe auf einem Raster verschieben und skalieren, Farben, Seiten, Gruppen.
+- Tablet und Handy per QR-Code, verschlüsselt mit TLS 1.3.
 
 Inoffizielles Fan-Projekt, nicht mit Cloud Imperium Games verbunden.
 
@@ -53,9 +66,10 @@ starten. Windows lässt Programme ohne Adminrechte keine Tasten an Programme mit
 Im Panel auf **✎** tippen: Knöpfe, Gruppen, Seiten, Farben und Tasten lassen sich direkt bearbeiten,
 „Als neues Schiff kopieren“ legt ein eigenes Layout pro Schiff an.
 
-Layouts sind JSON-Dateien, eine pro Schiff. Beim ersten Start werden zwei Beispiele angelegt
-(`standard.json`, `mining.json`). Format und Tastennamen: [docs/layouts.md](docs/layouts.md).
-Die Beispiel-Tasten sind Standard-Belegungen und sollten mit der eigenen Belegung im Spiel abgeglichen werden.
+Layouts sind JSON-Dateien, eine pro Schiff. Beim ersten Start werden die Beispiele angelegt
+(Standard, Mining, Bergung, jeweils Deutsch und Englisch). Format und Tastennamen: [docs/layouts.md](docs/layouts.md).
+Die Beispiel-Tasten sind Standard-Belegungen. Mit dem Tastatur-Symbol im Panel übernimmt man die eigene
+Belegung aus dem Spiel mit einem Klick (`…\StarCitizen\LIVE\user\client\0\Profiles\default\actionmaps.xml`).
 
 ## Entwickeln
 
@@ -76,13 +90,18 @@ Desktop-App (Windows): `cd app/src-tauri && npx @tauri-apps/cli@2 dev`
 | `crates/sc-server` | Webserver, WebSocket, Layout-Ordner, `screen-citizen-server` |
 | `app/src-tauri` | Desktop-App (Tauri 2) mit Panel-Fenster |
 | `web` | Panel-Oberfläche (Svelte + TypeScript) |
-| `layouts` | Mitgelieferte Beispiel-Layouts |
+| `layouts` | Mitgelieferte Beispiel-Layouts (erzeugt von `scripts/make-layouts.py`) |
+| `branding` | Logo, App-Icon, Werbegrafiken (`branding/src/render.mjs`) |
+| `docs/manual` | PDF-Anleitung: Bilder (`capture.mjs`), Texte (`text.mjs`), Aufbau (`build.mjs`) |
 
 ## Schiffsdaten
 
 Energiewerte der Schiffe: [Star Citizen Wiki](https://star-citizen.wiki) über
 [api.star-citizen.wiki](https://api.star-citizen.wiki), nicht-kommerziell und mit
 Quellenangabe genutzt. Die Schiffserkennung liest nur die `Game.log` des Spiels mit.
+
+Standard-Tastenbelegung von Star Citizen (`crates/sc-core/data/sc-default-bindings.json`): erzeugt aus
+[quartermaster](https://github.com/NickHolmes-de/quartermaster) (MIT-Lizenz), siehe [NOTICE](NOTICE).
 
 ## Lizenz
 

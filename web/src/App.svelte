@@ -4,10 +4,20 @@
   import GridGroup from './lib/GridGroup.svelte';
   import PowerPanel from './lib/PowerPanel.svelte';
   import PowerEditor from './lib/PowerEditor.svelte';
-  import { t } from './lib/i18n.svelte';
+  import { lang, t } from './lib/i18n.svelte';
   import { firstFree, placeAll } from './lib/grid';
   import { powerTemplate } from './lib/power';
   import ConnectDialog from './lib/ConnectDialog.svelte';
+  import KeybindDialog from './lib/KeybindDialog.svelte';
+  import WelcomeDialog from './lib/WelcomeDialog.svelte';
+  import TimerWidget from './lib/TimerWidget.svelte';
+  import NotesWidget from './lib/NotesWidget.svelte';
+  import ChecklistWidget from './lib/ChecklistWidget.svelte';
+  import WidgetEditor from './lib/WidgetEditor.svelte';
+  import Icon from './lib/Icon.svelte';
+  import Logo from './lib/Logo.svelte';
+  import type { Widget } from './lib/types';
+  import type { KeybindAction } from './lib/types';
   import ButtonEditor from './lib/ButtonEditor.svelte';
   import ShipPicker from './lib/ShipPicker.svelte';
   import { applyShip, findShip, sameShip, shipLabel } from './lib/ships';
@@ -28,6 +38,20 @@
   let conn = $state<ConnectionState>('connecting');
   let toast = $state<string | null>(null);
   let showConnect = $state(false);
+  let showKeys = $state(false);
+  let showWelcome = $state(!localStorage.getItem('sc-welcomed'));
+  function closeWelcome() {
+    showWelcome = false;
+    localStorage.setItem('sc-welcomed', '1');
+  }
+
+  function addWidget(widget: Widget, title: string) {
+    if (!page) return;
+    page.groups.push({ title, buttons: [], widget });
+  }
+  let gameActions = $state<KeybindAction[]>([]);
+  // Nur Layouts ohne Sprache oder in der eingestellten Sprache anbieten.
+  const visibleSummaries = $derived(summaries.filter((s) => !s.lang || s.lang === lang() || s.id === layout?.id));
   /** Optischer An/Aus-Zustand der Toggle-Knöpfe, je Layout. Der echte Zustand im Spiel ist unbekannt. */
   let toggles = $state<Record<string, boolean>>(JSON.parse(localStorage.getItem('sc-toggles') ?? '{}'));
 
@@ -80,8 +104,9 @@
       const list = await api.layouts();
       summaries = list.layouts;
       fileErrors = list.errors;
-      const wanted = localStorage.getItem('sc-layout');
-      const id = (summaries.find((s) => s.id === wanted) ?? summaries.find((s) => s.id === 'standard') ?? summaries[0])?.id;
+      const wanted = layout?.id ?? localStorage.getItem('sc-layout');
+      const preferred = lang() === 'en' ? 'standard-en' : 'standard';
+      const id = (summaries.find((s) => s.id === wanted) ?? summaries.find((s) => s.id === preferred) ?? summaries.find((s) => s.id === 'standard') ?? summaries[0])?.id;
       if (id) await selectLayout(id);
     } catch (e) {
       notify(`${t('layoutsFailed')}: ${e}`);
@@ -122,6 +147,7 @@
     // Alle Knöpfe bekommen feste Rasterplätze, damit man sie verschieben kann.
     for (const p of d.pages) for (const g of p.groups) placeAll(g.buttons, p.columns);
     draft = d;
+    if (api && !gameActions.length) api.keybinds().then((k) => (gameActions = k.actions)).catch(() => {});
   }
 
   /** Taste für einen Knopf ohne eigene Knopf-Oberfläche (z. B. Power + / −). */
@@ -235,13 +261,14 @@
   </main>
 {:else}
   <header>
+    <span class="brand" title="Screen Citizen"><Logo size={30} /></span>
     <select
       aria-label={t('shipLayout')}
       disabled={!!draft}
       value={layout?.id}
       onchange={(e) => selectLayout((e.currentTarget as HTMLSelectElement).value)}
     >
-      {#each summaries as s (s.id)}
+      {#each visibleSummaries as s (s.id)}
         <option value={s.id}>{s.name}</option>
       {/each}
     </select>
@@ -252,14 +279,16 @@
       {#if draft}<button class="tab" onclick={addPage} title={t('addPage')}>＋</button>{/if}
     </nav>
     <div class="tools">
-      {#if !draft}
-        <button class="icon" title={t('editLayout')} onclick={startEdit}>✎</button>
-        <button class="icon" title={t('resetDisplay')} onclick={resetToggles}>⟲</button>
-      {/if}
       <span class="ship" class:none={!shipClass} title={shipClass ? t('shipDetected', { ship: shipLabel(shipClass) }) : t('noShip')}>
-        🚀 {shipClass ? (detected?.name ?? shipClass) : '–'}
+        <Icon name="ship" size={14} /> <span class="shipname">{shipClass ? (detected?.name ?? shipClass) : '–'}</span>
       </span>
-      <button class="icon" title={t('connectDevice')} onclick={() => (showConnect = true)}>⧉</button>
+      {#if !draft}
+        <button class="icon" title={t('editLayout')} aria-label={t('editLayout')} onclick={startEdit}><Icon name="edit" size={20} /></button>
+        <button class="icon optional" title={t('resetDisplay')} aria-label={t('resetDisplay')} onclick={resetToggles}><Icon name="reset" size={20} /></button>
+        <button class="icon" title={t('importKeys')} aria-label={t('importKeys')} onclick={() => (showKeys = true)}><Icon name="keyboard" size={20} /></button>
+      {/if}
+      <button class="icon" title={t('connectDevice')} aria-label={t('connectDevice')} onclick={() => (showConnect = true)}><Icon name="connect" size={20} /></button>
+      <button class="icon" title={t('help')} aria-label={t('help')} onclick={() => (showWelcome = true)}><Icon name="help" size={20} /></button>
       <span class="dot {conn}" title={conn === 'online' ? t('connected') : conn === 'connecting' ? t('connecting') : t('disconnected')}></span>
     </div>
   </header>
@@ -296,6 +325,9 @@
           <label>{t('columns')} <input type="number" min="1" max="12" bind:value={page.columns} onchange={() => page!.groups.forEach((g) => placeAll(g.buttons, page!.columns))} /></label>
           <button onclick={() => page!.groups.push(newGroup(t('newGroup')))}>{t('addGroup')}</button>
           <button onclick={addPower}>{t('addPower')}</button>
+          <button onclick={() => addWidget({ type: 'timer', presets: [{ label: '5 min', minutes: 5 }, { label: '15 min', minutes: 15 }, { label: '1 h', minutes: 60 }] }, t('newTimerGroup'))}>{t('addTimer')}</button>
+          <button onclick={() => addWidget({ type: 'notes' }, t('newNotesGroup'))}>{t('addNotes')}</button>
+          <button onclick={() => addWidget({ type: 'checklist', items: ['Flight Ready'] }, t('newChecklistGroup'))}>{t('addChecklist')}</button>
           <button onclick={removePage} disabled={draft.pages.length <= 1}>{t('deletePage')}</button>
         </div>
       {/if}
@@ -333,7 +365,18 @@
               <PowerPanel module={effectivePower(group.power)} storageKey={`sc-power/${shown.id}/${group.power.id}`} send={sendId} />
             {/if}
           {/if}
-          {#if !group.power && (group.buttons.length || draft)}
+          {#if group.widget}
+            {#if draft}
+              <WidgetEditor widget={group.widget} />
+            {:else if group.widget.type === 'timer'}
+              <TimerWidget presets={group.widget.presets} onnotify={notify} />
+            {:else if group.widget.type === 'notes'}
+              <NotesWidget storageKey={`sc-notes/${shown.id}/${page.id}/${gi}`} />
+            {:else if group.widget.type === 'checklist'}
+              <ChecklistWidget items={group.widget.items} storageKey={`sc-check/${shown.id}/${page.id}/${gi}`} />
+            {/if}
+          {/if}
+          {#if !group.power && !group.widget && (group.buttons.length || draft)}
             <GridGroup
               buttons={group.buttons}
               columns={page.columns}
@@ -355,6 +398,7 @@
     {@const list = page.groups[selected.g].buttons}
     <ButtonEditor
       button={list[selected.b]}
+      actions={gameActions}
       onclose={() => {
         placeAll(list, page!.columns);
         selected = null;
@@ -370,6 +414,23 @@
       }}
     />
   {/if}
+  {#if showWelcome}
+    <WelcomeDialog
+      onclose={closeWelcome}
+      onconnect={() => (showConnect = true)}
+      onkeys={() => (showKeys = true)}
+      onedit={startEdit}
+    />
+  {/if}
+  {#if showKeys && api}
+    <KeybindDialog
+      {api}
+      onclose={() => (showKeys = false)}
+      ondone={async () => {
+        await loadLayouts();
+      }}
+    />
+  {/if}
   {#if showConnect && api}<ConnectDialog {api} {info} onclose={() => (showConnect = false)} />{/if}
 {/if}
 
@@ -382,6 +443,11 @@
     padding-top: max(10px, env(safe-area-inset-top));
     border-bottom: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
     background: color-mix(in srgb, var(--surface) 60%, var(--bg));
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    backdrop-filter: blur(8px);
   }
   select {
     font: inherit;
@@ -395,8 +461,40 @@
   nav {
     display: flex;
     gap: 6px;
-    flex: 1;
+    flex: 1 1 0;
+    min-width: 0;
     overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tools {
+    margin-left: auto;
+  }
+  @media (max-width: 1280px) {
+    nav {
+      order: 3;
+      flex-basis: 100%;
+    }
+  }
+  @media (max-width: 640px) {
+    header {
+      gap: 8px;
+      padding: 8px 10px;
+    }
+    select {
+      max-width: 46vw;
+      flex: 1;
+    }
+    .tools {
+      gap: 4px;
+    }
+    .tools .icon {
+      width: 36px;
+      height: 36px;
+    }
+    .tools .optional,
+    .ship .shipname {
+      display: none;
+    }
   }
   .tab {
     padding: 8px 16px;
@@ -548,7 +646,22 @@
     border-radius: var(--radius);
     font-size: 0.85rem;
   }
+  .brand {
+    display: grid;
+    flex: none;
+  }
+  .icon {
+    display: grid;
+    place-items: center;
+    color: var(--text);
+  }
+  .icon:hover {
+    background: color-mix(in srgb, var(--accent) 15%, transparent);
+  }
   .ship {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
     font-size: 0.8rem;
     padding: 3px 8px;
     border-radius: 999px;

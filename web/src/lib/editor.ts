@@ -67,5 +67,8 @@ export function copyLayout(layout: Layout, name: string, takenIds: string[]): La
   const copy: Layout = structuredClone(layout);
   copy.name = name;
   copy.id = uniqueId(slugify(name), takenIds);
+  // Eine Kopie ist ein eigenes Layout für ein Schiff: Zuordnungen nicht mitkopieren.
+  delete copy.ships;
+  delete copy.lang;
   return copy;
 }

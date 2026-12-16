@@ -54,7 +54,11 @@
     padding: 10px;
     border: 2px solid color-mix(in srgb, var(--btn-accent) 45%, transparent);
     border-radius: var(--radius);
-    background: var(--surface);
+    background:
+      linear-gradient(180deg, color-mix(in srgb, var(--btn-accent) 12%, transparent), transparent 70%),
+      var(--surface);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 8%, transparent), 0 2px 6px #0004;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -65,7 +69,11 @@
     transition: transform 60ms, background 60ms, box-shadow 120ms;
   }
   .label {
-    font-size: 1.05rem;
+    font-size: clamp(0.85rem, 2.2vw, 1.05rem);
+    overflow-wrap: anywhere;
+    hyphens: auto;
+    line-height: 1.15;
+    max-width: 100%;
     font-weight: 600;
     text-align: center;
     letter-spacing: 0.02em;
@@ -73,6 +81,32 @@
   .key {
     font-size: 0.72rem;
     opacity: 0.55;
+    font-family: ui-monospace, 'SF Mono', Consolas, monospace;
+    letter-spacing: 0.03em;
+  }
+  .btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at center, color-mix(in srgb, var(--btn-accent) 45%, transparent), transparent 70%);
+    opacity: 0;
+    transition: opacity 250ms;
+    pointer-events: none;
+  }
+  .btn.pressed::after {
+    opacity: 1;
+    transition: opacity 0ms;
+  }
+  .btn.active::before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--btn-accent);
+    box-shadow: 0 0 8px var(--btn-accent);
   }
   .btn.active {
     border-color: var(--btn-accent);

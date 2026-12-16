@@ -1,0 +1,4158 @@
+{
+"source": "Star Citizen default profile, via github.com/NickHolmes-de/quartermaster (MIT)",
+"gameVersion": "4.10.201.48085",
+"actions": [
+{
+"map": "seat_general",
+"action": "v_emergency_exit",
+"input": "u+lshift",
+"mode": "tap",
+"category": "Vehicles - Seats and Operator Modes",
+"label": "Emergency Exit Seat"
+},
+{
+"map": "seat_general",
+"action": "v_eject",
+"input": "ralt+y",
+"mode": "press",
+"category": "Vehicles - Seats and Operator Modes",
+"label": "Eject"
+},
+{
+"map": "seat_general",
+"action": "v_view_look_behind",
+"input": "comma",
+"mode": "delayed_hold_no_retrigger",
+"category": "Vehicles - Seats and Operator Modes",
+"label": "Look behind"
+},
+{
+"map": "seat_general",
+"action": "v_cycle_industrial_mode",
+"input": "m",
+"mode": "press",
+"category": "Vehicles - Seats and Operator Modes",
+"label": "Cycle Industrial Operator Modes"
+},
+{
+"map": "seat_general",
+"action": "v_toggle_refuel_mode",
+"input": "m",
+"mode": "press",
+"category": "Vehicles - Seats and Operator Modes",
+"label": "Toggle Refuel Operator Mode"
+},
+{
+"map": "seat_general",
+"action": "v_toggle_scan_mode",
+"input": "v",
+"mode": "press",
+"category": "Vehicles - Seats and Operator Modes",
+"label": "Toggle Scanning Operator Mode"
+},
+{
+"map": "seat_general",
+"action": "v_operator_mode_cycle_forward",
+"input": "mouse3",
+"mode": "tap",
+"category": "Vehicles - Seats and Operator Modes",
+"label": "Next Operator Mode"
+},
+{
+"map": "seat_general",
+"action": "v_light_amplification_toggle",
+"input": "ralt+l",
+"mode": "tap",
+"category": "Vehicles - Seats and Operator Modes",
+"label": "Light Amplification Toggle"
+},
+{
+"map": "spaceship_general",
+"action": "v_self_destruct",
+"input": "backspace",
+"mode": "delayed_press_medium",
+"category": "Vehicles - Cockpit",
+"label": "Self Destruct"
+},
+{
+"map": "spaceship_general",
+"action": "v_flightready",
+"input": "ralt+r",
+"mode": "press",
+"category": "Vehicles - Cockpit",
+"label": "Flight / Systems Ready"
+},
+{
+"map": "spaceship_general",
+"action": "v_toggle_all_portlocks",
+"input": "ralt+K",
+"mode": "press",
+"category": "Vehicles - Cockpit",
+"label": "Port Lock Toggle All"
+},
+{
+"map": "spaceship_general",
+"action": "pc_conversation_option1",
+"input": "1",
+"mode": "all",
+"category": "Vehicles - Cockpit",
+"label": ""
+},
+{
+"map": "spaceship_general",
+"action": "pc_conversation_option2",
+"input": "2",
+"mode": "all",
+"category": "Vehicles - Cockpit",
+"label": ""
+},
+{
+"map": "spaceship_general",
+"action": "pc_conversation_option3",
+"input": "3",
+"mode": "all",
+"category": "Vehicles - Cockpit",
+"label": ""
+},
+{
+"map": "spaceship_general",
+"action": "pc_conversation_option4",
+"input": "4",
+"mode": "all",
+"category": "Vehicles - Cockpit",
+"label": ""
+},
+{
+"map": "spaceship_general",
+"action": "pc_conversation_option5",
+"input": "5",
+"mode": "all",
+"category": "Vehicles - Cockpit",
+"label": ""
+},
+{
+"map": "vehicle_mfd",
+"action": "v_mfd_interact_cycle_forwards_short",
+"input": "lalt+e",
+"mode": "tap",
+"category": "Vehicles - Multi Function Displays (MFDs)",
+"label": "MFD - Cycle Page - Forwards (Short Press)"
+},
+{
+"map": "vehicle_mfd",
+"action": "v_mfd_interact_cycle_backwards_short",
+"input": "lalt+q",
+"mode": "tap",
+"category": "Vehicles - Multi Function Displays (MFDs)",
+"label": "MFD - Cycle Page - Backwards (Short Press)"
+},
+{
+"map": "spaceship_view",
+"action": "v_view_yaw_absolute",
+"input": "HMD_Yaw",
+"mode": "",
+"category": "Vehicles - View",
+"label": ""
+},
+{
+"map": "spaceship_view",
+"action": "v_view_pitch_absolute",
+"input": "HMD_Pitch",
+"mode": "",
+"category": "Vehicles - View",
+"label": ""
+},
+{
+"map": "spaceship_view",
+"action": "v_view_roll_absolute",
+"input": "HMD_Roll",
+"mode": "",
+"category": "Vehicles - View",
+"label": ""
+},
+{
+"map": "spaceship_view",
+"action": "v_view_cycle_fwd",
+"input": "f4",
+"mode": "tap",
+"category": "Vehicles - View",
+"label": "Cycle camera view"
+},
+{
+"map": "spaceship_view",
+"action": "v_view_interact",
+"input": "f",
+"mode": "",
+"category": "Vehicles - View",
+"label": ""
+},
+{
+"map": "spaceship_view",
+"action": "v_view_freelook_mode",
+"input": "z",
+"mode": "hold",
+"category": "Vehicles - View",
+"label": "Freelook (Hold)"
+},
+{
+"map": "spaceship_view",
+"action": "v_ads_toggle",
+"input": "mouse2",
+"mode": "tap",
+"category": "Vehicles - View",
+"label": "Precision Targeting - Toggle On / Off"
+},
+{
+"map": "spaceship_view",
+"action": "v_ads_stable_max_zoom_hold",
+"input": "mouse2",
+"mode": "delayed_hold",
+"category": "Vehicles - View",
+"label": "Precision Targeting - Maximum Zoom (hold)"
+},
+{
+"map": "spaceship_view",
+"action": "v_ads_cycle_tracking",
+"input": "ralt+mouse2",
+"mode": "tap",
+"category": "Vehicles - View",
+"label": "Precision Targeting - Toggle Camera Tracking"
+},
+{
+"map": "spaceship_movement",
+"action": "v_pitch_up",
+"input": "down",
+"mode": "",
+"category": "Flight - Movement",
+"label": "Pitch up"
+},
+{
+"map": "spaceship_movement",
+"action": "v_pitch_down",
+"input": "up",
+"mode": "",
+"category": "Flight - Movement",
+"label": "Pitch down"
+},
+{
+"map": "spaceship_movement",
+"action": "v_yaw_left",
+"input": "left",
+"mode": "",
+"category": "Flight - Movement",
+"label": "Yaw left"
+},
+{
+"map": "spaceship_movement",
+"action": "v_yaw_right",
+"input": "right",
+"mode": "",
+"category": "Flight - Movement",
+"label": "Yaw right"
+},
+{
+"map": "spaceship_movement",
+"action": "v_roll_left",
+"input": "q",
+"mode": "",
+"category": "Flight - Movement",
+"label": "Roll left"
+},
+{
+"map": "spaceship_movement",
+"action": "v_roll_right",
+"input": "e",
+"mode": "",
+"category": "Flight - Movement",
+"label": "Roll right"
+},
+{
+"map": "spaceship_movement",
+"action": "v_strafe_up",
+"input": "space",
+"mode": "",
+"category": "Flight - Movement",
+"label": "Strafe up (abs.)"
+},
+{
+"map": "spaceship_movement",
+"action": "v_strafe_down",
+"input": "lctrl",
+"mode": "",
+"category": "Flight - Movement",
+"label": "Strafe down (abs.)"
+},
+{
+"map": "spaceship_movement",
+"action": "v_strafe_left",
+"input": "a",
+"mode": "",
+"category": "Flight - Movement",
+"label": "Strafe left (abs.)"
+},
+{
+"map": "spaceship_movement",
+"action": "v_strafe_right",
+"input": "d",
+"mode": "",
+"category": "Flight - Movement",
+"label": "Strafe right (abs.)"
+},
+{
+"map": "spaceship_movement",
+"action": "v_strafe_forward",
+"input": "w",
+"mode": "",
+"category": "Flight - Movement",
+"label": "Throttle - Increase"
+},
+{
+"map": "spaceship_movement",
+"action": "v_strafe_back",
+"input": "s",
+"mode": "",
+"category": "Flight - Movement",
+"label": "Throttle - Decrease"
+},
+{
+"map": "spaceship_movement",
+"action": "v_ifcs_throttle_swap_mode",
+"input": "lalt+c",
+"mode": "",
+"category": "Flight - Movement",
+"label": "Throttle - Cruise Mode - Toggle"
+},
+{
+"map": "spaceship_movement",
+"action": "v_strafe_trim_reset_long",
+"input": "x",
+"mode": "delayed_press",
+"category": "Flight - Movement",
+"label": "Throttle - Trim - Release (Long Press)"
+},
+{
+"map": "spaceship_movement",
+"action": "v_strafe_trim_reset_short",
+"input": "x",
+"mode": "tap",
+"category": "Flight - Movement",
+"label": "Throttle - Trim - Release (Short Press)"
+},
+{
+"map": "spaceship_movement",
+"action": "v_ifcs_vector_decoupling_toggle",
+"input": "c",
+"mode": "tap",
+"category": "Flight - Movement",
+"label": "Enable / Disable decoupled mode"
+},
+{
+"map": "spaceship_movement",
+"action": "v_afterburner",
+"input": "lshift",
+"mode": "all",
+"category": "Flight - Movement",
+"label": "Boost"
+},
+{
+"map": "spaceship_movement",
+"action": "v_ifcs_speed_limiter_increment",
+"input": "lalt+mwheel_up",
+"mode": "press",
+"category": "Flight - Movement",
+"label": "Speed Limiter - Step Up (tap)"
+},
+{
+"map": "spaceship_movement",
+"action": "v_ifcs_speed_limiter_decrement",
+"input": "lalt+mwheel_down",
+"mode": "press",
+"category": "Flight - Movement",
+"label": "Speed Limiter - Step Down (tap)"
+},
+{
+"map": "spaceship_movement",
+"action": "v_accel_range_increment",
+"input": "ralt+mwheel_up",
+"mode": "press",
+"category": "Flight - Movement",
+"label": "Acceleration Limiter - Step Up (tap)"
+},
+{
+"map": "spaceship_movement",
+"action": "v_accel_range_decrement",
+"input": "ralt+mwheel_down",
+"mode": "press",
+"category": "Flight - Movement",
+"label": "Acceleration Limiter - Step Down (tap)"
+},
+{
+"map": "spaceship_movement",
+"action": "v_space_brake",
+"input": "x",
+"mode": "",
+"category": "Flight - Movement",
+"label": "Spacebrake"
+},
+{
+"map": "spaceship_movement",
+"action": "v_lock_rotation",
+"input": "rshift",
+"mode": "smart_toggle",
+"category": "Flight - Movement",
+"label": "Lock Pitch / Yaw Movement (Toggle / Hold)"
+},
+{
+"map": "spaceship_movement",
+"action": "v_toggle_landing_system",
+"input": "n",
+"mode": "tap",
+"category": "Flight - Movement",
+"label": "Landing System (Toggle)"
+},
+{
+"map": "spaceship_movement",
+"action": "v_vtol_toggle",
+"input": "k",
+"mode": "tap",
+"category": "Flight - Movement",
+"label": "Toggle VTOL"
+},
+{
+"map": "spaceship_movement",
+"action": "v_transform_cycle",
+"input": "lalt+k",
+"mode": "tap",
+"category": "Flight - Movement",
+"label": "Cycle Configuration"
+},
+{
+"map": "spaceship_movement",
+"action": "v_autoland",
+"input": "n",
+"mode": "delayed_press",
+"category": "Flight - Movement",
+"label": "Autoland"
+},
+{
+"map": "spaceship_movement",
+"action": "v_atc_request",
+"input": "lalt+n",
+"mode": "tap",
+"category": "Flight - Movement",
+"label": "Request Landing"
+},
+{
+"map": "spaceship_movement",
+"action": "v_atc_loading_area_request",
+"input": "ralt+n",
+"mode": "tap",
+"category": "Flight - Movement",
+"label": "Request Cargo Loading"
+},
+{
+"map": "spaceship_movement",
+"action": "v_master_mode_cycle_long",
+"input": "b",
+"mode": "delayed_press",
+"category": "Flight - Movement",
+"label": "Cycle Master Mode (Long Press)"
+},
+{
+"map": "spaceship_movement",
+"action": "v_ifcs_reset_gmeter_max",
+"input": "ralt+c",
+"mode": "tap",
+"category": "Flight - Movement",
+"label": "Reset Flight Accelerometer"
+},
+{
+"map": "spaceship_quantum",
+"action": "v_toggle_qdrive_engagement",
+"input": "mouse1",
+"mode": "delayed_press",
+"category": "Flight - Quantum Travel",
+"label": "Engage Quantum Drive (Hold)"
+},
+{
+"map": "spaceship_docking",
+"action": "v_toggle_docking_request",
+"input": "ralt+n",
+"mode": "tap",
+"category": "Flight - Docking",
+"label": "Docking\\ (Initiate)"
+},
+{
+"map": "spaceship_docking",
+"action": "v_dock_toggle_view",
+"input": "0",
+"mode": "delayed_press",
+"category": "Flight - Docking",
+"label": "Toggle Docking Camera"
+},
+{
+"map": "spaceship_targeting",
+"action": "v_auto_targeting_toggle_long",
+"input": "t",
+"mode": "delayed_press",
+"category": "Vehicles - Targeting",
+"label": "Auto Targeting - Toggle On/Off (Long Press)"
+},
+{
+"map": "spaceship_targeting",
+"action": "v_target_toggle_lock_index_1",
+"input": "1",
+"mode": "tap",
+"category": "Vehicles - Targeting",
+"label": "Pin Index 1 - Lock / Unlock Pinned Target"
+},
+{
+"map": "spaceship_targeting",
+"action": "v_target_toggle_lock_index_2",
+"input": "2",
+"mode": "tap",
+"category": "Vehicles - Targeting",
+"label": "Pin Index 2 - Lock / Unlock Pinned Target"
+},
+{
+"map": "spaceship_targeting",
+"action": "v_target_toggle_lock_index_3",
+"input": "3",
+"mode": "tap",
+"category": "Vehicles - Targeting",
+"label": "Pin Index 3 - Lock / Unlock Pinned Target"
+},
+{
+"map": "spaceship_targeting",
+"action": "v_target_toggle_pin_index_1",
+"input": "lalt+1",
+"mode": "tap",
+"category": "Vehicles - Targeting",
+"label": "Pin Index 1 - Pin / Unpin Selected Target"
+},
+{
+"map": "spaceship_targeting",
+"action": "v_target_toggle_pin_index_2",
+"input": "lalt+2",
+"mode": "tap",
+"category": "Vehicles - Targeting",
+"label": "Pin Index 2 - Pin / Unpin Selected Target"
+},
+{
+"map": "spaceship_targeting",
+"action": "v_target_toggle_pin_index_3",
+"input": "lalt+3",
+"mode": "tap",
+"category": "Vehicles - Targeting",
+"label": "Pin Index 3 - Pin / Unpin Selected Target"
+},
+{
+"map": "spaceship_targeting",
+"action": "v_target_remove_all_pins",
+"input": "0",
+"mode": "tap",
+"category": "Vehicles - Targeting",
+"label": "Remove All Pinned Targets"
+},
+{
+"map": "spaceship_targeting",
+"action": "v_target_unlock",
+"input": "lalt+t",
+"mode": "tap",
+"category": "Vehicles - Targeting",
+"label": "Unlock Current Target"
+},
+{
+"map": "spaceship_targeting",
+"action": "v_look_ahead_enable",
+"input": "lalt+l",
+"mode": "smart_toggle",
+"category": "Vehicles - Targeting",
+"label": "Enable / Disable Look Ahead"
+},
+{
+"map": "spaceship_targeting_advanced",
+"action": "v_target_cycle_in_view_fwd",
+"input": "t",
+"mode": "tap",
+"category": "Vehicles - Target Cycling",
+"label": "Cycle Lock - In View - Forward"
+},
+{
+"map": "spaceship_targeting_advanced",
+"action": "v_target_cycle_in_view_reset",
+"input": "t",
+"mode": "tap",
+"category": "Vehicles - Target Cycling",
+"label": "Cycle Lock - In View - Under Reticle"
+},
+{
+"map": "spaceship_targeting_advanced",
+"action": "v_target_cycle_attacker_fwd",
+"input": "4",
+"mode": "tap",
+"category": "Vehicles - Target Cycling",
+"label": "Cycle Lock - Attackers - Forward"
+},
+{
+"map": "spaceship_targeting_advanced",
+"action": "v_target_cycle_attacker_reset",
+"input": "4",
+"mode": "tap",
+"category": "Vehicles - Target Cycling",
+"label": "Cycle Lock - Attackers - Reset to Closest"
+},
+{
+"map": "spaceship_targeting_advanced",
+"action": "v_target_cycle_hostile_fwd",
+"input": "5",
+"mode": "tap",
+"category": "Vehicles - Target Cycling",
+"label": "Cycle Lock - Hostiles - Forward"
+},
+{
+"map": "spaceship_targeting_advanced",
+"action": "v_target_cycle_hostile_reset",
+"input": "5",
+"mode": "tap",
+"category": "Vehicles - Target Cycling",
+"label": "Cycle Lock - Hostiles - Reset to Closest"
+},
+{
+"map": "spaceship_targeting_advanced",
+"action": "v_target_cycle_friendly_fwd",
+"input": "6",
+"mode": "tap",
+"category": "Vehicles - Target Cycling",
+"label": "Cycle Lock - Friendlies - Forward"
+},
+{
+"map": "spaceship_targeting_advanced",
+"action": "v_target_cycle_friendly_reset",
+"input": "6",
+"mode": "tap",
+"category": "Vehicles - Target Cycling",
+"label": "Cycle Lock - Friendlies - Reset to Closest"
+},
+{
+"map": "spaceship_targeting_advanced",
+"action": "v_target_cycle_all_fwd",
+"input": "7",
+"mode": "tap",
+"category": "Vehicles - Target Cycling",
+"label": "Cycle Lock - All - Forward"
+},
+{
+"map": "spaceship_targeting_advanced",
+"action": "v_target_cycle_all_reset",
+"input": "7",
+"mode": "tap",
+"category": "Vehicles - Target Cycling",
+"label": "Cycle Lock - All - Reset to Closest"
+},
+{
+"map": "spaceship_targeting_advanced",
+"action": "v_target_cycle_subitem_fwd",
+"input": "r",
+"mode": "tap",
+"category": "Vehicles - Target Cycling",
+"label": "Cycle Lock - Sub-Target - Forward"
+},
+{
+"map": "spaceship_targeting_advanced",
+"action": "v_target_cycle_subitem_reset",
+"input": "lalt+r",
+"mode": "tap",
+"category": "Vehicles - Target Cycling",
+"label": "Cycle Lock - Sub-Target - Reset to Main Target"
+},
+{
+"map": "spaceship_target_hailing",
+"action": "v_target_hail",
+"input": "9",
+"mode": "tap",
+"category": "Flight - Target Hailing",
+"label": "Hail Target"
+},
+{
+"map": "spaceship_radar",
+"action": "v_invoke_ping",
+"input": "tab",
+"mode": "hold",
+"category": "Flight - Radar",
+"label": "Activate Ping (Hold & Release)"
+},
+{
+"map": "spaceship_scanning",
+"action": "v_ui_prev_scan_tab",
+"input": "left",
+"mode": "tap",
+"category": "Vehicles - Scanning",
+"label": ""
+},
+{
+"map": "spaceship_scanning",
+"action": "v_ui_next_scan_tab",
+"input": "right",
+"mode": "tap",
+"category": "Vehicles - Scanning",
+"label": ""
+},
+{
+"map": "spaceship_scanning",
+"action": "v_ui_prev_scan_page",
+"input": "up",
+"mode": "tap",
+"category": "Vehicles - Scanning",
+"label": ""
+},
+{
+"map": "spaceship_scanning",
+"action": "v_ui_next_scan_page",
+"input": "down",
+"mode": "tap",
+"category": "Vehicles - Scanning",
+"label": ""
+},
+{
+"map": "spaceship_scanning",
+"action": "v_ui_prev_contact_page",
+"input": "rctrl+left",
+"mode": "tap",
+"category": "Vehicles - Scanning",
+"label": ""
+},
+{
+"map": "spaceship_scanning",
+"action": "v_ui_next_contact_page",
+"input": "rctrl+right",
+"mode": "tap",
+"category": "Vehicles - Scanning",
+"label": ""
+},
+{
+"map": "spaceship_scanning",
+"action": "v_ui_prev_contact",
+"input": "rctrl+up",
+"mode": "tap",
+"category": "Vehicles - Scanning",
+"label": ""
+},
+{
+"map": "spaceship_scanning",
+"action": "v_ui_next_contact",
+"input": "rctrl+down",
+"mode": "tap",
+"category": "Vehicles - Scanning",
+"label": ""
+},
+{
+"map": "spaceship_mining",
+"action": "v_toggle_mining_laser_fire",
+"input": "mouse1",
+"mode": "smart_toggle",
+"category": "Vehicles - Mining",
+"label": "Fire Mining Laser (Toggle)"
+},
+{
+"map": "spaceship_mining",
+"action": "v_toggle_mining_laser_type",
+"input": "lalt+mouse1",
+"mode": "press",
+"category": "Vehicles - Mining",
+"label": "Switch Mining Laser (Toggle)"
+},
+{
+"map": "spaceship_mining",
+"action": "v_increase_mining_throttle",
+"input": "maxis_z",
+"mode": "press",
+"category": "Vehicles - Mining",
+"label": "Increase Mining Laser Power"
+},
+{
+"map": "spaceship_mining",
+"action": "v_mining_use_consumable1",
+"input": "lalt+1",
+"mode": "press",
+"category": "Vehicles - Mining",
+"label": "Activate Mining Module (Slot 1)"
+},
+{
+"map": "spaceship_mining",
+"action": "v_mining_use_consumable2",
+"input": "lalt+2",
+"mode": "press",
+"category": "Vehicles - Mining",
+"label": "Activate Mining Module (Slot 2)"
+},
+{
+"map": "spaceship_mining",
+"action": "v_mining_use_consumable3",
+"input": "lalt+3",
+"mode": "press",
+"category": "Vehicles - Mining",
+"label": "Activate Mining Module (Slot 3)"
+},
+{
+"map": "spaceship_mining",
+"action": "v_mining_use_permanent_modifier",
+"input": "lalt+4",
+"mode": "press",
+"category": "Vehicles - Mining",
+"label": "Toggle Laser Beam (High / low)"
+},
+{
+"map": "spaceship_mining",
+"action": "v_jettison_volatile_cargo",
+"input": "lalt+j",
+"mode": "press",
+"category": "Vehicles - Mining",
+"label": "Jettison Cargo"
+},
+{
+"map": "spaceship_salvage",
+"action": "v_salvage_toggle_fire_left",
+"input": "ralt+a",
+"mode": "smart_toggle",
+"category": "Vehicles - Salvage",
+"label": "Toggle Fire Left"
+},
+{
+"map": "spaceship_salvage",
+"action": "v_salvage_toggle_fire_right",
+"input": "ralt+d",
+"mode": "smart_toggle",
+"category": "Vehicles - Salvage",
+"label": "Toggle Fire Right"
+},
+{
+"map": "spaceship_salvage",
+"action": "v_salvage_toggle_fire_fracture",
+"input": "ralt+w",
+"mode": "smart_toggle",
+"category": "Vehicles - Salvage",
+"label": "Toggle Fire Fracture"
+},
+{
+"map": "spaceship_salvage",
+"action": "v_salvage_toggle_fire_disintegrate",
+"input": "ralt+s",
+"mode": "smart_toggle",
+"category": "Vehicles - Salvage",
+"label": "Toggle Fire Disintegrate"
+},
+{
+"map": "spaceship_salvage",
+"action": "v_salvage_toggle_gimbal_mode",
+"input": "g",
+"mode": "press",
+"category": "Vehicles - Salvage",
+"label": "Salvage Mode Gimbal (Toggle)"
+},
+{
+"map": "spaceship_salvage",
+"action": "v_salvage_reset_gimbal",
+"input": "lalt+g",
+"mode": "",
+"category": "Vehicles - Salvage",
+"label": "Salvage Mode Gimbal Reset"
+},
+{
+"map": "spaceship_salvage",
+"action": "v_salvage_beam_spacing_rel",
+"input": "maxis_z",
+"mode": "",
+"category": "Vehicles - Salvage",
+"label": "Relative Beam Spacing"
+},
+{
+"map": "spaceship_salvage",
+"action": "v_salvage_toggle_beam_spacing_axis",
+"input": "lalt+mouse2",
+"mode": "",
+"category": "Vehicles - Salvage",
+"label": "Salvage Beam Axis (Toggle)"
+},
+{
+"map": "spaceship_salvage",
+"action": "v_salvage_focus_all_heads",
+"input": "lalt+s",
+"mode": "",
+"category": "Vehicles - Salvage",
+"label": "Focus all salvage heads"
+},
+{
+"map": "spaceship_salvage",
+"action": "v_salvage_focus_left",
+"input": "lalt+a",
+"mode": "",
+"category": "Vehicles - Salvage",
+"label": "Focus left salvage head"
+},
+{
+"map": "spaceship_salvage",
+"action": "v_salvage_focus_right",
+"input": "lalt+d",
+"mode": "",
+"category": "Vehicles - Salvage",
+"label": "Focus right salvage head"
+},
+{
+"map": "spaceship_salvage",
+"action": "v_salvage_focus_fracture",
+"input": "lalt+w",
+"mode": "",
+"category": "Vehicles - Salvage",
+"label": "Focus Fracture tool"
+},
+{
+"map": "turret_movement",
+"action": "turret_toggle_mouse_mode",
+"input": "q",
+"mode": "smart_toggle",
+"category": "Turret Movement",
+"label": "Toggle Turret Mouse Movement (VJoy, FPS style)"
+},
+{
+"map": "turret_movement",
+"action": "turret_mouse_mode_cycle",
+"input": "q",
+"mode": "press",
+"category": "Turret Movement",
+"label": "Turret Mouse Mode - Cycle Modes"
+},
+{
+"map": "turret_movement",
+"action": "turret_remote_exit",
+"input": "y",
+"mode": "",
+"category": "Turret Movement",
+"label": "Exit Remote Turret"
+},
+{
+"map": "turret_movement",
+"action": "turret_gyromode",
+"input": "e",
+"mode": "press",
+"category": "Turret Movement",
+"label": "Turret Gyro Stabilization (Toggle)"
+},
+{
+"map": "turret_movement",
+"action": "turret_remote_cycle_next",
+"input": "d",
+"mode": "press",
+"category": "Turret Movement",
+"label": "Next Remote Turret"
+},
+{
+"map": "turret_movement",
+"action": "turret_remote_cycle_prev",
+"input": "a",
+"mode": "press",
+"category": "Turret Movement",
+"label": "Previous Remote Turret"
+},
+{
+"map": "turret_advanced",
+"action": "turret_recenter",
+"input": "c",
+"mode": "hold_no_retrigger",
+"category": "Turret Advanced",
+"label": "Recenter Turret (Hold)"
+},
+{
+"map": "turret_advanced",
+"action": "turret_change_position",
+"input": "s",
+"mode": "press",
+"category": "Turret Advanced",
+"label": "Change Turret Position"
+},
+{
+"map": "spaceship_weapons",
+"action": "v_weapon_gimbals_state_toggle",
+"input": "g",
+"mode": "tap",
+"category": "Vehicles - Weapons",
+"label": "Gimbal State - Toggle Locked / Unlocked"
+},
+{
+"map": "spaceship_weapons",
+"action": "v_weapon_aim_type_cycle",
+"input": "ralt+g",
+"mode": "tap",
+"category": "Vehicles - Weapons",
+"label": "Aim Mode - Cycle"
+},
+{
+"map": "spaceship_weapons",
+"action": "v_weapon_preset_attack",
+"input": "mouse1",
+"mode": "all",
+"category": "Vehicles - Weapons",
+"label": "Weapon Preset - Fire"
+},
+{
+"map": "spaceship_weapons",
+"action": "v_weapon_preset_next",
+"input": "mwheel_down",
+"mode": "press",
+"category": "Vehicles - Weapons",
+"label": "Weapon Presets - Next"
+},
+{
+"map": "spaceship_weapons",
+"action": "v_weapon_preset_prev",
+"input": "mwheel_up",
+"mode": "press",
+"category": "Vehicles - Weapons",
+"label": "Weapon Presets - Previous"
+},
+{
+"map": "spaceship_missiles",
+"action": "v_weapon_toggle_launch_missile",
+"input": "mouse1",
+"mode": "press",
+"category": "Vehicles - Missiles",
+"label": "Launch Missiles (Tap)"
+},
+{
+"map": "spaceship_missiles",
+"action": "v_weapon_cycle_missile_fwd",
+"input": "mwheel_down",
+"mode": "press",
+"category": "Vehicles - Missiles",
+"label": "Cycle Next Missile Type"
+},
+{
+"map": "spaceship_missiles",
+"action": "v_weapon_cycle_missile_back",
+"input": "mwheel_up",
+"mode": "press",
+"category": "Vehicles - Missiles",
+"label": "Cycle Previous Missile Type"
+},
+{
+"map": "spaceship_missiles",
+"action": "v_weapon_increase_max_missiles",
+"input": "g",
+"mode": "tap",
+"category": "Vehicles - Missiles",
+"label": "Increase Number of Armed Missiles"
+},
+{
+"map": "spaceship_missiles",
+"action": "v_weapon_reset_max_missiles",
+"input": "lalt+g",
+"mode": "tap",
+"category": "Vehicles - Missiles",
+"label": "Reset Number of Armed Missiles"
+},
+{
+"map": "spaceship_missiles",
+"action": "v_weapon_bombing_toggle_desired_impact_point",
+"input": "lalt+b",
+"mode": "tap",
+"category": "Vehicles - Missiles",
+"label": "Bombs - Toggle Desired Impact Point (Tap)"
+},
+{
+"map": "spaceship_defensive",
+"action": "v_weapon_countermeasure_decoy_launch",
+"input": "h",
+"mode": "",
+"category": "Vehicles - Shields and Countermeasures",
+"label": "Decoy - Launch Burst (tap), Set and Launch Burst (hold)"
+},
+{
+"map": "spaceship_defensive",
+"action": "v_weapon_countermeasure_decoy_burst_increase",
+"input": "ralt+h",
+"mode": "press",
+"category": "Vehicles - Shields and Countermeasures",
+"label": "Decoy - Increase Burst Size (tap)"
+},
+{
+"map": "spaceship_defensive",
+"action": "v_weapon_countermeasure_decoy_burst_decrease",
+"input": "lalt+h",
+"mode": "press",
+"category": "Vehicles - Shields and Countermeasures",
+"label": "Decoy - Decrease Burst Size (tap)"
+},
+{
+"map": "spaceship_defensive",
+"action": "v_weapon_countermeasure_noise_launch",
+"input": "j",
+"mode": "press",
+"category": "Vehicles - Shields and Countermeasures",
+"label": "Noise - Deploy (Tap)"
+},
+{
+"map": "spaceship_auto_weapons",
+"action": "v_weapon_toggle_ai",
+"input": "slash",
+"mode": "",
+"category": "spaceship_auto_weapons",
+"label": ""
+},
+{
+"map": "spaceship_power",
+"action": "v_power_toggle",
+"input": "u",
+"mode": "press",
+"category": "Flight - Power",
+"label": "Toggle Power - All"
+},
+{
+"map": "spaceship_power",
+"action": "v_power_toggle_thrusters",
+"input": "i",
+"mode": "press",
+"category": "Flight - Power",
+"label": "Toggle Power - Thrusters"
+},
+{
+"map": "spaceship_power",
+"action": "v_power_toggle_shields",
+"input": "o",
+"mode": "press",
+"category": "Flight - Power",
+"label": "Toggle Power - Shields"
+},
+{
+"map": "spaceship_power",
+"action": "v_power_toggle_weapons",
+"input": "p",
+"mode": "press",
+"category": "Flight - Power",
+"label": "Toggle Power - Weapons"
+},
+{
+"map": "spaceship_power",
+"action": "v_power_throttle_down",
+"input": "f9",
+"mode": "",
+"category": "Flight - Power",
+"label": "Decrease Throttle"
+},
+{
+"map": "spaceship_power",
+"action": "v_power_throttle_min",
+"input": "f9",
+"mode": "double_tap",
+"category": "Flight - Power",
+"label": "Decrease Throttle to Min"
+},
+{
+"map": "spaceship_power",
+"action": "v_power_throttle_up",
+"input": "f10",
+"mode": "",
+"category": "Flight - Power",
+"label": "Increase Throttle"
+},
+{
+"map": "spaceship_power",
+"action": "v_power_throttle_max",
+"input": "f10",
+"mode": "double_tap",
+"category": "Flight - Power",
+"label": "Increase Throttle to Max"
+},
+{
+"map": "spaceship_power",
+"action": "v_engineering_assignment_engine_increase",
+"input": "f6",
+"mode": "tap",
+"category": "Flight - Power",
+"label": "Engines - Increase (Tap)"
+},
+{
+"map": "spaceship_power",
+"action": "v_engineering_assignment_engine_decrease",
+"input": "f6+lalt",
+"mode": "tap",
+"category": "Flight - Power",
+"label": "Engines - Decrease (Tap)"
+},
+{
+"map": "spaceship_power",
+"action": "v_engineering_assignment_engine_max",
+"input": "f6",
+"mode": "",
+"category": "Flight - Power",
+"label": "Engines - Set to Max (Hold)"
+},
+{
+"map": "spaceship_power",
+"action": "v_engineering_assignment_engine_min",
+"input": "f6+lalt",
+"mode": "",
+"category": "Flight - Power",
+"label": "Engines - Set to Min (Hold)"
+},
+{
+"map": "spaceship_power",
+"action": "v_engineering_assignment_shields_increase",
+"input": "f7",
+"mode": "tap",
+"category": "Flight - Power",
+"label": "Shields - Increase (Tap)"
+},
+{
+"map": "spaceship_power",
+"action": "v_engineering_assignment_shields_decrease",
+"input": "f7+lalt",
+"mode": "tap",
+"category": "Flight - Power",
+"label": "Shields - Decrease (Tap)"
+},
+{
+"map": "spaceship_power",
+"action": "v_engineering_assignment_shields_max",
+"input": "f7",
+"mode": "",
+"category": "Flight - Power",
+"label": "Shields - Set to Max (Hold)"
+},
+{
+"map": "spaceship_power",
+"action": "v_engineering_assignment_shields_min",
+"input": "f7+lalt",
+"mode": "",
+"category": "Flight - Power",
+"label": "Shields - Set to Min (Hold)"
+},
+{
+"map": "spaceship_power",
+"action": "v_engineering_assignment_weapons_increase",
+"input": "f5",
+"mode": "tap",
+"category": "Flight - Power",
+"label": "Weapons - Increase (Tap)"
+},
+{
+"map": "spaceship_power",
+"action": "v_engineering_assignment_weapons_decrease",
+"input": "f5+lalt",
+"mode": "tap",
+"category": "Flight - Power",
+"label": "Weapons - Decrease (Tap)"
+},
+{
+"map": "spaceship_power",
+"action": "v_engineering_assignment_weapons_max",
+"input": "f5",
+"mode": "",
+"category": "Flight - Power",
+"label": "Weapons - Set to Max (Hold)"
+},
+{
+"map": "spaceship_power",
+"action": "v_engineering_assignment_weapons_min",
+"input": "f5+lalt",
+"mode": "",
+"category": "Flight - Power",
+"label": "Weapons - Set to Min (Hold)"
+},
+{
+"map": "spaceship_power",
+"action": "v_engineering_assignment_reset",
+"input": "f8",
+"mode": "press",
+"category": "Flight - Power",
+"label": "Reset Assignments"
+},
+{
+"map": "spaceship_hud",
+"action": "mobiglas",
+"input": "f1",
+"mode": "press",
+"category": "Flight - HUD",
+"label": "mobiGlas (Toggle)"
+},
+{
+"map": "spaceship_hud",
+"action": "v_hud_open_scoreboard",
+"input": "f1",
+"mode": "all",
+"category": "Flight - HUD",
+"label": "Scoreboard"
+},
+{
+"map": "spaceship_hud",
+"action": "v_starmap",
+"input": "f2",
+"mode": "press",
+"category": "Flight - HUD",
+"label": "Map"
+},
+{
+"map": "spaceship_hud",
+"action": "visor_wipe",
+"input": "lalt+x",
+"mode": "press",
+"category": "Flight - HUD",
+"label": "Wipe Helmet Visor"
+},
+{
+"map": "lights_controller",
+"action": "v_lights",
+"input": "l",
+"mode": "press",
+"category": "Lights",
+"label": "Headlights (Toggle)"
+},
+{
+"map": "vehicle_mobiglas",
+"action": "ui_3d_display_reorient",
+"input": "r",
+"mode": "tap",
+"category": "Vehicle - Mobiglas",
+"label": ""
+},
+{
+"map": "vehicle_mobiglas",
+"action": "ui_3d_display_center",
+"input": "e",
+"mode": "double_tap_nonblocking",
+"category": "Vehicle - Mobiglas",
+"label": ""
+},
+{
+"map": "vehicle_mobiglas",
+"action": "ui_3d_display_zoom_out_button",
+"input": "np_subtract",
+"mode": "",
+"category": "Vehicle - Mobiglas",
+"label": ""
+},
+{
+"map": "vehicle_mobiglas",
+"action": "ui_3d_display_zoom_in_button",
+"input": "np_add",
+"mode": "",
+"category": "Vehicle - Mobiglas",
+"label": ""
+},
+{
+"map": "vehicle_mobiglas",
+"action": "ui_3d_display_nonToggledPanUp",
+"input": "w",
+"mode": "",
+"category": "Vehicle - Mobiglas",
+"label": ""
+},
+{
+"map": "vehicle_mobiglas",
+"action": "ui_3d_display_nonToggledPanDown",
+"input": "s",
+"mode": "",
+"category": "Vehicle - Mobiglas",
+"label": ""
+},
+{
+"map": "vehicle_mobiglas",
+"action": "ui_3d_display_nonToggledPanLeft",
+"input": "a",
+"mode": "",
+"category": "Vehicle - Mobiglas",
+"label": ""
+},
+{
+"map": "vehicle_mobiglas",
+"action": "ui_3d_display_nonToggledPanRight",
+"input": "d",
+"mode": "",
+"category": "Vehicle - Mobiglas",
+"label": ""
+},
+{
+"map": "vehicle_mobiglas",
+"action": "ui_3d_display_nonToggledYawUp",
+"input": "up",
+"mode": "",
+"category": "Vehicle - Mobiglas",
+"label": ""
+},
+{
+"map": "vehicle_mobiglas",
+"action": "ui_3d_display_nonToggledYawDown",
+"input": "down",
+"mode": "",
+"category": "Vehicle - Mobiglas",
+"label": ""
+},
+{
+"map": "vehicle_mobiglas",
+"action": "ui_3d_display_nonToggledPitchLeft",
+"input": "left",
+"mode": "",
+"category": "Vehicle - Mobiglas",
+"label": ""
+},
+{
+"map": "vehicle_mobiglas",
+"action": "ui_3d_display_nonToggledPitchRight",
+"input": "right",
+"mode": "",
+"category": "Vehicle - Mobiglas",
+"label": ""
+},
+{
+"map": "vehicle_mobiglas",
+"action": "ui_3d_display_pinMode",
+"input": "lctrl",
+"mode": "hold",
+"category": "Vehicle - Mobiglas",
+"label": ""
+},
+{
+"map": "player",
+"action": "moveleft",
+"input": "a",
+"mode": "hold",
+"category": "On Foot - All",
+"label": "Move Left"
+},
+{
+"map": "player",
+"action": "moveright",
+"input": "d",
+"mode": "hold",
+"category": "On Foot - All",
+"label": "Move Right"
+},
+{
+"map": "player",
+"action": "moveforward",
+"input": "w",
+"mode": "hold",
+"category": "On Foot - All",
+"label": "Move Forward"
+},
+{
+"map": "player",
+"action": "moveback",
+"input": "s",
+"mode": "hold",
+"category": "On Foot - All",
+"label": "Move Backwards"
+},
+{
+"map": "player",
+"action": "jump",
+"input": "space",
+"mode": "press",
+"category": "On Foot - All",
+"label": "Jump"
+},
+{
+"map": "player",
+"action": "jump_hold",
+"input": "space",
+"mode": "",
+"category": "On Foot - All",
+"label": "Jump Thrusters - Activate (hold)"
+},
+{
+"map": "player",
+"action": "jump_release",
+"input": "space",
+"mode": "",
+"category": "On Foot - All",
+"label": "Jump Thrusters - Release"
+},
+{
+"map": "player",
+"action": "crouch",
+"input": "c",
+"mode": "hold_toggle",
+"category": "On Foot - All",
+"label": "Crouch"
+},
+{
+"map": "player",
+"action": "prone",
+"input": "lctrl",
+"mode": "press",
+"category": "On Foot - All",
+"label": "Prone"
+},
+{
+"map": "player",
+"action": "sprint",
+"input": "lshift",
+"mode": "hold_toggle",
+"category": "On Foot - All",
+"label": "Sprint"
+},
+{
+"map": "player",
+"action": "leanleft",
+"input": "q",
+"mode": "hold",
+"category": "On Foot - All",
+"label": "Lean Left"
+},
+{
+"map": "player",
+"action": "leanright",
+"input": "e",
+"mode": "hold",
+"category": "On Foot - All",
+"label": "Lean Right"
+},
+{
+"map": "player",
+"action": "ledgegrab",
+"input": "space",
+"mode": "hold",
+"category": "On Foot - All",
+"label": "Climb Ledges"
+},
+{
+"map": "player",
+"action": "melee_dodgeLeft",
+"input": "a",
+"mode": "double_tap_nonblocking",
+"category": "On Foot - All",
+"label": "Dodge left"
+},
+{
+"map": "player",
+"action": "melee_dodgeRight",
+"input": "d",
+"mode": "double_tap_nonblocking",
+"category": "On Foot - All",
+"label": "Dodge Right"
+},
+{
+"map": "player",
+"action": "melee_dodgeBack",
+"input": "s",
+"mode": "double_tap_nonblocking",
+"category": "On Foot - All",
+"label": "Dodge Back"
+},
+{
+"map": "player",
+"action": "interact_with_scope",
+"input": "lshift",
+"mode": "tap",
+"category": "On Foot - All",
+"label": "Interact With Scope (ADS)"
+},
+{
+"map": "player",
+"action": "toggle_lowered",
+"input": "lalt+r",
+"mode": "tap",
+"category": "On Foot - All",
+"label": "Weapon Stance (Toggle)"
+},
+{
+"map": "player",
+"action": "select_primary_pit",
+"input": "1",
+"mode": "tap",
+"category": "On Foot - All",
+"label": "Select Primary Weapon"
+},
+{
+"map": "player",
+"action": "select_secondary_pit",
+"input": "2",
+"mode": "tap",
+"category": "On Foot - All",
+"label": "Select Secondary Weapon"
+},
+{
+"map": "player",
+"action": "select_sidearm_pit",
+"input": "3",
+"mode": "tap",
+"category": "On Foot - All",
+"label": "Select Sidearm"
+},
+{
+"map": "player",
+"action": "select_meleeweapon_pit",
+"input": "v",
+"mode": "tap",
+"category": "On Foot - All",
+"label": "Select Melee"
+},
+{
+"map": "player",
+"action": "select_gadget_pit",
+"input": "5",
+"mode": "tap",
+"category": "On Foot - All",
+"label": "Select Gadget"
+},
+{
+"map": "player",
+"action": "selectUnarmedCombat",
+"input": "6",
+"mode": "tap",
+"category": "On Foot - All",
+"label": "Unarmed Combat"
+},
+{
+"map": "player",
+"action": "reload",
+"input": "r",
+"mode": "tap",
+"category": "On Foot - All",
+"label": "Reload"
+},
+{
+"map": "player",
+"action": "reloadSecondary",
+"input": "lalt+b",
+"mode": "tap",
+"category": "On Foot - All",
+"label": "Reload Secondary Fire"
+},
+{
+"map": "player",
+"action": "ammoRepool",
+"input": "lalt+1",
+"mode": "press",
+"category": "On Foot - All",
+"label": "Repool Ammunition"
+},
+{
+"map": "player",
+"action": "holster",
+"input": "r",
+"mode": "delayed_press_medium",
+"category": "On Foot - All",
+"label": "Holster Weapon"
+},
+{
+"map": "player",
+"action": "customize",
+"input": "j",
+"mode": "tap",
+"category": "On Foot - All",
+"label": "Customize Weapon"
+},
+{
+"map": "player",
+"action": "stabilize",
+"input": "lshift",
+"mode": "hold",
+"category": "On Foot - All",
+"label": "Hold Breath (ADS)"
+},
+{
+"map": "player",
+"action": "weapon_auxiliary_action",
+"input": "u",
+"mode": "press",
+"category": "On Foot - All",
+"label": "FPS Underbarrel Attachment Action"
+},
+{
+"map": "player",
+"action": "weapon_change_firemode",
+"input": "b",
+"mode": "press",
+"category": "On Foot - All",
+"label": "Change Fire Mode"
+},
+{
+"map": "player",
+"action": "weapon_zeroing_decrease",
+"input": "pgdn",
+"mode": "press",
+"category": "On Foot - All",
+"label": "Weapon Zeroing Decrease"
+},
+{
+"map": "player",
+"action": "weapon_zeroing_increase",
+"input": "pgup",
+"mode": "press",
+"category": "On Foot - All",
+"label": "Weapon Zeroing Increase / Auto"
+},
+{
+"map": "player",
+"action": "use",
+"input": "e",
+"mode": "",
+"category": "On Foot - All",
+"label": ""
+},
+{
+"map": "player",
+"action": "downedRevivalRequest",
+"input": "m",
+"mode": "delayed_hold_long",
+"category": "On Foot - All",
+"label": "Request Rescue (while Incapacitated)"
+},
+{
+"map": "player",
+"action": "toggle_flashlight",
+"input": "t",
+"mode": "press",
+"category": "On Foot - All",
+"label": "Flashlight (Toggle)"
+},
+{
+"map": "player",
+"action": "toggleEquipHelmet",
+"input": "ralt+h",
+"mode": "tap",
+"category": "On Foot - All",
+"label": "Toggle Equip Helmet"
+},
+{
+"map": "player",
+"action": "toggleAttachHelmet",
+"input": "lalt+h",
+"mode": "tap",
+"category": "On Foot - All",
+"label": "Helmet\\ (Equip)"
+},
+{
+"map": "player",
+"action": "visor_wipe",
+"input": "lalt+x",
+"mode": "press",
+"category": "On Foot - All",
+"label": "Wipe Helmet Visor"
+},
+{
+"map": "player",
+"action": "thirdperson",
+"input": "f4",
+"mode": "tap",
+"category": "On Foot - All",
+"label": "Third Person View (Toggle)"
+},
+{
+"map": "player",
+"action": "toggle_cursor_input",
+"input": "f11",
+"mode": "press",
+"category": "On Foot - All",
+"label": ""
+},
+{
+"map": "player",
+"action": "free_thirdperson_camera",
+"input": "z",
+"mode": "hold",
+"category": "On Foot - All",
+"label": "Free View Camera (Hold)"
+},
+{
+"map": "player",
+"action": "pan_thirdperson_up",
+"input": "up",
+"mode": "press",
+"category": "On Foot - All",
+"label": ""
+},
+{
+"map": "player",
+"action": "pan_thirdperson_down",
+"input": "down",
+"mode": "press",
+"category": "On Foot - All",
+"label": ""
+},
+{
+"map": "player",
+"action": "hmd_rotateyaw",
+"input": "HMD_Yaw",
+"mode": "",
+"category": "On Foot - All",
+"label": ""
+},
+{
+"map": "player",
+"action": "hmd_rotatepitch",
+"input": "HMD_Pitch",
+"mode": "",
+"category": "On Foot - All",
+"label": ""
+},
+{
+"map": "player",
+"action": "hmd_rotateroll",
+"input": "HMD_Roll",
+"mode": "",
+"category": "On Foot - All",
+"label": ""
+},
+{
+"map": "player",
+"action": "mobiglas",
+"input": "f1",
+"mode": "press",
+"category": "On Foot - All",
+"label": "mobiGlas (Toggle)"
+},
+{
+"map": "player",
+"action": "pl_hud_open_scoreboard",
+"input": "f1",
+"mode": "",
+"category": "On Foot - All",
+"label": "Scoreboard"
+},
+{
+"map": "player",
+"action": "pl_hud_confirm",
+"input": "enter",
+"mode": "press",
+"category": "On Foot - All",
+"label": ""
+},
+{
+"map": "player",
+"action": "ui_3d_display_reorient",
+"input": "r",
+"mode": "tap",
+"category": "On Foot - All",
+"label": ""
+},
+{
+"map": "player",
+"action": "ui_3d_display_center",
+"input": "e",
+"mode": "double_tap_nonblocking",
+"category": "On Foot - All",
+"label": ""
+},
+{
+"map": "player",
+"action": "ui_3d_display_zoom_out_button",
+"input": "np_subtract",
+"mode": "",
+"category": "On Foot - All",
+"label": ""
+},
+{
+"map": "player",
+"action": "ui_3d_display_zoom_in_button",
+"input": "np_add",
+"mode": "",
+"category": "On Foot - All",
+"label": ""
+},
+{
+"map": "player",
+"action": "ui_3d_display_nonToggledPanUp",
+"input": "w",
+"mode": "",
+"category": "On Foot - All",
+"label": ""
+},
+{
+"map": "player",
+"action": "ui_3d_display_nonToggledPanDown",
+"input": "s",
+"mode": "",
+"category": "On Foot - All",
+"label": ""
+},
+{
+"map": "player",
+"action": "ui_3d_display_nonToggledPanLeft",
+"input": "a",
+"mode": "",
+"category": "On Foot - All",
+"label": ""
+},
+{
+"map": "player",
+"action": "ui_3d_display_nonToggledPanRight",
+"input": "d",
+"mode": "",
+"category": "On Foot - All",
+"label": ""
+},
+{
+"map": "player",
+"action": "ui_3d_display_nonToggledYawUp",
+"input": "up",
+"mode": "",
+"category": "On Foot - All",
+"label": ""
+},
+{
+"map": "player",
+"action": "ui_3d_display_nonToggledYawDown",
+"input": "down",
+"mode": "",
+"category": "On Foot - All",
+"label": ""
+},
+{
+"map": "player",
+"action": "ui_3d_display_nonToggledPitchLeft",
+"input": "left",
+"mode": "",
+"category": "On Foot - All",
+"label": ""
+},
+{
+"map": "player",
+"action": "ui_3d_display_nonToggledPitchRight",
+"input": "right",
+"mode": "",
+"category": "On Foot - All",
+"label": ""
+},
+{
+"map": "player",
+"action": "ui_3d_display_pinMode",
+"input": "lctrl",
+"mode": "hold",
+"category": "On Foot - All",
+"label": ""
+},
+{
+"map": "player",
+"action": "v_starmap",
+"input": "f2",
+"mode": "press",
+"category": "On Foot - All",
+"label": "Map"
+},
+{
+"map": "player",
+"action": "force_respawn",
+"input": "backspace",
+"mode": "delayed_press_medium",
+"category": "On Foot - All",
+"label": "Force Re-spawn (E.V.A. / On Foot)"
+},
+{
+"map": "player",
+"action": "pc_conversation_option1",
+"input": "1",
+"mode": "all",
+"category": "On Foot - All",
+"label": ""
+},
+{
+"map": "player",
+"action": "pc_conversation_option2",
+"input": "2",
+"mode": "all",
+"category": "On Foot - All",
+"label": ""
+},
+{
+"map": "player",
+"action": "pc_conversation_option3",
+"input": "3",
+"mode": "all",
+"category": "On Foot - All",
+"label": ""
+},
+{
+"map": "player",
+"action": "pc_conversation_option4",
+"input": "4",
+"mode": "all",
+"category": "On Foot - All",
+"label": ""
+},
+{
+"map": "player",
+"action": "pc_conversation_option5",
+"input": "5",
+"mode": "all",
+"category": "On Foot - All",
+"label": ""
+},
+{
+"map": "prone",
+"action": "prone_rollleft",
+"input": "q",
+"mode": "double_tap",
+"category": "On Foot - All",
+"label": "Roll Left (while Prone)"
+},
+{
+"map": "prone",
+"action": "prone_rollright",
+"input": "e",
+"mode": "double_tap",
+"category": "On Foot - All",
+"label": "Roll Right (while Prone)"
+},
+{
+"map": "mapui",
+"action": "mapui_pan_left",
+"input": "a",
+"mode": "hold",
+"category": "mapui",
+"label": ""
+},
+{
+"map": "mapui",
+"action": "mapui_pan_right",
+"input": "d",
+"mode": "hold",
+"category": "mapui",
+"label": ""
+},
+{
+"map": "mapui",
+"action": "mapui_pan_forward",
+"input": "w",
+"mode": "hold",
+"category": "mapui",
+"label": ""
+},
+{
+"map": "mapui",
+"action": "mapui_pan_back",
+"input": "s",
+"mode": "hold",
+"category": "mapui",
+"label": ""
+},
+{
+"map": "mapui",
+"action": "mapui_pan_up",
+"input": "space",
+"mode": "",
+"category": "mapui",
+"label": ""
+},
+{
+"map": "mapui",
+"action": "mapui_pan_down",
+"input": "lctrl",
+"mode": "",
+"category": "mapui",
+"label": ""
+},
+{
+"map": "mapui",
+"action": "mapui_cycle_section_forward",
+"input": "e",
+"mode": "",
+"category": "mapui",
+"label": ""
+},
+{
+"map": "mapui",
+"action": "mapui_cycle_section_backward",
+"input": "q",
+"mode": "",
+"category": "mapui",
+"label": ""
+},
+{
+"map": "mapui",
+"action": "mapui_cycle_zone_forward",
+"input": "lshift+e",
+"mode": "",
+"category": "mapui",
+"label": ""
+},
+{
+"map": "mapui",
+"action": "mapui_cycle_zone_backward",
+"input": "lshift+q",
+"mode": "",
+"category": "mapui",
+"label": ""
+},
+{
+"map": "mapui",
+"action": "mapui_action_planroute",
+"input": "r",
+"mode": "",
+"category": "mapui",
+"label": ""
+},
+{
+"map": "mapui",
+"action": "mapui_action_clearroute",
+"input": "c",
+"mode": "",
+"category": "mapui",
+"label": ""
+},
+{
+"map": "mapui",
+"action": "mapui_action_togglepin",
+"input": "t",
+"mode": "",
+"category": "mapui",
+"label": ""
+},
+{
+"map": "mapui",
+"action": "mapui_action_mylocation",
+"input": "2",
+"mode": "",
+"category": "mapui",
+"label": ""
+},
+{
+"map": "mapui",
+"action": "mapui_action_toggle_view_entire_zone",
+"input": "z",
+"mode": "",
+"category": "mapui",
+"label": ""
+},
+{
+"map": "mapui",
+"action": "mapui_action_toggleQTActions",
+"input": "lshift",
+"mode": "hold",
+"category": "mapui",
+"label": ""
+},
+{
+"map": "mapui",
+"action": "mapui_action_goto_selection",
+"input": "3",
+"mode": "",
+"category": "mapui",
+"label": ""
+},
+{
+"map": "mapui",
+"action": "mapui_action_step_back",
+"input": "4",
+"mode": "",
+"category": "mapui",
+"label": ""
+},
+{
+"map": "mapui",
+"action": "mapui_action_goto_localmap",
+"input": "1",
+"mode": "",
+"category": "mapui",
+"label": ""
+},
+{
+"map": "hacking",
+"action": "hacking_minigame_debug_toggle_command_input",
+"input": "rshift",
+"mode": "double_tap",
+"category": "hacking",
+"label": ""
+},
+{
+"map": "hacking",
+"action": "hacking_minigame_abort",
+"input": "y",
+"mode": "press",
+"category": "hacking",
+"label": ""
+},
+{
+"map": "hacking",
+"action": "hacking_minigame_help_window_toggle",
+"input": "h",
+"mode": "press",
+"category": "hacking",
+"label": ""
+},
+{
+"map": "hacking",
+"action": "hacking_minigame_movement_up",
+"input": "w",
+"mode": "hold",
+"category": "hacking",
+"label": ""
+},
+{
+"map": "hacking",
+"action": "hacking_minigame_movement_down",
+"input": "s",
+"mode": "hold",
+"category": "hacking",
+"label": ""
+},
+{
+"map": "hacking",
+"action": "hacking_minigame_movement_left",
+"input": "a",
+"mode": "hold",
+"category": "hacking",
+"label": ""
+},
+{
+"map": "hacking",
+"action": "hacking_minigame_movement_right",
+"input": "d",
+"mode": "hold",
+"category": "hacking",
+"label": ""
+},
+{
+"map": "hacking",
+"action": "hacking_minigame_ability_inject",
+"input": "f",
+"mode": "press",
+"category": "hacking",
+"label": ""
+},
+{
+"map": "hacking",
+"action": "hacking_minigame_ability_ping",
+"input": "tab",
+"mode": "delayed_press",
+"category": "hacking",
+"label": ""
+},
+{
+"map": "hacking",
+"action": "hacking_minigame_ability_slowdown",
+"input": "q",
+"mode": "press",
+"category": "hacking",
+"label": ""
+},
+{
+"map": "hacking",
+"action": "hacking_minigame_ability_swap",
+"input": "r",
+"mode": "press",
+"category": "hacking",
+"label": ""
+},
+{
+"map": "hacking",
+"action": "hacking_minigame_ability_wraparound",
+"input": "e",
+"mode": "press",
+"category": "hacking",
+"label": ""
+},
+{
+"map": "hacking",
+"action": "hacking_minigame_cycle_input_mode",
+"input": "i",
+"mode": "press",
+"category": "hacking",
+"label": ""
+},
+{
+"map": "tractor_beam",
+"action": "tractor_beam_rotate",
+"input": "r",
+"mode": "hold",
+"category": "On Foot - All",
+"label": ""
+},
+{
+"map": "tractor_beam",
+"action": "tractor_beam_detach",
+"input": "b",
+"mode": "press",
+"category": "On Foot - All",
+"label": ""
+},
+{
+"map": "tractor_beam",
+"action": "tractor_beam_throw",
+"input": "mouse2",
+"mode": "all",
+"category": "On Foot - All",
+"label": ""
+},
+{
+"map": "tractor_beam",
+"action": "tractor_beam_reset_rotation",
+"input": "mouse3",
+"mode": "press",
+"category": "On Foot - All",
+"label": ""
+},
+{
+"map": "mining",
+"action": "weapon_change_mining_throttle",
+"input": "lalt+maxis_z",
+"mode": "press",
+"category": "mining",
+"label": ""
+},
+{
+"map": "incapacitated",
+"action": "incapacitatedRespawn",
+"input": "backspace",
+"mode": "delayed_hold_long",
+"category": "On Foot - All",
+"label": "Regen (while Incapacitated)"
+},
+{
+"map": "zero_gravity_eva",
+"action": "eva_roll_left",
+"input": "q",
+"mode": "hold",
+"category": "E.V.A - All",
+"label": "Roll Left"
+},
+{
+"map": "zero_gravity_eva",
+"action": "eva_roll_right",
+"input": "e",
+"mode": "hold",
+"category": "E.V.A - All",
+"label": "Roll Right"
+},
+{
+"map": "zero_gravity_eva",
+"action": "eva_strafe_up",
+"input": "space",
+"mode": "hold",
+"category": "E.V.A - All",
+"label": "Strafe Up"
+},
+{
+"map": "zero_gravity_eva",
+"action": "eva_strafe_down",
+"input": "lctrl",
+"mode": "hold",
+"category": "E.V.A - All",
+"label": "Strafe Down"
+},
+{
+"map": "zero_gravity_eva",
+"action": "eva_strafe_left",
+"input": "a",
+"mode": "hold",
+"category": "E.V.A - All",
+"label": "Strafe Left"
+},
+{
+"map": "zero_gravity_eva",
+"action": "eva_strafe_right",
+"input": "d",
+"mode": "hold",
+"category": "E.V.A - All",
+"label": "Strafe Right"
+},
+{
+"map": "zero_gravity_eva",
+"action": "eva_strafe_forward",
+"input": "w",
+"mode": "hold",
+"category": "E.V.A - All",
+"label": "Strafe Forward"
+},
+{
+"map": "zero_gravity_eva",
+"action": "eva_strafe_back",
+"input": "s",
+"mode": "hold",
+"category": "E.V.A - All",
+"label": "Strafe Backward"
+},
+{
+"map": "zero_gravity_eva",
+"action": "eva_brake",
+"input": "x",
+"mode": "hold",
+"category": "E.V.A - All",
+"label": "Brake"
+},
+{
+"map": "zero_gravity_eva",
+"action": "eva_boost",
+"input": "lshift",
+"mode": "hold",
+"category": "E.V.A - All",
+"label": "Boost"
+},
+{
+"map": "zero_gravity_eva",
+"action": "eva_toggle_headlook_mode",
+"input": "z",
+"mode": "hold",
+"category": "E.V.A - All",
+"label": "Freelook (Hold)"
+},
+{
+"map": "zero_gravity_traversal",
+"action": "zgt_launch",
+"input": "space",
+"mode": "hold",
+"category": "E.V.A. - Zero-G Traversal",
+"label": "Launch from Surface"
+},
+{
+"map": "zero_gravity_traversal",
+"action": "zgt_detach",
+"input": "y",
+"mode": "press",
+"category": "E.V.A. - Zero-G Traversal",
+"label": "Detach from Surface"
+},
+{
+"map": "zero_gravity_traversal",
+"action": "zgt_roll_left",
+"input": "q",
+"mode": "press",
+"category": "E.V.A. - Zero-G Traversal",
+"label": "Roll Left"
+},
+{
+"map": "zero_gravity_traversal",
+"action": "zgt_roll_right",
+"input": "e",
+"mode": "press",
+"category": "E.V.A. - Zero-G Traversal",
+"label": "Roll Right"
+},
+{
+"map": "vehicle_general",
+"action": "v_horn",
+"input": "space",
+"mode": "",
+"category": "Ground Vehicle - General",
+"label": "Horn"
+},
+{
+"map": "vehicle_general",
+"action": "v_view_cycle_fwd",
+"input": "f4",
+"mode": "tap",
+"category": "Ground Vehicle - General",
+"label": "Cycle camera view"
+},
+{
+"map": "vehicle_general",
+"action": "v_view_freelook_mode",
+"input": "z",
+"mode": "hold",
+"category": "Ground Vehicle - General",
+"label": "Freelook (Hold)"
+},
+{
+"map": "vehicle_general",
+"action": "v_toggle_cursor_input",
+"input": "f11",
+"mode": "tap",
+"category": "Ground Vehicle - General",
+"label": ""
+},
+{
+"map": "vehicle_general",
+"action": "v_view_yaw_absolute",
+"input": "HMD_Yaw",
+"mode": "",
+"category": "Ground Vehicle - General",
+"label": ""
+},
+{
+"map": "vehicle_general",
+"action": "v_view_pitch_absolute",
+"input": "HMD_Pitch",
+"mode": "",
+"category": "Ground Vehicle - General",
+"label": ""
+},
+{
+"map": "vehicle_general",
+"action": "v_view_roll_absolute",
+"input": "HMD_Roll",
+"mode": "",
+"category": "Ground Vehicle - General",
+"label": ""
+},
+{
+"map": "vehicle_general",
+"action": "mobiglas",
+"input": "f1",
+"mode": "press",
+"category": "Ground Vehicle - General",
+"label": "mobiGlas (Toggle)"
+},
+{
+"map": "vehicle_general",
+"action": "v_flightready",
+"input": "ralt+r",
+"mode": "press",
+"category": "Ground Vehicle - General",
+"label": "Flight / Systems Ready"
+},
+{
+"map": "vehicle_general",
+"action": "v_toggle_all_portlocks",
+"input": "ralt+K",
+"mode": "press",
+"category": "Ground Vehicle - General",
+"label": "Port Lock Toggle All"
+},
+{
+"map": "vehicle_general",
+"action": "v_starmap",
+"input": "f2",
+"mode": "press",
+"category": "Ground Vehicle - General",
+"label": "Map"
+},
+{
+"map": "vehicle_general",
+"action": "visor_wipe",
+"input": "lalt+x",
+"mode": "press",
+"category": "Ground Vehicle - General",
+"label": "Wipe Helmet Visor"
+},
+{
+"map": "vehicle_driver",
+"action": "v_move_forward",
+"input": "w",
+"mode": "",
+"category": "Ground Vehicle - Movement",
+"label": "Drive Forward"
+},
+{
+"map": "vehicle_driver",
+"action": "v_move_back",
+"input": "s",
+"mode": "",
+"category": "Ground Vehicle - Movement",
+"label": "Drive Backward"
+},
+{
+"map": "vehicle_driver",
+"action": "v_yaw_left",
+"input": "a",
+"mode": "",
+"category": "Ground Vehicle - Movement",
+"label": "Turn Left"
+},
+{
+"map": "vehicle_driver",
+"action": "v_yaw_right",
+"input": "d",
+"mode": "",
+"category": "Ground Vehicle - Movement",
+"label": "Turn Right"
+},
+{
+"map": "vehicle_driver",
+"action": "v_brake",
+"input": "x",
+"mode": "hold",
+"category": "Ground Vehicle - Movement",
+"label": "Brake"
+},
+{
+"map": "vehicle_driver",
+"action": "v_boost",
+"input": "lshift",
+"mode": "all",
+"category": "Ground Vehicle - Movement",
+"label": "Boost"
+},
+{
+"map": "vehicle_driver",
+"action": "v_lock_rotation",
+"input": "rshift",
+"mode": "smart_toggle",
+"category": "Ground Vehicle - Movement",
+"label": "Lock Pitch / Yaw Movement (Toggle / Hold)"
+},
+{
+"map": "vehicle_driver",
+"action": "v_mgv_switch_brake_on_idle",
+"input": "c",
+"mode": "press",
+"category": "Ground Vehicle - Movement",
+"label": "Toggle Auto Braking On Idle"
+},
+{
+"map": "debug",
+"action": "godmode",
+"input": "f9",
+"mode": "",
+"category": "debug",
+"label": ""
+},
+{
+"map": "debug",
+"action": "debug_pause",
+"input": "pause",
+"mode": "",
+"category": "debug",
+"label": ""
+},
+{
+"map": "debug",
+"action": "pause_and_fly",
+"input": "rctrl+p",
+"mode": "",
+"category": "debug",
+"label": ""
+},
+{
+"map": "debug",
+"action": "debug_pause_alt",
+"input": "rctrl+o",
+"mode": "",
+"category": "debug",
+"label": ""
+},
+{
+"map": "debug",
+"action": "debug_time_slower",
+"input": "rctrl+minus",
+"mode": "",
+"category": "debug",
+"label": ""
+},
+{
+"map": "debug",
+"action": "debug_time_faster",
+"input": "rctrl+equals",
+"mode": "",
+"category": "debug",
+"label": ""
+},
+{
+"map": "debug",
+"action": "teleport_to_camera",
+"input": "rctrl+t",
+"mode": "",
+"category": "debug",
+"label": ""
+},
+{
+"map": "debug",
+"action": "toggleaidebugdraw",
+"input": "f11",
+"mode": "",
+"category": "debug",
+"label": ""
+},
+{
+"map": "debug",
+"action": "ai_DebugCenterViewAgent",
+"input": "np_divide",
+"mode": "",
+"category": "debug",
+"label": ""
+},
+{
+"map": "debug",
+"action": "togglepdrawhelpers",
+"input": "f10",
+"mode": "",
+"category": "debug",
+"label": ""
+},
+{
+"map": "debug",
+"action": "mannequin_debugai",
+"input": "np_multiply",
+"mode": "",
+"category": "debug",
+"label": ""
+},
+{
+"map": "debug",
+"action": "pl_result_state_debug_target",
+"input": "np_period",
+"mode": "press",
+"category": "debug",
+"label": ""
+},
+{
+"map": "debug",
+"action": "mov_advance_all_sequences",
+"input": "end",
+"mode": "press",
+"category": "debug",
+"label": ""
+},
+{
+"map": "debug",
+"action": "mov_pause_resume_all_sequences",
+"input": "home",
+"mode": "press",
+"category": "debug",
+"label": ""
+},
+{
+"map": "IFCS_controls",
+"action": "v_IFCS_A",
+"input": "rctrl+a",
+"mode": "",
+"category": "IFCS_controls",
+"label": ""
+},
+{
+"map": "IFCS_controls",
+"action": "v_IFCS_B",
+"input": "rctrl+b",
+"mode": "",
+"category": "IFCS_controls",
+"label": ""
+},
+{
+"map": "IFCS_controls",
+"action": "v_IFCS_X",
+"input": "rctrl+x",
+"mode": "",
+"category": "IFCS_controls",
+"label": ""
+},
+{
+"map": "IFCS_controls",
+"action": "v_IFCS_Y",
+"input": "rctrl+y",
+"mode": "",
+"category": "IFCS_controls",
+"label": ""
+},
+{
+"map": "spectator",
+"action": "spectate_toggle_lock_target",
+"input": "1",
+"mode": "press",
+"category": "Electronic Access - Spectator",
+"label": "Spectator Camera Lock Target"
+},
+{
+"map": "spectator",
+"action": "spectate_toggle_hud",
+"input": "b",
+"mode": "press",
+"category": "Electronic Access - Spectator",
+"label": "Spectator Camera HUD (Toggle)"
+},
+{
+"map": "spectator",
+"action": "spectate_gen_nextcamera",
+"input": "n",
+"mode": "press",
+"category": "Electronic Access - Spectator",
+"label": ""
+},
+{
+"map": "spectator",
+"action": "spectate_gen_nextmode",
+"input": "f4",
+"mode": "press",
+"category": "Electronic Access - Spectator",
+"label": "Spectator Camera Mode (Next)"
+},
+{
+"map": "spectator",
+"action": "spectate_moveleft",
+"input": "a",
+"mode": "hold",
+"category": "Electronic Access - Spectator",
+"label": ""
+},
+{
+"map": "spectator",
+"action": "spectate_moveright",
+"input": "d",
+"mode": "hold",
+"category": "Electronic Access - Spectator",
+"label": ""
+},
+{
+"map": "spectator",
+"action": "spectate_moveforward",
+"input": "w",
+"mode": "hold",
+"category": "Electronic Access - Spectator",
+"label": ""
+},
+{
+"map": "spectator",
+"action": "spectate_moveback",
+"input": "s",
+"mode": "hold",
+"category": "Electronic Access - Spectator",
+"label": ""
+},
+{
+"map": "spectator",
+"action": "spectate_moveup",
+"input": "space",
+"mode": "hold",
+"category": "Electronic Access - Spectator",
+"label": ""
+},
+{
+"map": "spectator",
+"action": "spectate_movedown",
+"input": "lctrl",
+"mode": "hold",
+"category": "Electronic Access - Spectator",
+"label": ""
+},
+{
+"map": "spectator",
+"action": "spectate_freecam_sprint",
+"input": "lshift",
+"mode": "hold",
+"category": "Electronic Access - Spectator",
+"label": ""
+},
+{
+"map": "spectator",
+"action": "spectate_toggle_freecam",
+"input": "z",
+"mode": "press",
+"category": "Electronic Access - Spectator",
+"label": ""
+},
+{
+"map": "spectator",
+"action": "spectate_toggle_thirdperson",
+"input": "f4",
+"mode": "press",
+"category": "Electronic Access - Spectator",
+"label": ""
+},
+{
+"map": "spectator",
+"action": "spectate_roll_left",
+"input": "q",
+"mode": "hold",
+"category": "Electronic Access - Spectator",
+"label": ""
+},
+{
+"map": "spectator",
+"action": "spectate_roll_right",
+"input": "e",
+"mode": "hold",
+"category": "Electronic Access - Spectator",
+"label": ""
+},
+{
+"map": "spectator",
+"action": "spectate_free_look",
+"input": "z",
+"mode": "hold",
+"category": "Electronic Access - Spectator",
+"label": ""
+},
+{
+"map": "default",
+"action": "cam_toggle_cinematic",
+"input": "backspace",
+"mode": "tap",
+"category": "Social - General",
+"label": ""
+},
+{
+"map": "default",
+"action": "objectives",
+"input": "o",
+"mode": "",
+"category": "Social - General",
+"label": ""
+},
+{
+"map": "default",
+"action": "toggle_trackview",
+"input": "]",
+"mode": "press",
+"category": "Social - General",
+"label": ""
+},
+{
+"map": "default",
+"action": "respawn",
+"input": "f",
+"mode": "all",
+"category": "Social - General",
+"label": "Re-spawn"
+},
+{
+"map": "default",
+"action": "retry",
+"input": "x",
+"mode": "press",
+"category": "Social - General",
+"label": ""
+},
+{
+"map": "default",
+"action": "ready",
+"input": "x",
+"mode": "press",
+"category": "Social - General",
+"label": ""
+},
+{
+"map": "default",
+"action": "pl_exit",
+"input": "y",
+"mode": "",
+"category": "Social - General",
+"label": "Exit seat"
+},
+{
+"map": "default",
+"action": "flymode",
+"input": "f3",
+"mode": "",
+"category": "Social - General",
+"label": ""
+},
+{
+"map": "default",
+"action": "flymode_strafe_up",
+"input": "space",
+"mode": "",
+"category": "Social - General",
+"label": ""
+},
+{
+"map": "default",
+"action": "flymode_strafe_down",
+"input": "lctrl",
+"mode": "",
+"category": "Social - General",
+"label": ""
+},
+{
+"map": "default",
+"action": "flymode_roll_left",
+"input": "q",
+"mode": "",
+"category": "Social - General",
+"label": ""
+},
+{
+"map": "default",
+"action": "flymode_roll_right",
+"input": "e",
+"mode": "",
+"category": "Social - General",
+"label": ""
+},
+{
+"map": "default",
+"action": "ui_toggle_pause",
+"input": "escape",
+"mode": "",
+"category": "Social - General",
+"label": ""
+},
+{
+"map": "default",
+"action": "ui_click",
+"input": "enter",
+"mode": "",
+"category": "Social - General",
+"label": ""
+},
+{
+"map": "default",
+"action": "ui_back",
+"input": "escape",
+"mode": "",
+"category": "Social - General",
+"label": ""
+},
+{
+"map": "default",
+"action": "ui_up",
+"input": "up",
+"mode": "",
+"category": "Social - General",
+"label": ""
+},
+{
+"map": "default",
+"action": "ui_down",
+"input": "down",
+"mode": "",
+"category": "Social - General",
+"label": ""
+},
+{
+"map": "default",
+"action": "ui_left",
+"input": "left",
+"mode": "",
+"category": "Social - General",
+"label": ""
+},
+{
+"map": "default",
+"action": "ui_right",
+"input": "right",
+"mode": "",
+"category": "Social - General",
+"label": ""
+},
+{
+"map": "default",
+"action": "ui_select",
+"input": "enter",
+"mode": "",
+"category": "Social - General",
+"label": ""
+},
+{
+"map": "default",
+"action": "ui_radialmenu_pageleft",
+"input": "left",
+"mode": "",
+"category": "Social - General",
+"label": ""
+},
+{
+"map": "default",
+"action": "ui_radialmenu_pageright",
+"input": "right",
+"mode": "",
+"category": "Social - General",
+"label": ""
+},
+{
+"map": "default",
+"action": "ui_skip_video",
+"input": "space",
+"mode": "",
+"category": "Social - General",
+"label": ""
+},
+{
+"map": "default",
+"action": "ui_hide_hint",
+"input": "f",
+"mode": "press",
+"category": "Social - General",
+"label": ""
+},
+{
+"map": "default",
+"action": "ui_primaryTab_increment",
+"input": "e",
+"mode": "",
+"category": "Social - General",
+"label": ""
+},
+{
+"map": "default",
+"action": "ui_primaryTab_decrement",
+"input": "q",
+"mode": "",
+"category": "Social - General",
+"label": ""
+},
+{
+"map": "default",
+"action": "ui_focus_increment",
+"input": "tab",
+"mode": "",
+"category": "Social - General",
+"label": ""
+},
+{
+"map": "default",
+"action": "ui_focus_decrement",
+"input": "lshift+tab",
+"mode": "",
+"category": "Social - General",
+"label": ""
+},
+{
+"map": "default",
+"action": "flashui_return",
+"input": "enter",
+"mode": "",
+"category": "Social - General",
+"label": ""
+},
+{
+"map": "default",
+"action": "flashui_backspace",
+"input": "backspace",
+"mode": "",
+"category": "Social - General",
+"label": ""
+},
+{
+"map": "default",
+"action": "flashui_spacebar",
+"input": "space",
+"mode": "",
+"category": "Social - General",
+"label": ""
+},
+{
+"map": "default",
+"action": "flashui_tab",
+"input": "tab",
+"mode": "",
+"category": "Social - General",
+"label": ""
+},
+{
+"map": "default",
+"action": "flashui_up",
+"input": "up",
+"mode": "",
+"category": "Social - General",
+"label": ""
+},
+{
+"map": "default",
+"action": "flashui_down",
+"input": "down",
+"mode": "",
+"category": "Social - General",
+"label": ""
+},
+{
+"map": "default",
+"action": "flashui_left",
+"input": "left",
+"mode": "",
+"category": "Social - General",
+"label": ""
+},
+{
+"map": "default",
+"action": "flashui_right",
+"input": "right",
+"mode": "",
+"category": "Social - General",
+"label": ""
+},
+{
+"map": "default",
+"action": "notification_accept",
+"input": "lbracket",
+"mode": "press",
+"category": "Social - General",
+"label": "Notifications - Accept Prompt"
+},
+{
+"map": "default",
+"action": "notification_decline",
+"input": "rbracket",
+"mode": "press",
+"category": "Social - General",
+"label": "Notifications - Decline Prompt"
+},
+{
+"map": "default",
+"action": "toggle_contact",
+"input": "f11",
+"mode": "press",
+"category": "Social - General",
+"label": "CommLink App (Toggle)"
+},
+{
+"map": "default",
+"action": "toggle_chat",
+"input": "f12",
+"mode": "press",
+"category": "Social - General",
+"label": "Chat Window (Toggle)"
+},
+{
+"map": "default",
+"action": "cycle_chat_lobby",
+"input": "tab",
+"mode": "press",
+"category": "Social - General",
+"label": "Cycle Chat Lobby"
+},
+{
+"map": "default",
+"action": "focus_on_chat_textinput",
+"input": "enter",
+"mode": "press",
+"category": "Social - General",
+"label": "Chat Window Focus"
+},
+{
+"map": "default",
+"action": "ui_copy",
+"input": "lctrl+c",
+"mode": "press",
+"category": "Social - General",
+"label": ""
+},
+{
+"map": "default",
+"action": "ui_cut",
+"input": "lctrl+x",
+"mode": "press",
+"category": "Social - General",
+"label": ""
+},
+{
+"map": "default",
+"action": "ui_paste",
+"input": "lctrl+v",
+"mode": "press",
+"category": "Social - General",
+"label": ""
+},
+{
+"map": "ui_textfield",
+"action": "ui_textfield_enter",
+"input": "enter",
+"mode": "",
+"category": "ui_textfield",
+"label": ""
+},
+{
+"map": "ui_textfield",
+"action": "ui_textfield_backspace",
+"input": "backspace",
+"mode": "",
+"category": "ui_textfield",
+"label": ""
+},
+{
+"map": "ui_textfield",
+"action": "ui_textfield_arrow_up",
+"input": "up",
+"mode": "",
+"category": "ui_textfield",
+"label": ""
+},
+{
+"map": "ui_textfield",
+"action": "ui_textfield_arrow_down",
+"input": "down",
+"mode": "",
+"category": "ui_textfield",
+"label": ""
+},
+{
+"map": "ui_textfield",
+"action": "ui_textfield_arrow_left",
+"input": "left",
+"mode": "",
+"category": "ui_textfield",
+"label": ""
+},
+{
+"map": "ui_textfield",
+"action": "ui_textfield_arrow_right",
+"input": "right",
+"mode": "",
+"category": "ui_textfield",
+"label": ""
+},
+{
+"map": "ui_notification",
+"action": "ui_notification_accept",
+"input": "lbracket",
+"mode": "",
+"category": "Social - Invites",
+"label": "Accept Invite"
+},
+{
+"map": "ui_notification",
+"action": "ui_notification_decline",
+"input": "rbracket",
+"mode": "tap",
+"category": "Social - Invites",
+"label": "Reject Invite"
+},
+{
+"map": "ui_notification",
+"action": "ui_notification_ignore",
+"input": "rbracket",
+"mode": "delayed_hold",
+"category": "Social - Invites",
+"label": "Ignore Invite (hold)"
+},
+{
+"map": "player_emotes",
+"action": "emote_cs_forward",
+"input": "np_5",
+"mode": "press",
+"category": "Social - Emotes",
+"label": "Forward"
+},
+{
+"map": "player_emotes",
+"action": "emote_cs_left",
+"input": "np_1",
+"mode": "press",
+"category": "Social - Emotes",
+"label": "Left"
+},
+{
+"map": "player_emotes",
+"action": "emote_cs_right",
+"input": "np_3",
+"mode": "press",
+"category": "Social - Emotes",
+"label": "Right"
+},
+{
+"map": "player_emotes",
+"action": "emote_cs_stop",
+"input": "np_2",
+"mode": "press",
+"category": "Social - Emotes",
+"label": "Stop"
+},
+{
+"map": "player_emotes",
+"action": "emote_cs_yes",
+"input": "np_4",
+"mode": "press",
+"category": "Social - Emotes",
+"label": "Yes"
+},
+{
+"map": "player_emotes",
+"action": "emote_cs_no",
+"input": "np_6",
+"mode": "press",
+"category": "Social - Emotes",
+"label": "No"
+},
+{
+"map": "player_input_optical_tracking",
+"action": "hmd_toggle",
+"input": "np_divide",
+"mode": "press",
+"category": "VOIP, FOIP and Head Tracking",
+"label": "[Experimental] VR - Toggle On / Off"
+},
+{
+"map": "player_input_optical_tracking",
+"action": "hmd_recenter",
+"input": "np_5",
+"mode": "press",
+"category": "VOIP, FOIP and Head Tracking",
+"label": "[Experimental] VR - Recenter Device"
+},
+{
+"map": "player_input_optical_tracking",
+"action": "hmd_theater_mode_toggle",
+"input": "lalt+np_5",
+"mode": "press",
+"category": "VOIP, FOIP and Head Tracking",
+"label": "[Experimental] VR - Toggle Theater Mode"
+},
+{
+"map": "player_input_optical_tracking",
+"action": "headtrack_enabled",
+"input": "np_divide",
+"mode": "press",
+"category": "VOIP, FOIP and Head Tracking",
+"label": "Enable Head Tracking (Toggle)"
+},
+{
+"map": "player_input_optical_tracking",
+"action": "headtrack_recenter_device",
+"input": "np_5",
+"mode": "press",
+"category": "VOIP, FOIP and Head Tracking",
+"label": "Recenter Head Tracking Device (except TrackIR)"
+},
+{
+"map": "player_input_optical_tracking",
+"action": "foip_pushtotalk",
+"input": "np_add",
+"mode": "hold",
+"category": "VOIP, FOIP and Head Tracking",
+"label": "VOIP Push To Talk"
+},
+{
+"map": "player_input_optical_tracking",
+"action": "foip_pushtotalk_proximity",
+"input": "lalt+np_add",
+"mode": "hold",
+"category": "VOIP, FOIP and Head Tracking",
+"label": "VOIP Push To Talk (Proximity only)"
+},
+{
+"map": "player_input_optical_tracking",
+"action": "foip_viewownplayer",
+"input": "np_subtract",
+"mode": "delayed_hold",
+"category": "VOIP, FOIP and Head Tracking",
+"label": "FOIP Selfie Cam"
+},
+{
+"map": "player_input_optical_tracking",
+"action": "foip_recalibrate",
+"input": "np_multiply",
+"mode": "press",
+"category": "VOIP, FOIP and Head Tracking",
+"label": "FOIP Recalibrate"
+},
+{
+"map": "player_input_optical_tracking",
+"action": "foip_cyclechannel",
+"input": "np_period",
+"mode": "press",
+"category": "VOIP, FOIP and Head Tracking",
+"label": "Cycle through audio channels"
+},
+{
+"map": "player_choice",
+"action": "pc_interaction_mode",
+"input": "f",
+"mode": "",
+"category": "Quick Keys, Interactions, and Inner Thought",
+"label": "Interaction Mode"
+},
+{
+"map": "player_choice",
+"action": "pc_screen_focus_left",
+"input": "a",
+"mode": "press",
+"category": "Quick Keys, Interactions, and Inner Thought",
+"label": "MFD Left"
+},
+{
+"map": "player_choice",
+"action": "pc_screen_focus_right",
+"input": "d",
+"mode": "press",
+"category": "Quick Keys, Interactions, and Inner Thought",
+"label": "MFD Right"
+},
+{
+"map": "player_choice",
+"action": "pc_screen_focus_up",
+"input": "w",
+"mode": "press",
+"category": "Quick Keys, Interactions, and Inner Thought",
+"label": "MFD Up"
+},
+{
+"map": "player_choice",
+"action": "pc_screen_focus_down",
+"input": "s",
+"mode": "press",
+"category": "Quick Keys, Interactions, and Inner Thought",
+"label": "MFD Down"
+},
+{
+"map": "player_choice",
+"action": "pc_personal_thought",
+"input": "lalt+f",
+"mode": "press",
+"category": "Quick Keys, Interactions, and Inner Thought",
+"label": "Personal Inner Thought (PIT)"
+},
+{
+"map": "player_choice",
+"action": "pc_personal_back",
+"input": "np_0",
+"mode": "press",
+"category": "Quick Keys, Interactions, and Inner Thought",
+"label": "Exit"
+},
+{
+"map": "player_choice",
+"action": "pc_pit_inventory",
+"input": "i",
+"mode": "tap",
+"category": "Quick Keys, Interactions, and Inner Thought",
+"label": "Toggle Inventory (short press)"
+},
+{
+"map": "player_choice",
+"action": "pc_pit_looting",
+"input": "i",
+"mode": "delayed_press",
+"category": "Quick Keys, Interactions, and Inner Thought",
+"label": "Toggle Loot Screen (hold)"
+},
+{
+"map": "player_choice",
+"action": "pc_pit_looting_toggle_view",
+"input": "tab",
+"mode": "press",
+"category": "Quick Keys, Interactions, and Inner Thought",
+"label": "Toggle Looting View"
+},
+{
+"map": "player_choice",
+"action": "pc_pit_looting_toggle_weapon_attachments",
+"input": "q",
+"mode": "press",
+"category": "Quick Keys, Interactions, and Inner Thought",
+"label": "Looting - Toggle Weapon Attachments"
+},
+{
+"map": "player_choice",
+"action": "pc_pit_miningmode_actions",
+"input": "lalt+m",
+"mode": "press",
+"category": "Quick Keys, Interactions, and Inner Thought",
+"label": "Mining Mode Actions - PIT Category"
+},
+{
+"map": "player_choice",
+"action": "pc_qs_weapons_pit_primary",
+"input": "1",
+"mode": "all",
+"category": "Quick Keys, Interactions, and Inner Thought",
+"label": "Weapon Select Radial Menu"
+},
+{
+"map": "player_choice",
+"action": "pc_qs_weapons_pit_secondary",
+"input": "2",
+"mode": "all",
+"category": "Quick Keys, Interactions, and Inner Thought",
+"label": "Weapon Select Radial Menu"
+},
+{
+"map": "player_choice",
+"action": "pc_qs_weapons_pit_sidearm",
+"input": "3",
+"mode": "all",
+"category": "Quick Keys, Interactions, and Inner Thought",
+"label": "Weapon Select Radial Menu"
+},
+{
+"map": "player_choice",
+"action": "pc_qs_grenades",
+"input": "g",
+"mode": "all",
+"category": "Quick Keys, Interactions, and Inner Thought",
+"label": "Throwable Select Radial Menu"
+},
+{
+"map": "player_choice",
+"action": "pc_qs_consumables",
+"input": "4",
+"mode": "all",
+"category": "Quick Keys, Interactions, and Inner Thought",
+"label": "Consumable Select Radial Menu"
+},
+{
+"map": "flycam",
+"action": "flycam_movefwd",
+"input": "w",
+"mode": "",
+"category": "flycam",
+"label": ""
+},
+{
+"map": "flycam",
+"action": "flycam_moveback",
+"input": "s",
+"mode": "",
+"category": "flycam",
+"label": ""
+},
+{
+"map": "flycam",
+"action": "flycam_moveright",
+"input": "d",
+"mode": "",
+"category": "flycam",
+"label": ""
+},
+{
+"map": "flycam",
+"action": "flycam_moveleft",
+"input": "a",
+"mode": "",
+"category": "flycam",
+"label": ""
+},
+{
+"map": "flycam",
+"action": "flycam_moveup",
+"input": "q",
+"mode": "",
+"category": "flycam",
+"label": ""
+},
+{
+"map": "flycam",
+"action": "flycam_movedown",
+"input": "e",
+"mode": "",
+"category": "flycam",
+"label": ""
+},
+{
+"map": "flycam",
+"action": "flycam_speedup",
+"input": "up",
+"mode": "",
+"category": "flycam",
+"label": ""
+},
+{
+"map": "flycam",
+"action": "flycam_speeddown",
+"input": "down",
+"mode": "",
+"category": "flycam",
+"label": ""
+},
+{
+"map": "flycam",
+"action": "flycam_turbo",
+"input": "space",
+"mode": "",
+"category": "flycam",
+"label": ""
+},
+{
+"map": "flycam",
+"action": "flycam_setpoint",
+"input": "z",
+"mode": "",
+"category": "flycam",
+"label": ""
+},
+{
+"map": "flycam",
+"action": "flycam_play",
+"input": "x",
+"mode": "",
+"category": "flycam",
+"label": ""
+},
+{
+"map": "flycam",
+"action": "flycam_clear",
+"input": "c",
+"mode": "",
+"category": "flycam",
+"label": ""
+},
+{
+"map": "view_director_mode",
+"action": "view_enable_camview_mode",
+"input": "f4",
+"mode": "",
+"category": "Camera - Advanced Camera Controls",
+"label": "Advanced Camera Controls Modifier (Hold)"
+},
+{
+"map": "view_director_mode",
+"action": "view_switch_to_alternative",
+"input": "z",
+"mode": "",
+"category": "Camera - Advanced Camera Controls",
+"label": "Advanced Camera Controls Modifier (Hold)"
+},
+{
+"map": "view_director_mode",
+"action": "view_save_view_1",
+"input": "np_1",
+"mode": "delayed_press",
+"category": "Camera - Advanced Camera Controls",
+"label": "Save View 1"
+},
+{
+"map": "view_director_mode",
+"action": "view_save_view_2",
+"input": "np_2",
+"mode": "delayed_press",
+"category": "Camera - Advanced Camera Controls",
+"label": "Save View 2"
+},
+{
+"map": "view_director_mode",
+"action": "view_save_view_3",
+"input": "np_3",
+"mode": "delayed_press",
+"category": "Camera - Advanced Camera Controls",
+"label": "Save View 3"
+},
+{
+"map": "view_director_mode",
+"action": "view_save_view_4",
+"input": "np_4",
+"mode": "delayed_press",
+"category": "Camera - Advanced Camera Controls",
+"label": "Save View 4"
+},
+{
+"map": "view_director_mode",
+"action": "view_save_view_5",
+"input": "np_5",
+"mode": "delayed_press",
+"category": "Camera - Advanced Camera Controls",
+"label": "Save View 5"
+},
+{
+"map": "view_director_mode",
+"action": "view_save_view_6",
+"input": "np_6",
+"mode": "delayed_press",
+"category": "Camera - Advanced Camera Controls",
+"label": "Save View 6"
+},
+{
+"map": "view_director_mode",
+"action": "view_save_view_7",
+"input": "np_7",
+"mode": "delayed_press",
+"category": "Camera - Advanced Camera Controls",
+"label": "Save View 7"
+},
+{
+"map": "view_director_mode",
+"action": "view_save_view_8",
+"input": "np_8",
+"mode": "delayed_press",
+"category": "Camera - Advanced Camera Controls",
+"label": "Save View 8"
+},
+{
+"map": "view_director_mode",
+"action": "view_save_view_9",
+"input": "np_9",
+"mode": "delayed_press",
+"category": "Camera - Advanced Camera Controls",
+"label": "Save View 9"
+},
+{
+"map": "view_director_mode",
+"action": "view_load_view_1",
+"input": "np_1",
+"mode": "tap",
+"category": "Camera - Advanced Camera Controls",
+"label": "Load View 1"
+},
+{
+"map": "view_director_mode",
+"action": "view_load_view_2",
+"input": "np_2",
+"mode": "tap",
+"category": "Camera - Advanced Camera Controls",
+"label": "Load View 2"
+},
+{
+"map": "view_director_mode",
+"action": "view_load_view_3",
+"input": "np_3",
+"mode": "tap",
+"category": "Camera - Advanced Camera Controls",
+"label": "Load View 3"
+},
+{
+"map": "view_director_mode",
+"action": "view_load_view_4",
+"input": "np_4",
+"mode": "tap",
+"category": "Camera - Advanced Camera Controls",
+"label": "Load View 4"
+},
+{
+"map": "view_director_mode",
+"action": "view_load_view_5",
+"input": "np_5",
+"mode": "tap",
+"category": "Camera - Advanced Camera Controls",
+"label": "Load View 5"
+},
+{
+"map": "view_director_mode",
+"action": "view_load_view_6",
+"input": "np_6",
+"mode": "tap",
+"category": "Camera - Advanced Camera Controls",
+"label": "Load View 6"
+},
+{
+"map": "view_director_mode",
+"action": "view_load_view_7",
+"input": "np_7",
+"mode": "tap",
+"category": "Camera - Advanced Camera Controls",
+"label": "Load View 7"
+},
+{
+"map": "view_director_mode",
+"action": "view_load_view_8",
+"input": "np_8",
+"mode": "tap",
+"category": "Camera - Advanced Camera Controls",
+"label": "Load View 8"
+},
+{
+"map": "view_director_mode",
+"action": "view_load_view_9",
+"input": "np_9",
+"mode": "tap",
+"category": "Camera - Advanced Camera Controls",
+"label": "Load View 9"
+},
+{
+"map": "view_director_mode",
+"action": "view_reset_saved",
+"input": "np_0",
+"mode": "delayed_press",
+"category": "Camera - Advanced Camera Controls",
+"label": "Clear Saved View"
+},
+{
+"map": "view_director_mode",
+"action": "view_move_target_X_pos",
+"input": "right",
+"mode": "",
+"category": "Camera - Advanced Camera Controls",
+"label": "X Offset Positive"
+},
+{
+"map": "view_director_mode",
+"action": "view_move_target_X_neg",
+"input": "left",
+"mode": "",
+"category": "Camera - Advanced Camera Controls",
+"label": "X Offset Negative"
+},
+{
+"map": "view_director_mode",
+"action": "view_move_target_Y_pos",
+"input": "up",
+"mode": "",
+"category": "Camera - Advanced Camera Controls",
+"label": "Y Offset Positive / Spectator Freecam Focal Point Forward"
+},
+{
+"map": "view_director_mode",
+"action": "view_move_target_Y_neg",
+"input": "down",
+"mode": "",
+"category": "Camera - Advanced Camera Controls",
+"label": "Y Offset Negative / Spectator Freecam Focal Point Backward"
+},
+{
+"map": "view_director_mode",
+"action": "view_move_target_Z_pos",
+"input": "pgup",
+"mode": "",
+"category": "Camera - Advanced Camera Controls",
+"label": "Z Offset Positive"
+},
+{
+"map": "view_director_mode",
+"action": "view_move_target_Z_neg",
+"input": "pgdn",
+"mode": "",
+"category": "Camera - Advanced Camera Controls",
+"label": "Z Offset Negative"
+},
+{
+"map": "view_director_mode",
+"action": "view_fov_in",
+"input": "np_add",
+"mode": "",
+"category": "Camera - Advanced Camera Controls",
+"label": "Increase FoV"
+},
+{
+"map": "view_director_mode",
+"action": "view_fov_out",
+"input": "np_subtract",
+"mode": "",
+"category": "Camera - Advanced Camera Controls",
+"label": "Decrease FoV"
+},
+{
+"map": "view_director_mode",
+"action": "view_fstop_in",
+"input": "home",
+"mode": "",
+"category": "Camera - Advanced Camera Controls",
+"label": "Increase DoF"
+},
+{
+"map": "view_director_mode",
+"action": "view_fstop_out",
+"input": "end",
+"mode": "",
+"category": "Camera - Advanced Camera Controls",
+"label": "Decrease DoF"
+},
+{
+"map": "view_director_mode",
+"action": "view_restore_defaults",
+"input": "np_multiply",
+"mode": "",
+"category": "Camera - Advanced Camera Controls",
+"label": "Reset Current View"
+},
+{
+"map": "character_customizer",
+"action": "character_customizer_select",
+"input": "f",
+"mode": "",
+"category": "character_customizer",
+"label": ""
+},
+{
+"map": "character_customizer",
+"action": "character_customizer_enable_rotation",
+"input": "lshift",
+"mode": "hold",
+"category": "character_customizer",
+"label": ""
+},
+{
+"map": "character_customizer",
+"action": "character_customizer_library_scroll_up",
+"input": "up",
+"mode": "",
+"category": "character_customizer",
+"label": ""
+},
+{
+"map": "character_customizer",
+"action": "character_customizer_library_scroll_down",
+"input": "down",
+"mode": "",
+"category": "character_customizer",
+"label": ""
+},
+{
+"map": "character_customizer",
+"action": "character_customizer_edit_dna_pos",
+"input": "right",
+"mode": "",
+"category": "character_customizer",
+"label": ""
+},
+{
+"map": "character_customizer",
+"action": "character_customizer_edit_dna_neg",
+"input": "left",
+"mode": "",
+"category": "character_customizer",
+"label": ""
+},
+{
+"map": "character_customizer",
+"action": "character_customizer_yaw_left",
+"input": "left",
+"mode": "",
+"category": "character_customizer",
+"label": ""
+},
+{
+"map": "character_customizer",
+"action": "character_customizer_yaw_right",
+"input": "right",
+"mode": "",
+"category": "character_customizer",
+"label": ""
+},
+{
+"map": "character_customizer",
+"action": "character_customizer_pitch_up",
+"input": "up",
+"mode": "",
+"category": "character_customizer",
+"label": ""
+},
+{
+"map": "character_customizer",
+"action": "character_customizer_pitch_down",
+"input": "down",
+"mode": "",
+"category": "character_customizer",
+"label": ""
+},
+{
+"map": "character_customizer",
+"action": "character_customizer_step_up",
+"input": "e",
+"mode": "",
+"category": "character_customizer",
+"label": ""
+},
+{
+"map": "character_customizer",
+"action": "character_customizer_step_down",
+"input": "q",
+"mode": "",
+"category": "character_customizer",
+"label": ""
+},
+{
+"map": "character_customizer",
+"action": "character_customizer_feature_up",
+"input": "d",
+"mode": "",
+"category": "character_customizer",
+"label": ""
+},
+{
+"map": "character_customizer",
+"action": "character_customizer_feature_down",
+"input": "a",
+"mode": "",
+"category": "character_customizer",
+"label": ""
+},
+{
+"map": "character_customizer",
+"action": "character_customizer_dnamode_up",
+"input": "d",
+"mode": "",
+"category": "character_customizer",
+"label": ""
+},
+{
+"map": "character_customizer",
+"action": "character_customizer_dnamode_down",
+"input": "a",
+"mode": "",
+"category": "character_customizer",
+"label": ""
+},
+{
+"map": "character_customizer",
+"action": "character_customizer_next_material_region",
+"input": "f",
+"mode": "",
+"category": "character_customizer",
+"label": ""
+},
+{
+"map": "character_customizer",
+"action": "character_customizer_toggle_face_tracking",
+"input": "space",
+"mode": "",
+"category": "character_customizer",
+"label": ""
+},
+{
+"map": "RemoteRigidEntityController",
+"action": "remote_moveForward",
+"input": "w",
+"mode": "hold",
+"category": "RemoteRigidEntityController",
+"label": ""
+},
+{
+"map": "RemoteRigidEntityController",
+"action": "remote_moveBack",
+"input": "s",
+"mode": "hold",
+"category": "RemoteRigidEntityController",
+"label": ""
+},
+{
+"map": "RemoteRigidEntityController",
+"action": "remote_moveLeft",
+"input": "a",
+"mode": "hold",
+"category": "RemoteRigidEntityController",
+"label": ""
+},
+{
+"map": "RemoteRigidEntityController",
+"action": "remote_moveRight",
+"input": "d",
+"mode": "hold",
+"category": "RemoteRigidEntityController",
+"label": ""
+},
+{
+"map": "RemoteRigidEntityController",
+"action": "remote_moveUp",
+"input": "space",
+"mode": "hold",
+"category": "RemoteRigidEntityController",
+"label": ""
+},
+{
+"map": "RemoteRigidEntityController",
+"action": "remote_moveDown",
+"input": "lctrl",
+"mode": "hold",
+"category": "RemoteRigidEntityController",
+"label": ""
+},
+{
+"map": "RemoteRigidEntityController",
+"action": "remote_scaleUp",
+"input": "c",
+"mode": "hold",
+"category": "RemoteRigidEntityController",
+"label": ""
+},
+{
+"map": "RemoteRigidEntityController",
+"action": "remote_scaleDown",
+"input": "z",
+"mode": "hold",
+"category": "RemoteRigidEntityController",
+"label": ""
+},
+{
+"map": "RemoteRigidEntityController",
+"action": "remote_rollLeft",
+"input": "q",
+"mode": "hold",
+"category": "RemoteRigidEntityController",
+"label": ""
+},
+{
+"map": "RemoteRigidEntityController",
+"action": "remote_rollRight",
+"input": "e",
+"mode": "hold",
+"category": "RemoteRigidEntityController",
+"label": ""
+},
+{
+"map": "RemoteRigidEntityController",
+"action": "remote_switchControl",
+"input": "v",
+"mode": "tap",
+"category": "RemoteRigidEntityController",
+"label": ""
+},
+{
+"map": "RemoteRigidEntityController",
+"action": "remote_stopControl",
+"input": "y",
+"mode": "tap",
+"category": "RemoteRigidEntityController",
+"label": ""
+},
+{
+"map": "RemoteRigidEntityController",
+"action": "remote_switchTarget",
+"input": "b",
+"mode": "tap",
+"category": "RemoteRigidEntityController",
+"label": ""
+},
+{
+"map": "server_renderer",
+"action": "v_view_cycle_fwd",
+"input": "f4",
+"mode": "tap",
+"category": "server_renderer",
+"label": ""
+}
+]
+}

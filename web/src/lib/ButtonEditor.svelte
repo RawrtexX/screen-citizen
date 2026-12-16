@@ -1,18 +1,52 @@
 <script lang="ts">
-  import type { Button } from './types';
+  import type { Button, KeybindAction } from './types';
   import { t } from './i18n.svelte';
+  import { assignAction, searchActions } from './actions';
 
   let {
     button,
+    actions = [],
     onclose,
     ondelete,
     onmove,
-  }: { button: Button; onclose: () => void; ondelete: () => void; onmove: (delta: number) => void } = $props();
+  }: {
+    button: Button;
+    actions?: KeybindAction[];
+    onclose: () => void;
+    ondelete: () => void;
+    onmove: (delta: number) => void;
+  } = $props();
+
+  let query = $state('');
+  const hits = $derived(searchActions(actions, query, 10));
+  const current = $derived(button.action ? actions.find((a) => a.action === button.action) : undefined);
 </script>
 
 <div class="backdrop" role="presentation" onclick={onclose}>
   <div class="dialog" role="dialog" aria-label={t('editButton')} tabindex="-1" onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.key === 'Escape' && onclose()}>
     <h2>{t('editButton')}</h2>
+    <div class="action">
+      <span class="lbl">{t('gameAction')}</span>
+      {#if button.action}
+        <div class="cur">
+          <span>{current?.label || button.action}{#if current?.custom} <em>{t('customBinding')}</em>{/if}</span>
+          <button class="x" onclick={() => (button.action = undefined)} title={t('removeAction')}>✕</button>
+        </div>
+      {/if}
+      <input bind:value={query} placeholder={t('searchAction')} autocapitalize="off" spellcheck="false" />
+      {#if hits.length}
+        <ul>
+          {#each hits as a (a.action)}
+            <li>
+              <button onclick={() => { assignAction(button, a); query = ''; }}>
+                <span>{a.label}</span><small>{a.category}</small><kbd>{a.key}</kbd>
+              </button>
+            </li>
+          {/each}
+        </ul>
+      {/if}
+      <p class="hint">{t('gameActionHint')}</p>
+    </div>
     <label>{t('label')} <input bind:value={button.label} maxlength="40" /></label>
     <label>
       {t('key')}
@@ -123,5 +157,68 @@
     border-color: #ff5b5b;
     color: #ff8a80;
     margin-right: auto;
+  }
+  .action {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    position: relative;
+  }
+  .lbl {
+    font-size: 0.85rem;
+    opacity: 0.8;
+  }
+  .cur {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+  }
+  .cur em {
+    font-style: normal;
+    font-size: 0.75rem;
+    color: var(--accent);
+  }
+  .x {
+    padding: 2px 8px;
+  }
+  .action ul {
+    list-style: none;
+    margin: 0;
+    padding: 4px;
+    max-height: 14em;
+    overflow-y: auto;
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    background: var(--bg);
+  }
+  .action li button {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    text-align: left;
+    border: none;
+    gap: 0 8px;
+    padding: 6px 8px;
+  }
+  .action li button:hover {
+    background: color-mix(in srgb, var(--accent) 20%, transparent);
+  }
+  .action small {
+    opacity: 0.6;
+    font-size: 0.75rem;
+  }
+  .action kbd {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    align-self: center;
+    font-family: ui-monospace, monospace;
+    font-size: 0.8rem;
+    padding: 2px 6px;
+    border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
+    border-radius: 4px;
   }
 </style>
