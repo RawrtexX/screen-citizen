@@ -1,13 +1,14 @@
 # Branding
 
-- `logo.svg`: Logo für dunklen Hintergrund, `logo-light.svg` für hellen.
-- `app-icon.svg`: App-Symbol (Windows, Homescreen).
-- `src/render.mjs`: erzeugt Logo-PNGs und Werbegrafiken (GitHub-Vorschau 1280×640, Banner 1500×500,
-  Quadrat 1080×1080, Vorschaubild 1280×720, Hero 1920×1080, vier Funktionskarten) auf Deutsch und Englisch
-  aus Screenshots des Panels. Die Screenshots (systems, flight, tools, editor, keybinds, designer) stammen von
-  `docs/manual/capture.mjs`; `src/shoot-phones.mjs` nimmt die beiden Handy-Bilder (quer) auf.
+- `logo.svg`: logo for dark backgrounds, `logo-light.svg` for light ones.
+- `app-icon.svg`: app icon (Windows, home screen).
+- `src/render.mjs`: renders logo PNGs and promo images (GitHub preview 1280×640, banner 1500×500,
+  square 1080×1080, thumbnail 1280×720, hero 1920×1080, four feature cards) in English and German from
+  screenshots of the panel. The screenshots (systems, flight, tools, editor, keybinds, designer) come from
+  `docs/manual/capture.mjs`; `src/shoot-phones.mjs` captures the two phone images (landscape).
 
-Farben: Hintergrund `#000`, Marke Orange `#ff9a2e` (im Panel färbt sich das Logo je nach Hersteller), Text `#f5f5f7`. Schrift: Inter / SF Pro.
+Colours: background `#000`, brand orange `#ff9a2e` (in the panel the logo takes on the manufacturer's
+colour), text `#f5f5f7`. Font: Inter / SF Pro.
 
-Hinweis für Werbung: Screen Citizen ist ein inoffizielles Fan-Projekt und nicht mit Cloud Imperium Games
-verbunden. Star Citizen® ist eine Marke von Cloud Imperium Rights LLC. Keine Spiel-Logos oder -Grafiken verwenden.
+Note for promotion: Screen Citizen is an unofficial fan project and not affiliated with Cloud Imperium
+Games. Star Citizen® is a trademark of Cloud Imperium Rights LLC. Do not use game logos or artwork.

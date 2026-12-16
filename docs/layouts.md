@@ -1,58 +1,59 @@
-# Layout-Format
+# Layout format
 
-Am einfachsten gestaltet man die Oberfläche in der **Desktop-App**: **Oberfläche gestalten** öffnet
-den Baukasten (Funktionen aus dem Spiel auf ein 16:9-Raster ziehen, Beschriftung, Symbol und Farblinie
-einstellen). **Layout-Einstellungen** enthalten Name, Farben, Schiffe, Energieverteilung, Kopieren,
-Teilen und Löschen; unter **Eigene Presets** sichert man einen Stand und stellt ihn später wieder
-her. Erst **Speichern** schreibt die Datei; ungültige Tasten werden dabei mit Fehlermeldung abgelehnt.
-Auf Handy und Tablet wird nichts bearbeitet: Sie zeigen immer die Oberfläche des Layouts, das am PC
-gewählt ist.
+**English** · [Deutsch](layouts.de.md)
 
-Alles, was der Baukasten kann, steht auch in der JSON-Datei und lässt sich dort von Hand ändern.
-Die Oberfläche selbst steht im Feld `phone` (siehe unten). `pages` und `groups` liefern die
-Vorlage für Knöpfe und das Power-Modul; Layouts ohne `phone` bekommen daraus beim ersten Öffnen im
-Baukasten eine Oberfläche.
+The easiest way to build the panel is the **desktop app**: **Design the interface** opens the designer
+(drag game functions onto a 16:9 grid, set label, icon and colour line). **Layout settings** hold name,
+colours, ships, power distribution, copy, share and delete; **My presets** saves a state you can restore
+later. Only **Save** writes the file; invalid keys are rejected with an error message. Nothing is edited
+on phones and tablets: they always show the interface of the layout selected on the PC.
 
-Jede `.json`-Datei im Layout-Ordner ist ein Layout, meist eines pro Schiff. Der Dateiname
-(ohne `.json`) ist die ID. Änderungen wirken, sobald man in der Desktop-App das Layout neu wählt. Fehlerhafte Dateien werden dort rot mit Fehlermeldung angezeigt.
+Everything the designer can do is also in the JSON file and can be edited by hand. The interface itself
+lives in the `phone` field (see below). `pages` and `groups` provide the template for buttons and the
+power module; layouts without `phone` get an interface built from them the first time they are opened
+in the designer.
 
-Wo liegt der Ordner? In der Desktop-App unter **Gerät verbinden** steht der Pfad. Unter Windows meist
+Every `.json` file in the layout folder is one layout, usually one per ship. The file name (without
+`.json`) is the ID. Changes take effect as soon as you select the layout again in the desktop app. Broken
+files are shown in red with an error message.
+
+Where is the folder? The desktop app shows the path under **Connect device**. On Windows it is usually
 `%APPDATA%\Screen Citizen\config\layouts`.
 
 ```jsonc
 {
-  "name": "Drake Cutlass Black",          // Anzeigename im Auswahlmenü
+  "name": "Drake Cutlass Black",          // display name in the layout picker
   "description": "Optional",
-  "theme": {                              // optional, sonst Standardfarben
-    "mfd": "auto",                        // MFD-Farben: "auto" = nach erkanntem Schiff,
-                                          // oder fest: rsi, aegis, anvil, drake, origin, misc, crusader,
+  "theme": {                              // optional, otherwise default colours
+    "mfd": "auto",                        // MFD colours: "auto" = by detected ship,
+                                          // or fixed: rsi, aegis, anvil, drake, origin, misc, crusader,
                                           // argo, cnou, esperia, aopoa, banu, gatac, mirai, kruger, greycat;
-                                          // weglassen = die eigenen Farben darunter
-    "background": "#030609",              // eigene Farben (auch Rückfall, wenn "auto" kein Schiff kennt)
-    "surface": "#1f262e",                 // Knopf-Hintergrund
-    "accent": "#4aa8ff",                  // Leuchtfarbe: aktive Knöpfe, Balken, Markierungen
+                                          // omit = use your own colours below
+    "background": "#030609",              // own colours (also the fallback when "auto" knows no ship)
+    "surface": "#1f262e",                 // button background
+    "accent": "#4aa8ff",                  // highlight colour: active buttons, bars, markers
     "text": "#e7eff8",
-    "radius": 14,                         // Eckenradius in Pixeln
-    "font": "system-ui, sans-serif"       // leer/Standard = Systemschrift (SF Pro, Segoe UI, sonst Inter)
+    "radius": 14,                         // corner radius in pixels
+    "font": "system-ui, sans-serif"       // empty/default = system font (SF Pro, Segoe UI, else Inter)
   },
   "pages": [
     {
-      "id": "flight",                     // eindeutig im Layout
-      "title": "Flug",                    // Reiter oben
-      "columns": 4,                       // Spalten im Raster (1–12)
+      "id": "flight",                     // unique within the layout
+      "title": "Flight",                  // tab title
+      "columns": 4,                       // grid columns (1–12)
       "groups": [
         {
-          "title": "Start & Landung",     // optional
+          "title": "Takeoff & landing",   // optional
           "buttons": [
             {
-              "id": "landing_gear",       // eindeutig im Layout
-              "label": "Fahrwerk",
-              "key": "N",                 // Taste oder Kombination, z. B. "LAlt+N"
+              "id": "landing_gear",       // unique within the layout
+              "label": "Landing gear",
+              "key": "N",                 // key or combination, e.g. "LAlt+N"
               "mode": "tap",              // tap | hold | long
-              "holdMs": 1000,             // nur bei "long": Haltedauer
-              "toggle": true,             // Knopf leuchtet abwechselnd an/aus
-              "color": "#ff6b5b",         // eigene Akzentfarbe
-              "span": 2                   // Breite in Spalten
+              "holdMs": 1000,             // only for "long": hold duration
+              "toggle": true,             // button lights up on/off alternately
+              "color": "#ff6b5b",         // own accent colour
+              "span": 2                   // width in columns
             }
           ]
         }
@@ -62,22 +63,20 @@ Wo liegt der Ordner? In der Desktop-App unter **Gerät verbinden** steht der Pfa
 }
 ```
 
-Zusätzlich hat jeder Knopf `"rows"` (Höhe in Zeilen, Standard 1) und optional `"col"`/`"row"`
-(feste Position im Raster, ab 1). Ohne Position wird er automatisch einsortiert. Im Editor setzt
-man beides per Drag-and-drop: Knopf ziehen zum Verschieben (auf einen belegten Platz = tauschen),
-Ecke unten rechts ziehen zum Vergrößern, leere Zelle antippen für einen neuen Knopf.
+Each button also has `"rows"` (height in rows, default 1) and optionally `"col"`/`"row"` (fixed grid
+position, starting at 1). Without a position it is placed automatically.
 
-## Power-Modul (Energieverteilung)
+## Power module (power distribution)
 
-Eine Gruppe kann statt oder zusätzlich zu Knöpfen ein Power-Modul enthalten. Es zeigt die
-Segmente des Kraftwerks und je Komponente eine Säule mit **+** und **−**.
+A group can contain a power module instead of, or in addition to, buttons. It shows the power plant's
+segments and one column with **+** and **−** per component.
 
 ```jsonc
 {
-  "title": "Energieverteilung",
+  "title": "Power distribution",
   "power": {
-    "total": 12,                 // Segmente des Kraftwerks
-    "reset": "F8",               // optional: Taste „Verteilung zurücksetzen“
+    "total": 12,                 // power plant segments
+    "reset": "F8",               // optional: key for "reset distribution"
     "components": [
       { "id": "pw_weapons", "label": "", "icon": "weapons", "max": 6, "start": 3, "up": "F5", "down": "LAlt+F5" }
     ]
@@ -85,170 +84,167 @@ Segmente des Kraftwerks und je Komponente eine Säule mit **+** und **−**.
 }
 ```
 
-| Feld | Bedeutung |
+| Field | Meaning |
 |---|---|
 | `icon` | `weapons`, `shields`, `thrusters`, `quantum`, `coolers`, `lifesupport`, `radar`, `tractor`, `other` |
-| `label` | leer = Name passend zum Symbol in der eingestellten Sprache |
-| `max` | nutzbare Segmente dieser Komponente **mit deinem Fitting** |
-| `start` | Stand nach dem Einsteigen bzw. nach „Zurücksetzen“ |
-| `up` / `down` | Tasten für mehr/weniger Energie; ohne Taste ist der Knopf ausgegraut |
+| `label` | empty = name matching the icon in the selected language |
+| `max` | usable segments of this component **with your loadout** |
+| `start` | value after boarding or after "Reset" |
+| `up` / `down` | keys for more/less power; without a key the button is greyed out |
 
-Die IDs der Komponenten müssen im ganzen Layout eindeutig sein. Intern heißen die Knöpfe
-`<id>.up`, `<id>.down` und `<modul-id>.reset`.
+Component IDs must be unique across the whole layout. Internally the buttons are called `<id>.up`,
+`<id>.down` and `<module-id>.reset`.
 
-**Wichtig:** Das Spiel meldet die echte Verteilung nicht nach außen. Die Anzeige zählt mit,
-was im Panel gedrückt wurde, und begrenzt auf `max` und `total`. Ändert man die Verteilung
-anders (Maus im Spiel, Schaden), mit „Zurücksetzen“ wieder angleichen. Welche Tasten Star Citizen
-für die Energieverteilung kennt, steht im Spiel unter Optionen → Tastenbelegung; nicht belegte
-Aktionen dort eine Taste geben und dieselbe hier eintragen.
+**Important:** the game does not expose the real distribution. The display counts what was pressed on
+the panel and caps it at `max` and `total`. If you change the distribution another way (mouse in game,
+damage), use "Reset" to bring it back in line. Which keys Star Citizen offers for power distribution is
+listed in the game under Options → Keybindings; give unbound actions a key there and enter the same key
+here.
 
-## Schiffe und automatische Werte
+## Ships and automatic values
 
-Ein Layout kann Schiffen zugeordnet werden (im Editor unter „Schiffe“ oder in der Datei):
+A layout can be assigned to ships (in the designer under "Ships" or in the file):
 
 ```json
 "ships": ["MISC_Prospector", "DRAK_Cutlass_Black"]
 ```
 
-Setzt du dich im Spiel auf den Pilotensitz eines dieser Schiffe, wechselt das Panel
-automatisch zu diesem Layout. Lackierungen und Sondermodelle mit gleichem Namen zählen mit.
+When you board one of these ships in the game, the panel switches to this layout automatically.
+Paint variants and special editions with the same name count as well.
 
-Ein Power-Modul mit `"auto": true` übernimmt Gesamtsegmente und Maxima vom erkannten
-Schiff (oder, wenn keins erkannt ist, vom ersten Schiff in `ships`). Komponenten werden
-über ihre `id` oder ihr `icon` zugeordnet (`weapons`, `shields`, `thrusters`, `coolers`,
-`radar`, `lifesupport`, `tractor`, `mining`, `salvage`). Für Quantum liefern die Daten
-keinen Wert, der bleibt wie eingetragen. Im Editor kannst du die Werte eines Schiffs auch
-fest übernehmen („Werte von Schiff übernehmen“).
+A power module with `"auto": true` takes total segments and maximum values from the detected ship (or,
+if none is detected, from the first ship in `ships`). Components are matched by their `id` or `icon`
+(`weapons`, `shields`, `thrusters`, `coolers`, `radar`, `lifesupport`, `tractor`, `mining`, `salvage`).
+The data has no value for quantum, so that one stays as entered. In the designer you can also copy a
+ship's values in permanently ("Take values from ship").
 
-Die Werte stammen aus der [Star Citizen Wiki API](https://api.star-citizen.wiki) und gelten
-für das Standard-Fitting. Sie liegen dem Programm bei (`web/src/data/ships.json`), es braucht
-also kein Internet. Aktualisieren: `node scripts/update-ships.mjs`.
+The values come from the [Star Citizen Wiki API](https://api.star-citizen.wiki) and apply to the
+standard loadout. They are bundled with the program (`web/src/data/ships.json`), so no internet is
+needed. Update: `node scripts/update-ships.mjs`.
 
-### Erkennung über die Game.log
+### Detection via Game.log
 
-Der Server liest nur die Textdatei `Game.log`, die Star Citizen selbst schreibt (kein Zugriff
-auf den Spielspeicher, keine Änderung an Spieldateien).
+The server only reads the text file `Game.log` that Star Citizen writes itself (no access to game
+memory, no changes to game files).
 
-**Spielordner finden:** Beim ersten Start sucht Screen Citizen auf allen Laufwerken nach
-`StarCitizen\LIVE` (bzw. `PTU`, `EPTU`, `HOTFIX`, `TECH-PREVIEW`): zuerst an den üblichen Orten
-(`Program Files\Roberts Space Industries`, `RSI`, `Games` …), dann bis zu drei Ordnerebenen tief.
-Wird nichts gefunden, sucht es jede Minute erneut und der Willkommensdialog bittet um den Ordner.
-In den **Einstellungen** (Zahnrad) lässt sich der Ordner jederzeit eintragen (z. B. `D:\RSI`,
-`D:\Games\StarCitizen` oder direkt `…\LIVE`); der Pfad wird in `settings.json` gespeichert und
-gilt auch für den Tasten-Import. Feste Datei: `--game-log …`, abschalten: `--no-game-log`.
+**Finding the game folder:** on first start Screen Citizen searches all drives for `StarCitizen\LIVE`
+(or `PTU`, `EPTU`, `HOTFIX`, `TECH-PREVIEW`): first in the usual places (`Program Files\Roberts Space
+Industries`, `RSI`, `Games` …), then up to three folder levels deep. If nothing is found, it searches
+again every minute and the welcome dialog asks for the folder. The folder can be entered at any time in
+the **Settings** (gear icon), for example `D:\RSI`, `D:\Games\StarCitizen` or `…\LIVE` directly; the path
+is saved in `settings.json` and is also used for the keybinding import. Fixed file: `--game-log …`,
+turn off: `--no-game-log`.
 
-**Was erkannt wird** (Stand Spielversion 4.x): Einsteigen/Aussteigen über die Funkkanal-Meldungen
-(„You have joined channel '<Schiff> : <Besitzer>'“), Pilotensitz über Quantum-/Navigationszeilen,
-Tod, zerstörte Schiffe, Schutzzone, überwachter Raum, Gerichtsbarkeit, Aufträge und Ziele,
-Quantum-Ziel und Ankunft, Serverbeitritt. Das Panel zeigt das im Werkzeug „Spielgeschehen“ und
-nutzt es für den automatischen Layout-Wechsel.
+**What is detected** (game version 4.x): boarding and leaving a ship via the comms channel messages
+("You have joined channel '<ship> : <owner>'"), pilot seat via quantum/navigation lines, death,
+destroyed ships, armistice zone, monitored space, jurisdiction, contracts and objectives, quantum
+target and arrival, joining a server. The panel shows this in the "Game events" tool and uses it for the
+automatic layout switch. These log lines were taken from real game logs; the game may change them in
+future patches.
 
-### Automatischer Layout-Wechsel
+### Automatic layout switch
 
-Steigt man in ein Schiff, wechselt das Panel zum Layout, dessen `ships` das Schiff enthält. Hat das
-Schiff kein eigenes Layout, kehrt es zum Standard zurück. Beim Aussteigen bleibt das Layout; das
-Handy springt selbst zur Zu-Fuß-Seite (siehe `foot` unten). Abschaltbar in den Einstellungen.
+When you board a ship, the panel switches to the layout whose `ships` contains that ship. If the ship
+has no layout of its own, it returns to the default. When you leave the ship the layout stays; the phone
+jumps to the on-foot page by itself (see `foot` below). Can be turned off in the settings.
 
-## Sprache
+## Language
 
-Die Oberfläche gibt es auf Deutsch und Englisch. Beschriftungen in den Layouts sind eigene Texte
-und werden nicht übersetzt. Ein Layout kann `"lang": "de"` oder `"lang": "en"` tragen: dann zeigt
-das Panel es nur in dieser Sprache an. Layouts ohne `lang` erscheinen immer.
+The interface is available in English and German. Labels in layouts are your own text and are not
+translated. A layout can carry `"lang": "en"` or `"lang": "de"`: the panel then shows it only in that
+language. Layouts without `lang` always appear.
 
-## Aktionen und Tastenimport
+## Actions and keybinding import
 
-Ein Knopf kann statt nur einer Taste eine **Aktion aus dem Spiel** tragen, z. B.
-`"action": "v_toggle_landing_system"`. Beim Import der Tastenbelegung (Tastatur-Symbol im Panel,
-`POST /api/keybinds/import`) setzt Screen Citizen `key` und `mode` aller Knöpfe mit Aktion auf die
-Belegung aus der `actionmaps.xml` des Spielers. Fehlt eine eigene Belegung, gilt die
-Standardbelegung des Spiels. Aktionen, die nur auf Maus oder Joystick liegen, bleiben unverändert.
+Instead of just a key, a button can carry an **action from the game**, e.g.
+`"action": "v_toggle_landing_system"`. When importing keybindings (keyboard icon in the panel,
+`POST /api/keybinds/import`), Screen Citizen sets `key` and `mode` of all buttons with an action to the
+binding from the player's `actionmaps.xml`. If there is no own binding, the game's default binding
+applies. Actions that are only bound to mouse or joystick stay unchanged.
 
-Im Power-Modul heißen die Felder `upAction`/`downAction` pro Komponente und `resetAction`.
+In the power module the fields are `upAction`/`downAction` per component and `resetAction`.
 
-## Oberfläche für Handy und Tablet (`phone`)
+## Interface for phone and tablet (`phone`)
 
 ```jsonc
 "phone": {
-  "columns": 16,                // 8 bis 24; die Zeilen folgen aus dem Format 16:9
+  "columns": 16,                // 8 to 24; the rows follow from the 16:9 format
   "pages": [
-    { "id": "flug", "title": "Flug", "buttons": [
-      { "id": "ph-gear", "label": "Fahrwerk", "key": "N", "icon": "ic:landing-gear",
-        "color": "#36c6f4",     // optional: Farblinie oben am Knopf
+    { "id": "flight", "title": "Flight", "buttons": [
+      { "id": "ph-gear", "label": "Landing gear", "key": "N", "icon": "ic:landing-gear",
+        "color": "#36c6f4",     // optional: colour line at the top of the button
         "col": 1, "row": 1, "span": 3, "rows": 2 }
     ] }
   ]
 }
 ```
 
-Ein freies Raster ohne Gruppen: Jeder Knopf hat Platz (`col`/`row`) und Größe (`span`/`rows`) in
-Feldern. `icon` ist ein eigenes Symbol (`ic:<name>`) oder ein Emoji. Die Energieverteilung des
-Layouts erscheint am Handy automatisch nach der ersten Schiffsseite. Knopf-IDs müssen im ganzen Layout eindeutig
-sein. Wischen wechselt die Seite; im Querformat sieht man das ganze Raster auf einmal.
+A free grid without groups: every button has a position (`col`/`row`) and size (`span`/`rows`) in grid
+cells. `icon` is a built-in icon (`ic:<name>`) or an emoji. The layout's power distribution appears on the
+phone automatically after the first ship page. Button IDs must be unique across the whole layout. Swiping
+changes the page; in landscape you see the whole grid at once.
 
-**Zu Fuß und im Schiff:** Eine Seite mit `"foot": true` ist eine Zu-Fuß-Seite. Solche Seiten stehen
-am Handy immer vorn, danach kommen die Schiffsseiten, dahinter die Energie (Seite 1 zu Fuß, Seite 2
-im Schiff, Seite 3 Energie). Das Handy springt selbst zur Zu-Fuß-Seite, wenn man das Schiff
-verlässt, und zur ersten Schiffsseite, wenn man einsteigt. Hat ein Layout keine eigene Zu-Fuß-Seite,
-zeigt das Handy die Seiten des Layouts mit `"onFoot": true` (Vorlage „Zu Fuß“).
+**On foot and in the ship:** a page with `"foot": true` is an on-foot page. On the phone, on-foot pages
+always come first, then the ship pages, then power (page 1 on foot, page 2 in the ship, page 3 power).
+The phone jumps to the on-foot page by itself when you leave the ship and to the first ship page when you
+board. If a layout has no on-foot page of its own, the phone shows the pages of the layout with
+`"onFoot": true` (template "On foot").
 
-Zusatzfunktionen wie Handelsrouten, Mining, Schiffsdaten, Timer und Notizen gehören nicht mehr ins
-Layout, sondern stehen in der Desktop-App. Alte Layout-Dateien mit `widget`-Gruppen oder
-`phone`-Plätzen an einzelnen Knöpfen werden weiter gelesen; die Felder werden ignoriert und beim
-Speichern weggelassen.
+Extra tools such as trade routes, mining, ship data, timers and notes are no longer part of the layout;
+they live in the desktop app. Old layout files with `widget` groups or `phone` positions on individual
+buttons are still read; those fields are ignored and dropped on save.
 
-Die Preise für Handel und Mining lädt die Desktop-App direkt von der kostenlosen
-[UEX-API](https://uexcorp.space) (`api.uexcorp.uk`, ohne Konto). Das ist die einzige Verbindung
-ins Internet und nur aktiv, wenn man diese Werkzeuge öffnet.
+The desktop app loads trade and mining prices directly from the free [UEX API](https://uexcorp.space)
+(`api.uexcorp.uk`, no account). This is the only internet connection, and it is only active when you open
+these tools.
 
-## Makros (mehrere Tasten nacheinander)
+## Macros (several keys in a row)
 
-Ein Knopf kann nach seiner Taste weitere Schritte auslösen:
+A button can trigger further steps after its key:
 
 ```json
-{ "id": "depart", "label": "Startklar + Freigabe", "key": "RAlt+R", "action": "v_flightready",
-  "then": [{ "delayMs": 3000, "key": "LAlt+N", "action": "v_atc_request", "label": "Landeerlaubnis" }] }
+{ "id": "depart", "label": "Flight ready + clearance", "key": "RAlt+R", "action": "v_flightready",
+  "then": [{ "delayMs": 3000, "key": "LAlt+N", "action": "v_atc_request", "label": "Request landing" }] }
 ```
 
-`delayMs` ist die Pause vor dem Schritt (Standard 300), `holdMs` hält die Taste. Höchstens 20 Schritte
-und 30 Sekunden insgesamt. Ein Makro-Knopf kann nicht `hold` sein. Im Editor: Knopf antippen →
-„Danach weitere Tasten (Makro)“.
+`delayMs` is the pause before the step (default 300), `holdMs` holds the key. At most 20 steps and 30
+seconds in total. A macro button cannot be `hold`. In the designer: select a button → "Then press more
+keys (macro)".
 
-## Teilen und Vorlagen
+## Sharing and templates
 
-„Layout hinzufügen …“ in der Layout-Auswahl zeigt die Vorlagen, ein leeres Layout und das
-Einfügen eines Codes von Freunden (`SC1:…`) oder einer `.json`-Datei. Im Editor erzeugt
-„Teilen“ diesen Code bzw. die Datei. Ein Code enthält nur das Layout, keine Schlüssel.
+"Add layout" in the layout picker shows the templates, an empty layout, and pasting a code from friends
+(`SC1:…`) or a `.json` file. "Share" creates that code or file. A code contains only the layout, no keys.
 
-## Stream-Overlay (OBS)
+## Stream overlay (OBS)
 
-In den Einstellungen steht eine Adresse für eine OBS-Browserquelle. Sie zeigt das Spielgeschehen
-mit durchsichtigem Hintergrund und hat einen **eigenen Schlüssel, der nur zuschauen darf**: Er kann
-keine Tasten auslösen und keine Layouts ändern. „Neue Adresse“ macht die alte ungültig.
+The settings show an address for an OBS browser source. It shows the game events on a transparent
+background and has **its own key that can only watch**: it cannot trigger keys or change layouts. "New
+address" invalidates the old one.
 
-## Modi
+## Modes
 
-| `mode` | Verhalten |
+| `mode` | Behaviour |
 |---|---|
-| `tap` | Kurzer Tastendruck (Standard) |
-| `hold` | Taste bleibt gedrückt, solange der Finger auf dem Knopf liegt |
-| `long` | Taste wird für `holdMs` Millisekunden gehalten (z. B. Aussteigen) |
+| `tap` | Short key press (default) |
+| `hold` | Key stays pressed as long as the finger is on the button |
+| `long` | Key is held for `holdMs` milliseconds (e.g. exiting a seat) |
 
-## Tastennamen
+## Key names
 
-Buchstaben `A`–`Z`, Ziffern `0`–`9`, `F1`–`F12`, `Esc`, `Tab`, `Enter`, `Space`, `Backspace`,
+Letters `A`–`Z`, digits `0`–`9`, `F1`–`F12`, `Esc`, `Tab`, `Enter`, `Space`, `Backspace`,
 `LShift`/`RShift`, `LCtrl`/`RCtrl`, `LAlt`/`RAlt`, `Up`/`Down`/`Left`/`Right`, `Insert`, `Delete`,
-`Home`, `End`, `PageUp`, `PageDown`, Ziffernblock `Num0`–`Num9`, `NumPlus`, `NumMinus`,
-`NumMultiply`, `NumDivide`, `NumPeriod`, `NumEnter`, sowie `Minus`, `Equals`, `LBracket`,
-`RBracket`, `Semicolon`, `Apostrophe`, `Grave`, `Backslash`, `Comma`, `Period`, `Slash`.
-Die Schreibweisen aus Star Citizens Keybind-Dateien (`lalt`, `np_1`, …) gehen auch.
+`Home`, `End`, `PageUp`, `PageDown`, numpad `Num0`–`Num9`, `NumPlus`, `NumMinus`, `NumMultiply`,
+`NumDivide`, `NumPeriod`, `NumEnter`, and `Minus`, `Equals`, `LBracket`, `RBracket`, `Semicolon`,
+`Apostrophe`, `Grave`, `Backslash`, `Comma`, `Period`, `Slash`. The spellings from Star Citizen's
+keybind files (`lalt`, `np_1`, …) work too.
 
-Die Buchstaben meinen die **Position auf einer US-Tastatur** (Scancode), so wie Star Citizen sie
-intern benennt. Auf einer deutschen Tastatur liegen `Y` und `Z` also vertauscht. Ob Star Citizen
-das bei dir genauso sieht, gehört zu den ersten Tests: Am besten einen Knopf mit `Y` und einen mit
-`Z` ausprobieren.
+Letters mean the **position on a US keyboard** (scan code), the way Star Citizen names them internally.
+On a German keyboard `Y` and `Z` are therefore swapped. Whether Star Citizen sees it the same way on your
+setup is one of the first things to test: try one button with `Y` and one with `Z`.
 
-## Wichtig: Zustand im Spiel
+## Important: in-game state
 
-Star Citizen hat keine Schnittstelle, über die das Panel den echten Zustand (Fahrwerk draußen,
-Schilde an …) lesen kann. Toggle-Knöpfe zeigen nur, wie oft man sie gedrückt hat. Mit ⟲ setzt
-man die Anzeige zurück, wenn sie nicht mehr zum Spiel passt.
+Star Citizen has no interface through which the panel could read the real state (landing gear down,
+shields on …). Toggle buttons only show how often you pressed them. Use ⟲ to reset the display when it no
+longer matches the game.

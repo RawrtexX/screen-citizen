@@ -1,8 +1,9 @@
-# PDF-Anleitung
+# PDF manual
 
-1. Server mit Testdaten starten (`--log-only`), dann `node capture.mjs <url> <ausgabe>` nimmt die Bilder
-   und `boxes.json` (Lage der markierten Elemente) für Deutsch und Englisch auf.
-2. `node build.mjs <ausgabe> <pdf-ordner>` baut `Screen-Citizen-Anleitung.pdf` und `Screen-Citizen-Manual.pdf`.
+1. Start the server with test data (`--log-only`), then `node capture.mjs <url> <output>` captures the
+   images and `boxes.json` (positions of the highlighted elements) for English and German.
+2. `node build.mjs <output> <pdf-folder>` builds `Screen-Citizen-Manual.pdf` and
+   `Screen-Citizen-Anleitung.pdf`.
 
-Texte und Beschriftungen stehen in `text.mjs`. Eine Beschriftung ist `[ziel, text, richtung, abstand]`
-oder `[ziel, text, [x, y]]` mit fester Position im Bild. Benötigt `playwright-core` und Chromium.
+Texts and callouts are in `text.mjs`. A callout is `[target, text, direction, distance]` or
+`[target, text, [x, y]]` with a fixed position in the image. Requires `playwright-core` and Chromium.
