@@ -119,11 +119,6 @@ GPL-3.0-or-later, siehe [LICENSE](LICENSE).
 ## Windows-Warnung beim Installer
 
 Der Installer ist (noch) nicht digital signiert. Windows SmartScreen zeigt deshalb „Der Computer
-wurde durch Windows geschützt“: **Weitere Informationen → Trotzdem ausführen**. Kostenlose Wege zu
-einer Signatur:
-
-- **SignPath Foundation** (gewählt): kostenlose Code-Signatur für Open-Source-Projekte, braucht ein
-  öffentliches Repo. Anleitung: [docs/signpath.md](docs/signpath.md), Richtlinie:
-  [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md).
-- **Microsoft Store**: Registrierung für Einzelentwickler ist kostenlos; der Store signiert das
-  MSIX-Paket selbst. Anleitung: [docs/microsoft-store.md](docs/microsoft-store.md).
+wurde durch Windows geschützt“: **Weitere Informationen → Trotzdem ausführen**. Signierte Versionen sind über das kostenlose
+Programm der **SignPath Foundation** für Open-Source-Projekte geplant. Anleitung:
+[docs/signpath.md](docs/signpath.md), Richtlinie: [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md).
