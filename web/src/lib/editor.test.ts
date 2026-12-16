@@ -12,7 +12,7 @@ const layout: Layout = {
       id: 'p',
       title: 'P',
       columns: 4,
-      groups: [{ title: '', buttons: [{ id: 'knopf', label: 'A', key: 'N', mode: 'tap', holdMs: 1000, toggle: false, span: 1 }] }],
+      groups: [{ title: '', buttons: [{ id: 'knopf', label: 'A', key: 'N', mode: 'tap', holdMs: 1000, toggle: false, span: 1, rows: 1 }] }],
     },
   ],
 };

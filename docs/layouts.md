@@ -53,6 +53,51 @@ Wo liegt der Ordner? Im Panel auf ⧉ tippen, dort steht der Pfad. Unter Windows
 }
 ```
 
+Zusätzlich hat jeder Knopf `"rows"` (Höhe in Zeilen, Standard 1) und optional `"col"`/`"row"`
+(feste Position im Raster, ab 1). Ohne Position wird er automatisch einsortiert. Im Editor setzt
+man beides per Drag-and-drop: Knopf ziehen zum Verschieben (auf einen belegten Platz = tauschen),
+Ecke unten rechts ziehen zum Vergrößern, leere Zelle antippen für einen neuen Knopf.
+
+## Power-Modul (Energieverteilung)
+
+Eine Gruppe kann statt oder zusätzlich zu Knöpfen ein Power-Modul enthalten. Es zeigt die
+Segmente des Kraftwerks und je Komponente eine Säule mit **+** und **−**.
+
+```jsonc
+{
+  "title": "Energieverteilung",
+  "power": {
+    "total": 12,                 // Segmente des Kraftwerks
+    "reset": "F8",               // optional: Taste „Verteilung zurücksetzen“
+    "components": [
+      { "id": "pw_weapons", "label": "", "icon": "weapons", "max": 6, "start": 3, "up": "F5", "down": "LAlt+F5" }
+    ]
+  }
+}
+```
+
+| Feld | Bedeutung |
+|---|---|
+| `icon` | `weapons`, `shields`, `thrusters`, `quantum`, `coolers`, `lifesupport`, `radar`, `tractor`, `other` |
+| `label` | leer = Name passend zum Symbol in der eingestellten Sprache |
+| `max` | nutzbare Segmente dieser Komponente **mit deinem Fitting** |
+| `start` | Stand nach dem Einsteigen bzw. nach „Zurücksetzen“ |
+| `up` / `down` | Tasten für mehr/weniger Energie; ohne Taste ist der Knopf ausgegraut |
+
+Die IDs der Komponenten müssen im ganzen Layout eindeutig sein. Intern heißen die Knöpfe
+`<id>.up`, `<id>.down` und `<modul-id>.reset`.
+
+**Wichtig:** Das Spiel meldet die echte Verteilung nicht nach außen. Die Anzeige zählt mit,
+was im Panel gedrückt wurde, und begrenzt auf `max` und `total`. Ändert man die Verteilung
+anders (Maus im Spiel, Schaden), mit „Zurücksetzen“ wieder angleichen. Welche Tasten Star Citizen
+für die Energieverteilung kennt, steht im Spiel unter Optionen → Tastenbelegung; nicht belegte
+Aktionen dort eine Taste geben und dieselbe hier eintragen.
+
+## Sprache
+
+Die Oberfläche gibt es auf Deutsch und Englisch (⧉ → Sprache). Beschriftungen in den Layouts
+sind eigene Texte und werden nicht übersetzt.
+
 ## Modi
 
 | `mode` | Verhalten |

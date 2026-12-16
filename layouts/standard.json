@@ -18,18 +18,53 @@
         {
           "title": "Start & Landung",
           "buttons": [
-            { "id": "flight_ready", "label": "Flight Ready", "key": "R", "span": 2 },
-            { "id": "landing_gear", "label": "Fahrwerk", "key": "N", "toggle": true },
-            { "id": "request_landing", "label": "Landeerlaubnis", "key": "LAlt+N" }
+            {
+              "id": "flight_ready",
+              "label": "Flight Ready",
+              "key": "R",
+              "span": 2
+            },
+            {
+              "id": "landing_gear",
+              "label": "Fahrwerk",
+              "key": "N",
+              "toggle": true
+            },
+            {
+              "id": "request_landing",
+              "label": "Landeerlaubnis",
+              "key": "LAlt+N"
+            }
           ]
         },
         {
           "title": "Flugmodi",
           "buttons": [
-            { "id": "quantum_mode", "label": "Quantum", "key": "B", "toggle": true, "color": "#b18cff" },
-            { "id": "decoupled", "label": "Entkoppelt", "key": "C", "toggle": true },
-            { "id": "free_look", "label": "Freie Sicht (halten)", "key": "Z", "mode": "hold" },
-            { "id": "headlights", "label": "Licht", "key": "L", "toggle": true }
+            {
+              "id": "quantum_mode",
+              "label": "Quantum",
+              "key": "B",
+              "toggle": true,
+              "color": "#b18cff"
+            },
+            {
+              "id": "decoupled",
+              "label": "Entkoppelt",
+              "key": "C",
+              "toggle": true
+            },
+            {
+              "id": "free_look",
+              "label": "Freie Sicht (halten)",
+              "key": "Z",
+              "mode": "hold"
+            },
+            {
+              "id": "headlights",
+              "label": "Licht",
+              "key": "L",
+              "toggle": true
+            }
           ]
         }
       ]
@@ -40,19 +75,101 @@
       "columns": 3,
       "groups": [
         {
+          "title": "Energieverteilung",
+          "power": {
+            "total": 12,
+            "reset": "F8",
+            "components": [
+              {
+                "id": "pw_weapons",
+                "label": "",
+                "icon": "weapons",
+                "max": 6,
+                "start": 3,
+                "up": "F5"
+              },
+              {
+                "id": "pw_thrusters",
+                "label": "",
+                "icon": "thrusters",
+                "max": 6,
+                "start": 3,
+                "up": "F6"
+              },
+              {
+                "id": "pw_shields",
+                "label": "",
+                "icon": "shields",
+                "max": 6,
+                "start": 3,
+                "up": "F7"
+              },
+              {
+                "id": "pw_quantum",
+                "label": "",
+                "icon": "quantum",
+                "max": 4,
+                "start": 0
+              },
+              {
+                "id": "pw_coolers",
+                "label": "",
+                "icon": "coolers",
+                "max": 4,
+                "start": 2
+              }
+            ]
+          },
+          "buttons": []
+        },
+        {
           "title": "Energie",
           "buttons": [
-            { "id": "power", "label": "Energie", "key": "U", "toggle": true, "color": "#7cf29c" },
-            { "id": "engines", "label": "Triebwerke", "key": "I", "toggle": true },
-            { "id": "shields", "label": "Schilde", "key": "O", "toggle": true },
-            { "id": "weapons", "label": "Waffen", "key": "P", "toggle": true, "color": "#ff6b5b" }
+            {
+              "id": "power",
+              "label": "Energie",
+              "key": "U",
+              "toggle": true,
+              "color": "#7cf29c"
+            },
+            {
+              "id": "engines",
+              "label": "Triebwerke",
+              "key": "I",
+              "toggle": true
+            },
+            {
+              "id": "shields",
+              "label": "Schilde",
+              "key": "O",
+              "toggle": true
+            },
+            {
+              "id": "weapons",
+              "label": "Waffen",
+              "key": "P",
+              "toggle": true,
+              "color": "#ff6b5b"
+            }
           ]
         },
         {
           "title": "Sonstiges",
           "buttons": [
-            { "id": "scan_mode", "label": "Scan-Modus", "key": "V", "toggle": true },
-            { "id": "exit_seat", "label": "Aussteigen", "key": "Y", "mode": "long", "holdMs": 1500, "color": "#ffb347" }
+            {
+              "id": "scan_mode",
+              "label": "Scan-Modus",
+              "key": "V",
+              "toggle": true
+            },
+            {
+              "id": "exit_seat",
+              "label": "Aussteigen",
+              "key": "Y",
+              "mode": "long",
+              "holdMs": 1500,
+              "color": "#ffb347"
+            }
           ]
         }
       ]

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { TOKEN_KEY, type Api } from './api';
   import type { Info } from './types';
+  import { lang, setLang, t } from './i18n.svelte';
 
   let { api, info, onclose }: { api: Api; info: Info | null; onclose: () => void } = $props();
 
@@ -20,44 +21,45 @@
 </script>
 
 <div class="backdrop" role="presentation" onclick={onclose}>
-  <div class="dialog" role="dialog" aria-label="Gerät verbinden" tabindex="-1" onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.key === 'Escape' && onclose()}>
-    <h2>Tablet oder Handy verbinden</h2>
+  <div class="dialog" role="dialog" aria-label={t('connectTitle')} tabindex="-1" onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.key === 'Escape' && onclose()}>
+    <h2>{t('connectTitle')}</h2>
     {#if info?.lanUrl}
-      <p>Gerät ins selbe WLAN wie den PC bringen und den Code mit der Kamera scannen.</p>
-      <img src={api.qrUrl()} alt="QR-Code zum Verbinden" width="240" height="240" />
+      <p>{t('connectScan')}</p>
+      <img src={api.qrUrl()} alt={t('qrAlt')} width="240" height="240" />
       <code>{info.lanUrl.replace(/token=.*/, 'token=…')}</code>
       <div class="sec">
-        <strong>🔒 Verschlüsselt (TLS 1.3)</strong>
-        <p>
-          Beim ersten Öffnen warnt der Browser („Verbindung nicht privat“), weil das Zertifikat von
-          diesem PC selbst erstellt wurde. Das ist hier erwartet. Zur Kontrolle muss der
-          Fingerabdruck in den Zertifikatsdetails des Browsers genau so lauten:
-        </p>
+        <strong>{t('encrypted')}</strong>
+        <p>{t('certWarning')}</p>
         {#if info.tlsFingerprint}<code class="fp">{info.tlsFingerprint}</code>{/if}
       </div>
-      <p class="hint">Tipp: Im Browser „Zum Startbildschirm hinzufügen“ wählen, dann startet das Panel wie eine App.</p>
+      <p class="hint">{t('homescreenTip')}</p>
     {:else}
-      <p>Der Server läuft nur für diesen PC (Option <code>--localhost-only</code>).</p>
+      <p>{t('localOnly')}</p>
     {/if}
     {#if !secure}
-      <p class="warn">Diese Verbindung ist nicht verschlüsselt.</p>
+      <p class="warn">{t('notEncrypted')}</p>
     {/if}
 
     <div class="rotate">
       {#if !confirmRotate}
-        <button onclick={() => (confirmRotate = true)}>Neuen Zugangsschlüssel erzeugen</button>
+        <button onclick={() => (confirmRotate = true)}>{t('rotateToken')}</button>
       {:else}
-        <p>Alle anderen Geräte verlieren den Zugang und müssen den QR-Code neu scannen.</p>
-        <button class="danger" onclick={rotate}>Ja, neuen Schlüssel erzeugen</button>
-        <button onclick={() => (confirmRotate = false)}>Abbrechen</button>
+        <p>{t('rotateWarn')}</p>
+        <button class="danger" onclick={rotate}>{t('rotateConfirm')}</button>
+        <button onclick={() => (confirmRotate = false)}>{t('cancel')}</button>
       {/if}
       {#if rotateError}<p class="warn">{rotateError}</p>{/if}
     </div>
 
     {#if info}
-      <p class="hint">Layouts: <code class="inline">{info.layoutsDir}</code> · Eingabe: {info.backend} · v{info.version}</p>
+      <p class="hint">{t('layoutsFolder')}: <code class="inline">{info.layoutsDir}</code> · {t('input')}: {info.backend} · v{info.version}</p>
     {/if}
-    <button class="close" onclick={onclose}>Schließen</button>
+    <div class="lang">
+      {t('language')}:
+      <button class:sel={lang() === 'de'} onclick={() => setLang('de')}>Deutsch</button>
+      <button class:sel={lang() === 'en'} onclick={() => setLang('en')}>English</button>
+    </div>
+    <button class="close" onclick={onclose}>{t('close')}</button>
   </div>
 </div>
 
@@ -130,6 +132,13 @@
     border: 1px solid var(--accent);
     background: transparent;
     margin: 4px;
+  }
+  .lang {
+    font-size: 0.85rem;
+  }
+  .lang .sel {
+    background: var(--accent);
+    color: var(--bg);
   }
   .danger {
     border-color: #ff5b5b;

@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Button } from './types';
+  import { t } from './i18n.svelte';
 
   let {
     button,
@@ -35,7 +36,6 @@
   class:pressed
   class:active
   class:hold={button.mode !== 'tap'}
-  style:grid-column="span {button.span}"
   style:--btn-accent={button.color ?? 'var(--accent)'}
   onpointerdown={down}
   onpointerup={up}
@@ -44,7 +44,7 @@
   title={button.key}
 >
   <span class="label">{button.label}</span>
-  <span class="key">{button.key}{button.mode === 'hold' ? ' · halten' : ''}{button.mode === 'long' ? ' · lang' : ''}</span>
+  <span class="key">{button.key}{button.mode === 'hold' ? ` · ${t('hold')}` : ''}{button.mode === 'long' ? ` · ${t('long')}` : ''}</span>
 </button>
 
 <style>

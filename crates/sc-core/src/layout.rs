@@ -65,7 +65,53 @@ fn default_columns() -> u32 {
 pub struct Group {
     #[serde(default)]
     pub title: String,
+    #[serde(default)]
     pub buttons: Vec<Button>,
+    /// Optionales Power-Modul (Energieverteilung) in dieser Gruppe.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub power: Option<PowerModule>,
+}
+
+/// Energieverteilung: eine Säule pro Komponente mit + und −.
+///
+/// Star Citizen meldet den echten Stand nicht nach außen. Das Panel zählt deshalb mit, was
+/// gedrückt wurde, und begrenzt die Anzeige auf `total` und die Maxima aus dem Fitting.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct PowerModule {
+    #[serde(default = "default_power_id")]
+    pub id: String,
+    /// Segmente, die das Kraftwerk (Power Plant) liefert.
+    pub total: u32,
+    /// Taste, die im Spiel die Verteilung zurücksetzt.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reset: Option<KeyCombo>,
+    pub components: Vec<PowerComponent>,
+}
+
+fn default_power_id() -> String {
+    "power".into()
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct PowerComponent {
+    pub id: String,
+    pub label: String,
+    /// Symbol: weapons, shields, thrusters, quantum, coolers, lifesupport, radar, tractor, other.
+    #[serde(default)]
+    pub icon: String,
+    /// Höchstens nutzbare Segmente mit dem aktuellen Fitting.
+    pub max: u32,
+    /// Stand nach dem Einsteigen bzw. nach „Zurücksetzen“.
+    #[serde(default)]
+    pub start: u32,
+    /// Taste für „mehr Energie“.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub up: Option<KeyCombo>,
+    /// Taste für „weniger Energie“.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub down: Option<KeyCombo>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -89,6 +135,14 @@ pub struct Button {
     /// Breite im Raster (Anzahl Spalten).
     #[serde(default = "default_span")]
     pub span: u32,
+    /// Höhe im Raster (Anzahl Zeilen).
+    #[serde(default = "default_span")]
+    pub rows: u32,
+    /// Feste Position im Raster (Spalte/Zeile, ab 1). Ohne Angabe wird der Knopf automatisch platziert.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub col: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub row: Option<u32>,
 }
 
 fn default_hold_ms() -> u64 {
@@ -122,6 +176,8 @@ pub enum LayoutError {
     Columns(String),
     #[error("Layout hat keine Seiten")]
     NoPages,
+    #[error("Power-Modul {0}: {1}")]
+    Power(String, String),
 }
 
 impl Layout {
@@ -145,21 +201,91 @@ impl Layout {
             if !(1..=12).contains(&page.columns) {
                 return Err(LayoutError::Columns(page.id.clone()));
             }
-            for button in page.groups.iter().flat_map(|g| &g.buttons) {
-                if !buttons.insert(button.id.as_str()) {
-                    return Err(LayoutError::DuplicateButton(button.id.clone()));
+            for group in &page.groups {
+                for id in group.buttons.iter().map(|b| b.id.clone()).chain(group.power.iter().flat_map(power_ids)) {
+                    if !buttons.insert(id.clone()) {
+                        return Err(LayoutError::DuplicateButton(id));
+                    }
+                }
+                if let Some(power) = &group.power {
+                    power.validate()?;
                 }
             }
         }
         Ok(())
     }
 
-    pub fn button(&self, id: &str) -> Option<&Button> {
-        self.pages
-            .iter()
-            .flat_map(|p| &p.groups)
-            .flat_map(|g| &g.buttons)
-            .find(|b| b.id == id)
+    /// Knopf mit dieser ID. Die + / − / Zurücksetzen-Knöpfe eines Power-Moduls haben
+    /// die IDs `<komponente>.up`, `<komponente>.down` und `<modul>.reset`.
+    pub fn button(&self, id: &str) -> Option<Button> {
+        let groups = self.pages.iter().flat_map(|p| &p.groups);
+        for group in groups {
+            if let Some(b) = group.buttons.iter().find(|b| b.id == id) {
+                return Some(b.clone());
+            }
+            if let Some(power) = &group.power {
+                if let Some(b) = power.button(id) {
+                    return Some(b);
+                }
+            }
+        }
+        None
+    }
+}
+
+fn power_ids(power: &PowerModule) -> Vec<String> {
+    let mut ids = vec![format!("{}.reset", power.id)];
+    for c in &power.components {
+        ids.push(format!("{}.up", c.id));
+        ids.push(format!("{}.down", c.id));
+    }
+    ids
+}
+
+impl PowerModule {
+    fn validate(&self) -> Result<(), LayoutError> {
+        let err = |msg: String| Err(LayoutError::Power(self.id.clone(), msg));
+        if !(1..=64).contains(&self.total) {
+            return err("total muss zwischen 1 und 64 liegen".into());
+        }
+        if self.components.is_empty() || self.components.len() > 12 {
+            return err("1 bis 12 Komponenten erlaubt".into());
+        }
+        for c in &self.components {
+            if !(1..=32).contains(&c.max) {
+                return err(format!("{}: max muss zwischen 1 und 32 liegen", c.id));
+            }
+            if c.start > c.max {
+                return err(format!("{}: start ist größer als max", c.id));
+            }
+        }
+        Ok(())
+    }
+
+    fn button(&self, id: &str) -> Option<Button> {
+        let synth = |key: &KeyCombo| Button {
+            id: id.to_string(),
+            label: id.to_string(),
+            key: key.clone(),
+            mode: PressMode::Tap,
+            hold_ms: default_hold_ms(),
+            toggle: false,
+            color: None,
+            span: 1,
+            rows: 1,
+            col: None,
+            row: None,
+        };
+        if id == format!("{}.reset", self.id) {
+            return self.reset.as_ref().map(synth);
+        }
+        let (comp, dir) = id.rsplit_once('.')?;
+        let c = self.components.iter().find(|c| c.id == comp)?;
+        match dir {
+            "up" => c.up.as_ref().map(synth),
+            "down" => c.down.as_ref().map(synth),
+            _ => None,
+        }
     }
 }
 
@@ -199,6 +325,34 @@ mod tests {
     fn rejects_bad_key() {
         let json = MINIMAL.replace("\"key\": \"N\"", "\"key\": \"Hyper+N\"");
         assert!(matches!(Layout::from_json("t", &json), Err(LayoutError::Json(_))));
+    }
+
+    const POWER: &str = r#"{
+        "name": "Power",
+        "pages": [{ "id": "p", "title": "P", "groups": [{
+            "power": { "total": 11, "reset": "F8", "components": [
+                { "id": "weapons", "label": "Waffen", "icon": "weapons", "max": 6, "start": 3, "up": "F5", "down": "LAlt+F5" },
+                { "id": "shields", "label": "Schilde", "max": 5, "up": "F7" }
+            ]}
+        }]}]
+    }"#;
+
+    #[test]
+    fn power_module_buttons() {
+        let l = Layout::from_json("p", POWER).unwrap();
+        assert_eq!(l.button("weapons.up").unwrap().key.to_string(), "F5");
+        assert_eq!(l.button("weapons.down").unwrap().key.to_string(), "LAlt+F5");
+        assert!(l.button("shields.down").is_none(), "ohne Taste kein Knopf");
+        assert_eq!(l.button("power.reset").unwrap().key.to_string(), "F8");
+        assert!(l.button("weapons.sideways").is_none());
+    }
+
+    #[test]
+    fn power_module_validation() {
+        assert!(Layout::from_json("p", &POWER.replace("\"start\": 3", "\"start\": 9")).is_err());
+        assert!(Layout::from_json("p", &POWER.replace("\"total\": 11", "\"total\": 0")).is_err());
+        let clash = POWER.replace("\"id\": \"shields\"", "\"id\": \"weapons\"");
+        assert!(matches!(Layout::from_json("p", &clash), Err(LayoutError::DuplicateButton(_))));
     }
 
     #[test]

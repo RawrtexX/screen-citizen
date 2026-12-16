@@ -20,11 +20,32 @@ export interface Button {
   toggle: boolean;
   color?: string;
   span: number;
+  rows: number;
+  col?: number;
+  row?: number;
+}
+
+export interface PowerComponent {
+  id: string;
+  label: string;
+  icon: string;
+  max: number;
+  start: number;
+  up?: string;
+  down?: string;
+}
+
+export interface PowerModule {
+  id: string;
+  total: number;
+  reset?: string;
+  components: PowerComponent[];
 }
 
 export interface Group {
   title: string;
   buttons: Button[];
+  power?: PowerModule;
 }
 
 export interface Page {
