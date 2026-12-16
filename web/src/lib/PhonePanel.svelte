@@ -3,6 +3,7 @@
   import PowerPanel from './PowerPanel.svelte';
   import Icon from './Icon.svelte';
   import { t } from './i18n.svelte';
+  import { tr } from './labels';
   import { fontFor, phoneRows, phoneSlides, portraitCells } from './phone';
   import type { Button, PhoneLayout, PowerModule } from './types';
 
@@ -54,34 +55,48 @@
   const fit = $derived(landscape || w >= h);
   const portrait = $derived(page && !fit ? portraitCells(page.buttons, phone.columns) : null);
   const cols = $derived(fit ? phone.columns : (portrait?.cols ?? phone.columns));
-  /**
-   * Feldgröße. Querformat: das Raster füllt den ganzen Bildschirm; die Felder dürfen dafür bis zu
-   * 25 % in die Länge oder Breite wachsen (Tablets im Format 4:3 oder 16:10), danach bleiben seitlich
-   * oder oben und unten Ränder. Hochformat: Spaltenbreite wie zuvor, die Höhe füllt den Bildschirm
-   * (bis zu 1,8 mal so hoch wie breit); was nicht passt, wird gescrollt.
-   */
-  const cells = $derived.by(() => {
-    if (w <= 12 || h <= 12) return { w: 0, h: 0 };
-    const byW = (w - 12 - GAP * (cols - 1)) / cols;
-    if (!fit) {
-      const cw = Math.max(24, Math.floor(Math.min(byW, 110)));
-      const used = Math.max(1, ...(portrait?.cells.map((c) => c.row + c.rows - 1) ?? [1]));
-      const fill = (h - 12 - GAP * (used - 1)) / used;
-      return { w: cw, h: Math.floor(Math.max(cw, Math.min(fill, cw * 1.8))) };
-    }
-    const byH = (h - 12 - GAP * (rows - 1)) / rows;
-    const base = Math.min(byW, byH);
-    return { w: Math.max(12, Math.floor(Math.min(byW, base * 1.25))), h: Math.max(12, Math.floor(Math.min(byH, base * 1.25))) };
-  });
-  const cell = $derived(cells.w);
-  const sizeW = (n: number) => n * cells.w + (n - 1) * GAP;
-  const sizeH = (n: number) => n * cells.h + (n - 1) * GAP;
-
   function placeOf(i: number) {
     const b = page!.buttons[i];
     const c = fit ? { col: b.col ?? 1, row: b.row ?? 1, span: b.span, rows: b.rows } : portrait!.cells[i];
     return c;
   }
+
+  /**
+   * Der belegte Bereich der Seite: Leere Ränder um die Knöpfe werden abgeschnitten, damit die
+   * Oberfläche den Bildschirm füllt (auch wenn am PC nur ein Teil des Rasters belegt wurde).
+   */
+  const box = $derived.by(() => {
+    const list = page ? page.buttons.map((_, i) => placeOf(i)) : [];
+    if (!list.length) return { c0: 1, r0: 1, nc: cols, nr: fit ? rows : 1 };
+    const c0 = Math.min(...list.map((c) => c.col));
+    const r0 = Math.min(...list.map((c) => c.row));
+    return {
+      c0,
+      r0,
+      nc: Math.max(...list.map((c) => c.col + c.span - 1)) - c0 + 1,
+      nr: Math.max(...list.map((c) => c.row + c.rows - 1)) - r0 + 1,
+    };
+  });
+
+  /**
+   * Feldgröße: Der belegte Bereich füllt die Fläche. Die Felder dürfen dafür bis zu 1,5-mal so hoch
+   * wie breit (oder umgekehrt) werden; danach bleiben seitlich oder oben und unten Ränder.
+   * Hochformat: Breite nach Spalten, Höhe füllt den Bildschirm (bis 1,8-fach), sonst wird gescrollt.
+   */
+  const cells = $derived.by(() => {
+    if (w <= 12 || h <= 12) return { w: 0, h: 0 };
+    const byW = (w - 12 - GAP * (box.nc - 1)) / box.nc;
+    const byH = (h - 12 - GAP * (box.nr - 1)) / box.nr;
+    if (!fit) {
+      const cw = Math.max(24, Math.floor(Math.min(byW, 240)));
+      return { w: cw, h: Math.floor(Math.max(cw, Math.min(byH, cw * 1.8))) };
+    }
+    const base = Math.min(byW, byH);
+    return { w: Math.max(12, Math.floor(Math.min(byW, base * 1.5))), h: Math.max(12, Math.floor(Math.min(byH, base * 1.5))) };
+  });
+  const cell = $derived(cells.w);
+  const sizeW = (n: number) => n * cells.w + (n - 1) * GAP;
+  const sizeH = (n: number) => n * cells.h + (n - 1) * GAP;
 
   // Wischen zum Seitenwechsel. Knöpfe lassen waagerechte Bewegungen durch (touch-action: pan-y).
   let touch: { x: number; y: number; t: number; skip: boolean } | null = null;
@@ -91,7 +106,7 @@
     if (to < 0 || to >= slides.length) return;
     dir = delta;
     index = to;
-    ontitle?.(slides[to].title);
+    ontitle?.(tr(slides[to].title));
   }
   function tstart(e: TouchEvent) {
     const t = e.touches[0];
@@ -126,13 +141,13 @@
       <div
         class="grid"
         style:--dir={dir}
-        style:grid-template-columns="repeat({cols}, {cell}px)"
+        style:grid-template-columns="repeat({box.nc}, {cells.w}px)"
         style:grid-auto-rows="{cells.h}px"
         style:gap="{GAP}px"
       >
         {#each page.buttons as b, i (b.id)}
           {@const c = placeOf(i)}
-          <div class="cell" style="grid-column:{c.col} / span {c.span};grid-row:{c.row} / span {c.rows}">
+          <div class="cell" style="grid-column:{c.col - box.c0 + 1} / span {c.span};grid-row:{c.row - box.r0 + 1} / span {c.rows}">
             <PanelButton
               button={b}
               fs={fontFor(sizeW(c.span), sizeH(c.rows))}
@@ -151,7 +166,7 @@
     <div class="dots" role="tablist">
       {#if slides.length > 1}
         {#each slides as p, i (p.id)}
-          <button role="tab" aria-selected={i === index} aria-label={p.title} title={p.title} class:on={i === index} onclick={() => go(i - index)}></button>
+          <button role="tab" aria-selected={i === index} aria-label={tr(p.title)} title={tr(p.title)} class:on={i === index} onclick={() => go(i - index)}></button>
         {/each}
       {/if}
     </div>

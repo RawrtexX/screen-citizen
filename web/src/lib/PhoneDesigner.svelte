@@ -8,6 +8,7 @@
   import Lazy from './Lazy.svelte';
   import { lazy } from './lazy';
   import { t } from './i18n.svelte';
+  import { tr } from './labels';
   import { assignAction, searchActions } from './actions';
   import { fits, moveTo, placeAll, resize, rowsUsed } from './grid';
   import { PHONE_MAX_PAGES, defaultSize, fontFor, phoneButton, phoneRows, rescale } from './phone';
@@ -117,7 +118,7 @@
       p.groups
         .filter((g) => g.buttons.length)
         .map((g) => ({
-          title: `${p.title}${g.title ? ' › ' + g.title : ''}`,
+          title: `${tr(p.title)}${g.title ? ' › ' + tr(g.title) : ''}`,
           items: g.buttons.map<Item>((src) => ({
             label: src.label,
             sub: src.key,
@@ -343,7 +344,7 @@
     <div class="pages" role="tablist" aria-label={t('page')}>
       {#if !hasFoot && footName && !layout.onFoot}<span class="auto" title={t('pdFootFallbackHint', { name: footName })}>{t('pdFootTag')} · {t('pdFootAuto')}</span>{/if}
       {#each ph.pages as p, i (p.id)}
-        <button role="tab" aria-selected={p === page} class:cur={p === page} onclick={() => ((pageIdx = i), (selected = null))}>{#if p.foot}<small class="foot">{t('pdFootTag')}</small> {/if}{p.title}</button>
+        <button role="tab" aria-selected={p === page} class:cur={p === page} onclick={() => ((pageIdx = i), (selected = null))}>{#if p.foot}<small class="foot">{t('pdFootTag')}</small> {/if}{tr(p.title)}</button>
         {#if i === firstShip && hasPower}<span class="auto" title={t('pdPowerPage')}>⚡ {t('power')}</span>{/if}
       {/each}
       <button onclick={addPage} disabled={ph.pages.length >= PHONE_MAX_PAGES} title={t('addPage')} aria-label={t('addPage')}>＋</button>
@@ -389,7 +390,7 @@
             <summary>{grp.title}</summary>
             {#each grp.items as it (it.seed)}
               <div class="chip" role="button" tabindex="0" onpointerdown={(e) => startNew(e, it)} onkeydown={(e) => e.key === 'Enter' && addFirstFree(it)}>
-                <span class="n">{it.label}</span><kbd>{it.sub}</kbd>
+                <span class="n">{tr(it.label)}</span><kbd>{it.sub}</kbd>
               </div>
             {/each}
           </details>

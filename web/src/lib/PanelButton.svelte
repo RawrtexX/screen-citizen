@@ -3,6 +3,8 @@
   import type { Button } from './types';
   import Glyph from './Glyph.svelte';
   import { glyphName } from './glyphs';
+  import { fitText } from './fit';
+  import { tr } from './labels';
 
   let {
     button,
@@ -82,7 +84,7 @@
   class:hold-only={button.mode === 'hold'}
   class:colored={!!button.color}
   class:iconly={!!button.icon && !button.label}
-  style:--fs={fs ? `${fs}px` : null}
+  use:fitText={fs}
   style:--btn-accent={button.color ?? 'var(--accent)'}
   onpointerdown={down}
   onpointermove={move}
@@ -95,7 +97,7 @@
     {@const g = glyphName(button.icon)}
     <span class="glyph" class:svg={!!g} aria-hidden="true">{#if g}<Glyph name={g} />{:else}{button.icon}{/if}</span>
   {/if}
-  {#if button.label}<span class="label">{button.label}</span>{/if}
+  {#if button.label}<span class="label">{tr(button.label)}</span>{/if}
 </button>
 
 <style>
@@ -149,13 +151,9 @@
   .label {
     font-size: 1em;
     line-height: 1.1;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
     overflow: hidden;
-    overflow-wrap: break-word;
-    hyphens: auto;
+    overflow-wrap: normal;
+    word-break: normal;
     min-width: 0;
     max-width: 100%;
     font-weight: 600;

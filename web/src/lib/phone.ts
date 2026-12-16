@@ -187,5 +187,5 @@ export function withFoot(phone: PhoneLayout, own: Layout, footLayout: Layout | n
 
 /** Schriftgröße für einen Knopf in Pixeln, nach der kleineren Kante. */
 export function fontFor(w: number, h: number): number {
-  return Math.max(9, Math.min(24, Math.round(Math.min(w, h) * 0.27)));
+  return Math.max(9, Math.min(40, Math.round(Math.min(w, h) * 0.3)));
 }
