@@ -8,11 +8,12 @@ use axum::extract::{ConnectInfo, State};
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use axum::Json;
-use sc_telemetry::{Client, Passphrase, PassphraseFile, Ship, Status};
+use sc_telemetry::{Client, Mode, Passphrase, PassphraseFile, Ship, State as SdkState, Status, Switches};
 use serde::{Deserialize, Serialize};
 use std::net::{IpAddr, SocketAddr};
 use std::path::Path;
 use std::sync::Arc;
+use tokio::sync::watch;
 
 pub struct Sdk {
     client: Client,
@@ -27,6 +28,10 @@ impl Sdk {
         Sdk { client, file }
     }
 
+    pub(crate) fn watch(&self) -> watch::Receiver<SdkState> {
+        self.client.state()
+    }
+
     fn status(&self) -> SdkStatus {
         let state = self.client.state();
         let state = state.borrow();
@@ -36,6 +41,27 @@ impl Sdk {
             in_game: state.in_game,
             ship: state.ship.clone(),
             actions: state.actions.len(),
+        }
+    }
+}
+
+/// Was die Geräte vom echten Zustand anzeigen. Nur Anzeige: Daraus wird nie ein Tastendruck.
+#[derive(Debug, PartialEq, Serialize)]
+pub(crate) struct Live {
+    /// Verbunden. Sonst sind alle Angaben leer, und es gilt wieder die Game.log.
+    live: bool,
+    ship: Option<Ship>,
+    mode: Option<Mode>,
+    switches: Switches,
+}
+
+impl From<&SdkState> for Live {
+    fn from(s: &SdkState) -> Self {
+        Live {
+            live: matches!(s.status, Status::Connected | Status::Stale),
+            ship: s.ship.clone(),
+            mode: s.mode,
+            switches: s.switches.clone(),
         }
     }
 }

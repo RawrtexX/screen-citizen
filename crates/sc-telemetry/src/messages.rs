@@ -14,6 +14,13 @@ pub struct Frame {
     /// Nur vorhanden, solange man ein Fahrzeug steuert.
     #[prost(message, optional, tag = "3")]
     pub vehicle: Option<Vehicle>,
+    #[prost(message, optional, tag = "4")]
+    pub weapons: Option<Weapons>,
+    #[prost(message, optional, tag = "6")]
+    pub actor: Option<Actor>,
+    /// Nur vorhanden, solange man einen Geschützturm steuert.
+    #[prost(message, optional, tag = "8")]
+    pub turret: Option<Turret>,
     #[prost(message, optional, tag = "9")]
     pub game: Option<Game>,
 }
@@ -39,6 +46,120 @@ pub struct VehicleState {
     /// Klassenname, z. B. `RSI_Aurora_MR`.
     #[prost(string, tag = "2")]
     pub class_name: String,
+    #[prost(bool, tag = "5")]
+    pub lights_enabled: bool,
+    #[prost(message, optional, tag = "6")]
+    pub doors: Option<Doors>,
+    #[prost(message, optional, tag = "8")]
+    pub flight: Option<Flight>,
+    #[prost(message, optional, tag = "9")]
+    pub power: Option<Power>,
+}
+
+#[derive(Clone, Copy, PartialEq, prost::Message)]
+pub struct Doors {
+    /// 1 = entriegelt, 2 = verriegelt.
+    #[prost(int32, tag = "2")]
+    pub lock: i32,
+}
+
+#[derive(Clone, Copy, PartialEq, prost::Message)]
+pub struct Flight {
+    #[prost(message, optional, tag = "1")]
+    pub state: Option<FlightState>,
+    #[prost(message, optional, tag = "2")]
+    pub settings: Option<FlightSettings>,
+}
+
+/// Bewegliche Teile: 1 = eingefahren, 2 = fährt aus, 3 = ausgefahren, 4 = fährt ein.
+/// Fehlt die Angabe, hat das Schiff dieses Teil nicht.
+#[derive(Clone, Copy, PartialEq, prost::Message)]
+pub struct FlightState {
+    #[prost(int32, optional, tag = "2")]
+    pub gear: Option<i32>,
+    #[prost(int32, optional, tag = "3")]
+    pub vtol: Option<i32>,
+}
+
+/// Flughilfe: vorhanden (`enabled`) und gerade an (`active`).
+#[derive(Clone, Copy, PartialEq, prost::Message)]
+pub struct Assist {
+    #[prost(bool, tag = "1")]
+    pub enabled: bool,
+    #[prost(bool, tag = "2")]
+    pub active: bool,
+}
+
+#[derive(Clone, Copy, PartialEq, prost::Message)]
+pub struct FlightSettings {
+    #[prost(message, optional, tag = "1")]
+    pub coupled: Option<Assist>,
+    #[prost(message, optional, tag = "2")]
+    pub esp: Option<Assist>,
+    #[prost(message, optional, tag = "3")]
+    pub gravity_compensation: Option<Assist>,
+    #[prost(message, optional, tag = "4")]
+    pub g_safe: Option<Assist>,
+    #[prost(message, optional, tag = "5")]
+    pub cruise: Option<Assist>,
+    #[prost(message, optional, tag = "7")]
+    pub speed_limiter: Option<Assist>,
+    #[prost(message, optional, tag = "8")]
+    pub proximity: Option<Assist>,
+    #[prost(message, optional, tag = "10")]
+    pub stability: Option<Assist>,
+    #[prost(message, optional, tag = "11")]
+    pub core: Option<Assist>,
+    #[prost(message, optional, tag = "16")]
+    pub wind: Option<Assist>,
+    #[prost(message, optional, tag = "18")]
+    pub command: Option<Assist>,
+    #[prost(bool, tag = "19")]
+    pub light_amplification: bool,
+}
+
+/// Welche Systemgruppen Strom haben.
+#[derive(Clone, Copy, PartialEq, prost::Message)]
+pub struct Power {
+    #[prost(bool, tag = "1")]
+    pub powerplants: bool,
+    #[prost(bool, tag = "2")]
+    pub engines: bool,
+    #[prost(bool, tag = "3")]
+    pub weapons: bool,
+    #[prost(bool, tag = "8")]
+    pub shield_generators: bool,
+}
+
+#[derive(Clone, Copy, PartialEq, prost::Message)]
+pub struct Weapons {
+    #[prost(message, optional, tag = "1")]
+    pub settings: Option<WeaponSettings>,
+}
+
+#[derive(Clone, Copy, PartialEq, prost::Message)]
+pub struct WeaponSettings {
+    #[prost(bool, tag = "8")]
+    pub gimbals_locked: bool,
+}
+
+#[derive(Clone, Copy, PartialEq, prost::Message)]
+pub struct Turret {
+    #[prost(bool, tag = "1")]
+    pub light_amplification: bool,
+}
+
+#[derive(Clone, Copy, PartialEq, prost::Message)]
+pub struct Actor {
+    #[prost(message, optional, tag = "2")]
+    pub state: Option<ActorState>,
+}
+
+#[derive(Clone, Copy, PartialEq, prost::Message)]
+pub struct ActorState {
+    /// Betriebsart am Platz, z. B. 6 = Scannen, 7 = Mining, 11 = Bergung. Fehlt zu Fuß.
+    #[prost(int32, optional, tag = "5")]
+    pub operator_mode: Option<i32>,
 }
 
 #[derive(Clone, Copy, PartialEq, prost::Message)]

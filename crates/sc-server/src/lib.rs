@@ -420,6 +420,7 @@ struct LayoutSummary {
     ships: Vec<String>,
     lang: Option<String>,
     on_foot: bool,
+    mode: Option<sc_core::LayoutMode>,
 }
 
 #[derive(Serialize)]
@@ -451,6 +452,7 @@ async fn list_layouts(State(state): State<Arc<AppState>>) -> Json<LayoutList> {
             ships: l.ships.clone(),
             lang: l.lang.clone(),
             on_foot: l.on_foot,
+            mode: l.mode,
         })
         .collect();
     Json(LayoutList {

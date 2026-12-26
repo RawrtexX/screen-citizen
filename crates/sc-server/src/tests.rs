@@ -156,6 +156,7 @@ async fn websocket_presses_keys_from_layout() {
     let hello = ws.next().await.unwrap().unwrap().into_text().unwrap();
     assert!(hello.starts_with(r#"{"t":"game","#) && hello.contains(r#""ship":null"#), "{hello}");
     let layouts = ws.next().await.unwrap().unwrap().into_text().unwrap();
+    assert!(ws.next().await.unwrap().unwrap().into_text().unwrap().starts_with(r#"{"t":"sdk","live":false"#));
     assert!(layouts.starts_with(r#"{"t":"layouts","#), "{layouts}");
 
     // Tap: Fahrwerk (N = 0x31) wird gedrückt und wieder losgelassen.
@@ -190,6 +191,7 @@ async fn websocket_closes_after_token_rotation() {
     let hello = ws.next().await.unwrap().unwrap().into_text().unwrap();
     assert!(hello.starts_with(r#"{"t":"game","#) && hello.contains(r#""ship":null"#), "{hello}");
     let layouts = ws.next().await.unwrap().unwrap().into_text().unwrap();
+    assert!(ws.next().await.unwrap().unwrap().into_text().unwrap().starts_with(r#"{"t":"sdk","live":false"#));
     assert!(layouts.starts_with(r#"{"t":"layouts","#), "{layouts}");
     srv.running.rotate_token().unwrap();
     ws.send(TMsg::text(r#"{"t":"down","layout":"standard","button":"landing_gear"}"#)).await.unwrap();
@@ -454,6 +456,8 @@ async fn active_layout_is_shared_and_announced() {
     assert!(game.starts_with(r#"{"t":"game""#), "{game}");
     let first = ws.next().await.unwrap().unwrap().into_text().unwrap();
     assert!(first.starts_with(r#"{"t":"layouts""#), "{first}");
+    let sdk = ws.next().await.unwrap().unwrap().into_text().unwrap();
+    assert!(sdk.starts_with(r#"{"t":"sdk""#), "{sdk}");
 
     // Speichern macht das Layout zum aktiven und meldet es allen Geräten.
     let json = r#"{"name":"Cutlass","pages":[{"id":"p","title":"P","groups":[{"buttons":[{"id":"g","label":"Gear","key":"N"}]}]}]}"#;
@@ -533,6 +537,42 @@ async fn sdk_connects_with_the_pasted_passphrase() {
     assert_eq!(status, 200);
     assert!(body.contains("\"off\"") && !body.contains("Gladius"), "{body}");
     assert!(!srv.dir.join("sdk-passphrase.bin").exists());
+}
+
+#[tokio::test]
+async fn real_state_reaches_the_phone_but_not_the_overlay() {
+    let game = sc_telemetry::mock::MockGame::start(0, "geheim-123").await.unwrap();
+    game.set_ship(Some(("Aegis Gladius", "AEGS_Gladius")));
+    let srv = start_test_server_sdk(false, crate::GameLog::Off, game.addr.port()).await;
+    let (_, _, info) = http_get(&srv.base, &format!("/api/info?token={TOKEN}")).await;
+    let overlay = info.split("?overlay=").nth(1).unwrap().split('"').next().unwrap().to_string();
+    let (mut phone, _) = tokio_tungstenite::connect_async(format!("ws://{}/ws?token={TOKEN}", srv.base)).await.unwrap();
+    let (mut stream, _) = tokio_tungstenite::connect_async(format!("ws://{}/ws?token={overlay}", srv.base)).await.unwrap();
+    assert_eq!(http_send(&srv.base, "PUT", &format!("/api/sdk?token={TOKEN}"), r#"{"passphrase":"geheim-123"}"#).await.0, 200);
+
+    let mut wait_for = async |part: &str| {
+        let found = async {
+            loop {
+                let msg = phone.next().await.unwrap().unwrap().into_text().unwrap();
+                if msg.starts_with(r#"{"t":"sdk""#) && msg.contains(part) {
+                    return;
+                }
+            }
+        };
+        tokio::time::timeout(Duration::from_secs(10), found).await.unwrap_or_else(|_| panic!("{part} kam nicht an"));
+    };
+    wait_for(r#""v_lights":false"#).await;
+    game.edit_ship(|s| s.lights_enabled = true);
+    wait_for(r#""v_lights":true"#).await;
+    game.set_operator_mode(Some(7));
+    wait_for(r#""mode":"mining""#).await;
+    assert!(srv.rec.0.lock().unwrap().is_empty(), "Telemetrie darf nie eine Taste auslösen");
+
+    // Das Overlay ist im Stream zu sehen: Dort kommt nichts davon an.
+    while let Ok(Some(Ok(msg))) = tokio::time::timeout(Duration::from_millis(300), stream.next()).await {
+        let msg = msg.into_text().unwrap();
+        assert!(!msg.contains(r#""t":"sdk""#) && !msg.contains("Gladius"), "{msg}");
+    }
 }
 
 #[test]

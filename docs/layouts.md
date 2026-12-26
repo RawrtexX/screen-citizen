@@ -145,7 +145,9 @@ future patches.
 ### Automatic layout switch
 
 When you board a ship, the panel switches to the layout whose `ships` contains that ship. If the ship
-has no layout of its own, it returns to the default. When you leave the ship the layout stays; the phone
+has no layout of its own, it returns to the default. With **Connect to the game** set up, a layout with
+`"mode": "mining"`, `"salvage"` or `"scan"` also appears while you do that, and the previous layout comes
+back afterwards (`"none"`: never). When you leave the ship the layout stays; the phone
 jumps to the on-foot page by itself (see `foot` below). Can be turned off in the settings.
 
 ## Language

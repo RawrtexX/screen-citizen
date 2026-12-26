@@ -98,6 +98,9 @@ export interface PhoneLayout {
   pages: PhonePage[];
 }
 
+/** `none`: bewusst keine (sonst gilt bei mitgelieferten Vorlagen deren Betriebsart). */
+export type LayoutMode = 'none' | 'mining' | 'salvage' | 'scan';
+
 export interface Layout {
   id: string;
   name: string;
@@ -108,6 +111,8 @@ export interface Layout {
   lang?: string;
   /** Layout für unterwegs zu Fuß: Verlässt man das Schiff, wechselt das Panel hierher. */
   onFoot?: boolean;
+  /** Betriebsart, bei der automatisch zu diesem Layout gewechselt wird. */
+  mode?: LayoutMode;
   pages: Page[];
   phone?: PhoneLayout;
 }
@@ -119,6 +124,7 @@ export interface LayoutSummary {
   ships: string[];
   lang?: string | null;
   onFoot?: boolean;
+  mode?: LayoutMode | null;
 }
 
 export interface LayoutList {
@@ -192,6 +198,16 @@ export interface SdkStatus {
   inGame: boolean;
   ship: { name: string; class: string } | null;
   actions: number;
+}
+
+/** Echter Zustand aus der offiziellen Schnittstelle. Ohne Verbindung ist `live` falsch und alles leer. */
+export interface SdkLive {
+  live: boolean;
+  /** Schiff, das man gerade steuert. */
+  ship: { name: string; class: string } | null;
+  mode: Exclude<LayoutMode, 'none'> | null;
+  /** Schalterstellungen je Spielaktion. Was das Spiel nicht meldet, fehlt. */
+  switches: Record<string, boolean>;
 }
 
 export interface KeybindAction {

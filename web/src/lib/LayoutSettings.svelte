@@ -9,7 +9,7 @@
   import { MFD_THEMES } from './mfd';
   import { powerTemplate } from './power';
   import { findShip, type ShipPower } from './ships';
-  import type { Layout } from './types';
+  import type { Layout, LayoutMode } from './types';
 
   let {
     layout,
@@ -96,6 +96,16 @@
         <Lazy load={lazy.shipPicker} onpick={(s: { class: string }) => addShip(s.class)} current={detected} label={t('shipAdd')} />
       </div>
       <p class="hint">{t('layoutShipsHint')}</p>
+      <label class="f"
+        >{t('layoutMode')}
+        <select value={layout.mode ?? 'none'} onchange={(e) => (layout.mode = e.currentTarget.value as LayoutMode)}>
+          <option value="none">{t('layoutModeNone')}</option>
+          <option value="mining">{t('layoutModeMining')}</option>
+          <option value="salvage">{t('layoutModeSalvage')}</option>
+          <option value="scan">{t('layoutModeScan')}</option>
+        </select>
+      </label>
+      <p class="hint">{t('layoutModeHint')}</p>
     </section>
 
     <section>

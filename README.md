@@ -51,10 +51,12 @@ Phone / tablet ── browser ── WebSocket ──► Screen Citizen (PC) ─
 - A button only sends its ID. The PC app looks up which key belongs to it in the layout and presses
   it through Windows `SendInput` (scan codes), just like a real keyboard.
 - Optional: **Connect to the game** uses Star Citizen's official telemetry service on your PC (off by
-  default in the game). For now it shows the connection and your ship; more is planned.
+  default in the game). Buttons for landing gear, lights, power, shields and flight assists then show the
+  real state, and the layout can switch by itself while mining, salvaging or scanning.
 - Screen Citizen does **not** read the game's memory and does **not** inject anything into the game
   or change game files. Without the official service it only reads the text log `Game.log` (and
-  `actionmaps.xml` when you import keybindings). The panel does not yet show the real in-game state: toggle buttons only show what you pressed on the panel.
+  `actionmaps.xml` when you import keybindings). Where the real state is
+  unknown, toggle buttons show what you pressed on the panel.
 - Devices on your Wi-Fi connect **encrypted (TLS 1.3)** and need a 128-bit access key, which is in
   the QR code. Details: [SECURITY.md](SECURITY.md).
 

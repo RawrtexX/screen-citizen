@@ -14,8 +14,10 @@ wird nicht von Cloud Imperium Games betrieben oder unterstützt.
 - The app reads Star Citizen's `Game.log` on your PC to show your ship and game events. This data
   never leaves the PC.
 - If you turn on **Connect to the game**, the app also reads the game's official telemetry on your PC:
-  connection, the actions the game offers and the ship you control. It is shown only on this PC, kept
-  only in memory and never leaves the PC. The passphrase is stored on the PC (encrypted on Windows).
+  connection, the actions the game offers, the ship you control, its switches (such as lights or landing
+  gear) and your current activity (such as mining). Only this PC and the phones and tablets you connected
+  in your home network show it. It never goes to the internet and never appears in the stream overlay.
+  Devices remember the last switch positions in the browser. The passphrase is stored on the PC (encrypted on Windows).
   “Disconnect” stops this and deletes the passphrase.
 - Only the trade and mining tools fetch public price data from **UEX** (api.uexcorp.uk). No data
   about you is sent; like any website, UEX sees the IP address.
@@ -32,9 +34,11 @@ wird nicht von Cloud Imperium Games betrieben oder unterstützt.
 - Das Programm liest die Datei `Game.log` von Star Citizen auf deinem PC, um Schiff und
   Spielgeschehen anzuzeigen. Diese Daten verlassen den PC nicht.
 - Wenn du **Mit dem Spiel verbinden** einrichtest, liest das Programm zusätzlich die offizielle
-  Telemetrie des Spiels auf deinem PC: Verbindung, angebotene Aktionen und das Schiff, das du
-  steuerst. Angezeigt wird das nur auf diesem PC, gehalten nur im Arbeitsspeicher; es verlässt den PC
-  nicht. Die Passphrase liegt auf dem PC (unter Windows verschlüsselt). „Trennen“ beendet das und
+  Telemetrie des Spiels auf deinem PC: Verbindung, angebotene Aktionen, das Schiff, das du
+  steuerst, seine Schalter (etwa Licht oder Fahrwerk) und deine Tätigkeit (etwa Mining). Das zeigen nur
+  dieser PC und die Handys und Tablets, die du im Heimnetz verbunden hast. Es geht nie ins Internet und
+  erscheint nie im Stream-Overlay. Geräte merken sich die letzten Schalterstellungen im Browser. Die
+  Passphrase liegt auf dem PC (unter Windows verschlüsselt). „Trennen“ beendet das und
   löscht die Passphrase.
 - Nur die Werkzeuge für Handel und Mining fragen öffentliche Preisdaten bei **UEX** (api.uexcorp.uk) ab.
   Dabei werden keine Daten über dich gesendet; UEX sieht wie jede Webseite die IP-Adresse.

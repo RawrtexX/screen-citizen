@@ -3,9 +3,11 @@
 //! Panel → Server: `{"t":"down","layout":"standard","button":"gear"}` und `{"t":"up",…}`.
 //! Server → Panel: `{"t":"error","message":"…"}` bei Problemen und
 //! `{"t":"game", …}` mit dem Spielgeschehen aus der Game.log (Schiff, Ereignisse, Statistik,
-//! siehe [`crate::gamelog::GameState`]). Gleich nach dem Verbinden kommt einmal der aktuelle Stand.
+//! siehe [`crate::gamelog::GameState`]). `{"t":"sdk", …}` ist der echte Zustand aus der offiziellen
+//! Telemetrie (siehe [`crate::sdk::Live`]). Gleich nach dem Verbinden kommt einmal der aktuelle Stand.
 //!
-//! Mit dem Overlay-Schlüssel ist die Verbindung nur zum Mitlesen: Knopfdrücke werden ignoriert.
+//! Mit dem Overlay-Schlüssel ist die Verbindung nur zum Mitlesen: Knopfdrücke werden ignoriert, und
+//! Daten der offiziellen Telemetrie kommen dort nicht an, weil das Overlay im Stream zu sehen ist.
 //!
 //! Das Panel schickt nur Knopf-IDs, keine Tasten. Der Server entscheidet anhand der
 //! Layout-Datei, welche Taste gedrückt wird. So kann ein Gerät im WLAN nur Knöpfe auslösen,
@@ -39,6 +41,7 @@ enum ClientMsg {
 enum ServerMsg<'a> {
     Error { message: String },
     Game(&'a crate::gamelog::GameState),
+    Sdk(&'a crate::sdk::Live),
     /// Layouts oder aktives Layout haben sich geändert: Geräte laden neu.
     Layouts { rev: u64, active: Option<String> },
 }
@@ -80,6 +83,11 @@ async fn session(mut socket: WebSocket, state: Arc<AppState>, token: String, rea
     if socket.send(layouts_msg(&state, first)).await.is_err() {
         return;
     }
+    let mut sdk = state.sdk.watch();
+    let mut live = crate::sdk::Live::from(&*sdk.borrow_and_update());
+    if !read_only && socket.send(json(&ServerMsg::Sdk(&live))).await.is_err() {
+        return;
+    }
     let token_ok = |state: &AppState| {
         if read_only { state.overlay_token.matches(&token) } else { state.token.matches(&token) }
     };
@@ -111,6 +119,20 @@ async fn session(mut socket: WebSocket, state: Arc<AppState>, token: String, rea
                 }
                 let n = *rev.borrow_and_update();
                 if socket.send(layouts_msg(&state, n)).await.is_err() {
+                    break;
+                }
+            }
+            changed = sdk.changed(), if !read_only => {
+                if changed.is_err() || !token_ok(&state) {
+                    let _ = socket.send(Message::Close(None)).await;
+                    break;
+                }
+                let new = crate::sdk::Live::from(&*sdk.borrow_and_update());
+                if new == live {
+                    continue;
+                }
+                live = new;
+                if socket.send(json(&ServerMsg::Sdk(&live))).await.is_err() {
                     break;
                 }
             }

@@ -1,5 +1,5 @@
 use sc_telemetry::mock::MockGame;
-use sc_telemetry::{Client, Passphrase, State, Status};
+use sc_telemetry::{Client, Mode, Passphrase, State, Status};
 use std::time::Duration;
 
 fn pass(s: &str) -> Option<Passphrase> {
@@ -27,6 +27,21 @@ async fn follows_the_ship() {
     assert_eq!(s.ship.unwrap().class, "AEGS_Gladius");
     game.set_ship(None);
     wait(&client, "aussteigen", |s| s.ship.is_none()).await;
+}
+
+#[tokio::test]
+async fn follows_switches_and_mode() {
+    let game = MockGame::start(0, "geheim").await.unwrap();
+    game.set_ship(Some(("Aegis Gladius", "AEGS_Gladius")));
+    let client = Client::spawn(game.addr.port(), pass("geheim"));
+    wait(&client, "Licht aus", |s| s.switches.get("v_lights") == Some(&false)).await;
+    game.edit_ship(|s| s.lights_enabled = true);
+    wait(&client, "Licht an", |s| s.switches.get("v_lights") == Some(&true)).await;
+    game.set_operator_mode(Some(7));
+    wait(&client, "Mining", |s| s.mode == Some(Mode::Mining)).await;
+    game.set_ship(None);
+    game.set_operator_mode(None);
+    wait(&client, "ausgestiegen", |s| s.switches.is_empty() && s.mode.is_none()).await;
 }
 
 #[tokio::test]

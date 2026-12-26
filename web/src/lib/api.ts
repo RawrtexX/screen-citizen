@@ -1,4 +1,4 @@
-import type { GameState, GameStatus, ImportResult, Info, KeybindList, Layout, LayoutList, PresetSummary, SdkStatus, Theme } from './types';
+import type { GameState, GameStatus, ImportResult, Info, KeybindList, Layout, LayoutList, PresetSummary, SdkLive, SdkStatus, Theme } from './types';
 
 export const TOKEN_KEY = 'screen-citizen-token';
 
@@ -180,6 +180,7 @@ export class Connection {
     private onError: (msg: string) => void,
     private onGame: (state: GameState) => void = () => {},
     private onLayouts: (rev: number, active: string | null) => void = () => {},
+    private onSdk: (live: SdkLive) => void = () => {},
   ) {
     this.open();
   }
@@ -201,6 +202,9 @@ export class Connection {
           this.onGame(msg as GameState);
         } else if (msg.t === 'layouts') {
           this.onLayouts(Number(msg.rev), msg.active ?? null);
+        } else if (msg.t === 'sdk') {
+          delete msg.t;
+          this.onSdk(msg as SdkLive);
         }
       } catch {
         /* ignorieren */

@@ -1,6 +1,6 @@
 //! Laden der Layout-Dateien aus dem Layout-Ordner.
 
-use sc_core::Layout;
+use sc_core::{Layout, LayoutMode};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
@@ -73,6 +73,15 @@ pub struct LoadResult {
     pub errors: Vec<(String, String)>,
 }
 
+/// Kopien der Vorlagen aus älteren Versionen kennen die Betriebsart noch nicht.
+fn bundled_mode(id: &str) -> Option<LayoutMode> {
+    match id {
+        "mining" | "mining-en" => Some(LayoutMode::Mining),
+        "salvage" | "salvage-en" => Some(LayoutMode::Salvage),
+        _ => None,
+    }
+}
+
 pub fn load_all(dir: &Path) -> LoadResult {
     let mut layouts = BTreeMap::new();
     let mut errors = Vec::new();
@@ -96,7 +105,10 @@ pub fn load_all(dir: &Path) -> LoadResult {
             .map_err(|e| e.to_string())
             .and_then(|json| Layout::from_json(&id, &json).map_err(|e| e.to_string()))
         {
-            Ok(layout) => {
+            Ok(mut layout) => {
+                if layout.mode.is_none() {
+                    layout.mode = bundled_mode(&id);
+                }
                 layouts.insert(id, layout);
             }
             Err(e) => {
@@ -142,6 +154,28 @@ mod tests {
         assert_eq!(loaded.layouts["kopie"].name, "Kopie");
         delete(&dir, "kopie").unwrap();
         assert!(load_all(&dir).layouts.is_empty());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn old_copies_of_bundled_layouts_get_their_mode() {
+        let dir = std::env::temp_dir().join(format!("sc-mode-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        for (name, json) in BUNDLED {
+            let id = name.trim_end_matches(".json");
+            let mut l = Layout::from_json(id, json).unwrap();
+            assert_eq!(l.mode, bundled_mode(id), "{name}");
+            l.mode = None;
+            save(&dir, &l).unwrap();
+        }
+        let mut layouts = load_all(&dir).layouts;
+        assert_eq!(layouts["mining"].mode, Some(LayoutMode::Mining));
+        assert_eq!(layouts["standard"].mode, None);
+        // Bewusst abgeschaltet bleibt abgeschaltet.
+        let l = layouts.get_mut("mining").unwrap();
+        l.mode = Some(LayoutMode::None);
+        save(&dir, l).unwrap();
+        assert_eq!(load_all(&dir).layouts["mining"].mode, Some(LayoutMode::None));
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

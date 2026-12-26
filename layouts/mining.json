@@ -6,6 +6,7 @@
     "MISC_Prospector",
     "ARGO_MOLE"
   ],
+  "mode": "mining",
   "theme": {
     "background": "#090602",
     "surface": "#2c2721",

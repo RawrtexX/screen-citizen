@@ -2,6 +2,7 @@
 
 use crate::messages::{Action, Empty, Frame, IN_GAME};
 use crate::passphrase::Passphrase;
+use crate::switches::{self, Mode, Switches};
 use crate::rpc::game_telemetry_service_client::GameTelemetryServiceClient;
 use serde::Serialize;
 use std::sync::Arc;
@@ -56,6 +57,10 @@ pub struct State {
     pub in_game: bool,
     /// Schiff oder Fahrzeug, das man gerade steuert.
     pub ship: Option<Ship>,
+    /// Betriebsart am Platz, soweit sie für die Anzeige zählt.
+    pub mode: Option<Mode>,
+    /// Echte Schalterstellungen, je Aktion des Spiels.
+    pub switches: Switches,
     /// Aktionen, die das Spiel annimmt.
     pub actions: Arc<[Action]>,
 }
@@ -227,6 +232,8 @@ fn publish(state: &watch::Sender<State>, frame: &Frame, actions: &Arc<[Action]>)
         status: Status::Connected,
         in_game: frame.game.is_some_and(|g| g.state == IN_GAME),
         ship,
+        mode: switches::mode(frame),
+        switches: switches::read(frame),
         actions: actions.clone(),
     };
     state.send_if_modified(|s| {

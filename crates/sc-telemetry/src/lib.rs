@@ -9,6 +9,7 @@ pub mod messages;
 #[cfg(feature = "mock")]
 pub mod mock;
 mod passphrase;
+mod switches;
 
 mod rpc {
     #![allow(clippy::all, unused)]
@@ -16,6 +17,7 @@ mod rpc {
 }
 
 pub use client::{Client, Ship, State, Status};
+pub use switches::{Mode, Switches};
 pub use passphrase::{Passphrase, PassphraseError, PassphraseFile};
 
 /// Port, auf dem das Spiel ab Werk lauscht.

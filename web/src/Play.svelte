@@ -2,7 +2,7 @@
   // Handy und Tablet: nur die Oberfläche, die am PC gestaltet wurde, plus ein Vollbild-Knopf.
   // Hier wird nichts bearbeitet und nichts ausgewählt: Layout und Oberfläche kommen vom PC.
   import { Api, Connection, resolveToken, themeVars, type ConnectionState } from './lib/api';
-  import type { Button, GameState, Layout, LayoutSummary } from './lib/types';
+  import type { Button, GameState, Layout, LayoutSummary, SdkLive } from './lib/types';
   import PhonePanel from './lib/PhonePanel.svelte';
   import { lang, t } from './lib/i18n.svelte';
   import { phoneOf, phoneSlides, withFoot, POWER_SLIDE } from './lib/phone';
@@ -11,6 +11,7 @@
   import { effectiveTheme } from './lib/mfd';
   import { applyWakeLock, feedback } from './lib/prefs.svelte';
   import { shipClassOf } from './lib/game';
+  import { currentShip, realState } from './lib/live';
 
   const token = resolveToken(location.search, localStorage);
   // Schlüssel nicht sichtbar in der Adresszeile stehen lassen.
@@ -24,7 +25,9 @@
   let toast = $state<string | null>(null);
   let game = $state<GameState | null>(null);
   let phoneIdx = $state(Number(localStorage.getItem('sc-phone-page')) || 0);
-  /** Optischer An/Aus-Zustand der Toggle-Knöpfe, je Layout. Der echte Zustand im Spiel ist unbekannt. */
+  /** Echter Zustand aus der offiziellen Schnittstelle, falls eingerichtet. */
+  let sdk = $state<SdkLive | null>(null);
+  /** Gemerkter An/Aus-Zustand der Toggle-Knöpfe, je Layout. Gilt nur, wo der echte unbekannt ist. */
   let toggles = $state<Record<string, boolean>>(JSON.parse(localStorage.getItem('sc-toggles') ?? '{}'));
   /** Erhöht sich beim Zurücksetzen: Energieanzeige lädt neu. */
   let resetCount = $state(0);
@@ -46,11 +49,14 @@
       const preferred = lang() === 'en' ? 'standard-en' : 'standard';
       const id = [list.active, layout?.id, localStorage.getItem('sc-layout'), preferred, 'standard', ids[0]].find((x) => x && ids.includes(x));
       if (id) {
-        layout = await api.layout(id);
+        const next = await api.layout(id);
         localStorage.setItem('sc-layout', id);
         const feet = list.layouts.filter((s: LayoutSummary) => s.onFoot && s.id !== id);
         const footId = (feet.find((s: LayoutSummary) => s.lang === lang()) ?? feet.find((s: LayoutSummary) => !s.lang) ?? feet[0])?.id;
-        footLayout = layout.onFoot || !footId ? null : await api.layout(footId);
+        const foot = next.onFoot || !footId ? null : await api.layout(footId);
+        // Beides zusammen setzen: Sonst verschiebt die nachgereichte Zu-Fuß-Seite die Seitenwahl.
+        layout = next;
+        footLayout = foot;
       }
     } catch (e) {
       notify(`${t('layoutsFailed')}: ${e}`);
@@ -63,7 +69,8 @@
   }
 
   // ---------- Spiel ----------
-  const shipClass = $derived(shipClassOf(game?.ship));
+  const ship = $derived(currentShip(game, sdk));
+  const shipClass = $derived(shipClassOf(ship));
   let lastEvent: string | null = null;
   const eventKey = (e: { time: string; kind: string; detail: string }) => `${e.time}|${e.kind}|${e.detail}`;
   function onGame(g: GameState) {
@@ -85,7 +92,22 @@
     }
   }
 
-  const connection = token ? new Connection(token, (s) => (conn = s), notify, onGame, onLayouts) : null;
+  function onSdk(s: SdkLive) {
+    sdk = s;
+    // Echte Stellungen merken, damit nach dem Trennen der letzte bekannte Stand stehen bleibt.
+    if (!s.live || !layout || !phone) return;
+    let changed = false;
+    for (const b of phone.pages.flatMap((p) => p.buttons)) {
+      const real = b.toggle ? realState(s, b) : undefined;
+      const k = `${layout.id}/${b.id}`;
+      if (real === undefined || !!toggles[k] === real) continue;
+      toggles[k] = real;
+      changed = true;
+    }
+    if (changed) localStorage.setItem('sc-toggles', JSON.stringify(toggles));
+  }
+
+  const connection = token ? new Connection(token, (s) => (conn = s), notify, onGame, onLayouts, onSdk) : null;
 
   function send(kind: 'down' | 'up', id: string): boolean {
     if (!layout) return false;
@@ -98,7 +120,8 @@
   function press(b: Button) {
     if (!send('down', b.id)) return;
     feedback(!!b.then?.length);
-    if (b.toggle && layout) {
+    // Kennt Screen Citizen den echten Zustand, meldet ihn das Spiel gleich selbst.
+    if (b.toggle && layout && realState(sdk, b) === undefined) {
       const k = `${layout.id}/${b.id}`;
       toggles[k] = !toggles[k];
       localStorage.setItem('sc-toggles', JSON.stringify(toggles));
@@ -131,12 +154,15 @@
     if (phone) localStorage.setItem('sc-phone-page', String(phoneIdx));
   });
 
-  // Schiff betreten oder verlassen: das Handy springt zur Schiffs- oder zur Zu-Fuß-Seite.
-  let lastAboard: boolean | undefined;
+  // Schiff betreten oder verlassen, oder anderes Layout (z. B. beim Mining): das Handy springt zur
+  // Schiffs- oder zur Zu-Fuß-Seite.
+  let lastPlace: string | undefined;
   $effect(() => {
-    const aboard = game ? !!game.ship : null;
-    if (aboard === null || !phone || aboard === lastAboard) return;
-    lastAboard = aboard;
+    const aboard = game || sdk?.live ? !!ship : null;
+    if (aboard === null || !phone || !layout) return;
+    const place = `${layout.id}|${aboard}`;
+    if (place === lastPlace) return;
+    lastPlace = place;
     const slides = phoneSlides(phone.pages, !!power, '');
     const i = slides.findIndex((s) => (aboard ? !s.foot && s.id !== POWER_SLIDE : s.foot));
     if (i >= 0) phoneIdx = i;
@@ -178,7 +204,7 @@
         bind:index={phoneIdx}
         landscape={view.landscape}
         {conn}
-        isActive={(b) => !!toggles[`${layout!.id}/${b.id}`]}
+        isActive={(b) => realState(sdk, b) ?? !!toggles[`${layout!.id}/${b.id}`]}
         onpress={press}
         onrelease={release}
         ontitle={notify}

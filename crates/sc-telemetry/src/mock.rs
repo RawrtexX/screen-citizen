@@ -2,7 +2,7 @@
 //! Für Tests und zum Entwickeln ohne laufendes Spiel (`cargo run -p sc-telemetry --example mock_game
 //! --features mock`).
 
-use crate::messages::{Action, ActionList, Empty, Frame, Game, Header, Vehicle, VehicleState, IN_GAME};
+use crate::messages::{Action, ActionList, Actor, ActorState, Empty, Frame, Game, Header, Vehicle, VehicleState, IN_GAME};
 use crate::rpc::game_telemetry_service_server::{GameTelemetryService, GameTelemetryServiceServer};
 use std::net::{Ipv4Addr, SocketAddr};
 use std::pin::Pin;
@@ -14,7 +14,8 @@ use tonic::{Request, Response, Status};
 
 struct World {
     passphrase: String,
-    ship: Option<(String, String)>,
+    ship: Option<VehicleState>,
+    operator_mode: Option<i32>,
     actions: Vec<Action>,
     sequence: u64,
     frozen: bool,
@@ -34,6 +35,7 @@ impl MockGame {
         let world = Arc::new(Mutex::new(World {
             passphrase: passphrase.into(),
             ship: None,
+            operator_mode: None,
             actions: vec![
                 action("v_lights", "lights_controller", false),
                 action("v_toggle_landing_system", "spaceship_movement", false),
@@ -55,7 +57,19 @@ impl MockGame {
 
     /// In ein Schiff steigen (Anzeigename, Klasse) oder mit `None` aussteigen.
     pub fn set_ship(&self, ship: Option<(&str, &str)>) {
-        self.world.lock().unwrap().ship = ship.map(|(n, c)| (n.into(), c.into()));
+        self.world.lock().unwrap().ship = ship.map(|(n, c)| VehicleState { name: n.into(), class_name: c.into(), ..Default::default() });
+    }
+
+    /// Zustand des Schiffs ändern (Licht, Fahrwerk, Strom …). Ohne Schiff passiert nichts.
+    pub fn edit_ship(&self, edit: impl FnOnce(&mut VehicleState)) {
+        if let Some(ship) = &mut self.world.lock().unwrap().ship {
+            edit(ship);
+        }
+    }
+
+    /// Betriebsart am Platz, siehe [`ActorState::operator_mode`].
+    pub fn set_operator_mode(&self, mode: Option<i32>) {
+        self.world.lock().unwrap().operator_mode = mode;
     }
 
     /// Wie „Regenerate“ im Spiel: offene Verbindungen enden.
@@ -132,7 +146,9 @@ fn frame(w: &mut World) -> Frame {
     }
     Frame {
         header: Some(Header { sequence: w.sequence }),
-        vehicle: w.ship.clone().map(|(name, class_name)| Vehicle { state: Some(VehicleState { name, class_name }) }),
+        vehicle: w.ship.clone().map(|state| Vehicle { state: Some(state) }),
+        actor: Some(Actor { state: Some(ActorState { operator_mode: w.operator_mode }) }),
         game: Some(Game { state: IN_GAME }),
+        ..Default::default()
     }
 }

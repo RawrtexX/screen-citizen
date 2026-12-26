@@ -148,7 +148,9 @@ nutzt es für den automatischen Layout-Wechsel.
 ### Automatischer Layout-Wechsel
 
 Steigt man in ein Schiff, wechselt das Panel zum Layout, dessen `ships` das Schiff enthält. Hat das
-Schiff kein eigenes Layout, kehrt es zum Standard zurück. Beim Aussteigen bleibt das Layout; das
+Schiff kein eigenes Layout, kehrt es zum Standard zurück. Ist **Mit dem Spiel verbinden** eingerichtet,
+erscheint ein Layout mit `"mode": "mining"`, `"salvage"` oder `"scan"` auch bei dieser Tätigkeit, danach
+kommt das vorige zurück (`"none"`: nie). Beim Aussteigen bleibt das Layout; das
 Handy springt selbst zur Zu-Fuß-Seite (siehe `foot` unten). Abschaltbar in den Einstellungen.
 
 ## Sprache

@@ -28,10 +28,24 @@ pub struct Layout {
     /// Layout für unterwegs zu Fuß: Verlässt man das Schiff, wechselt das Panel hierher.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub on_foot: bool,
+    /// Betriebsart, bei der das Panel hierher wechselt. Bekannt nur mit der offiziellen
+    /// Telemetrie des Spiels.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mode: Option<LayoutMode>,
     pub pages: Vec<Page>,
     /// Eigene Handy-Oberfläche: freies Raster im Format 16:9, ohne Gruppen.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub phone: Option<PhoneLayout>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum LayoutMode {
+    /// Ausdrücklich keine. Fehlt die Angabe bei einer mitgelieferten Vorlage, gilt deren Betriebsart.
+    None,
+    Mining,
+    Salvage,
+    Scan,
 }
 
 /// Mindest- und Höchstzahl Spalten der Handy-Oberfläche. Die Zeilenzahl ergibt sich aus 16:9.
