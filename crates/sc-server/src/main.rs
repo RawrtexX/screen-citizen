@@ -14,6 +14,7 @@ const HELP: &str = "screen-citizen-server [OPTIONEN]
   --game-log DATEI    Pfad zur Game.log, falls sie nicht automatisch gefunden wird
   --actionmaps DATEI  Pfad zur actionmaps.xml für den Tasten-Import
   --no-game-log      Keine Schiffserkennung
+  --sdk-port N       Port der Telemetrie im Spiel (Standard 2942)
   --new-token        Neuen Zugangsschlüssel erzeugen (alle Geräte müssen neu scannen)
   --log-only         Keine echten Tastendrücke, nur protokollieren (zum Testen)";
 
@@ -49,6 +50,7 @@ async fn main() -> anyhow::Result<()> {
                 config.actionmaps = Some(PathBuf::from(p));
             }
             "--no-game-log" => config.game_log = sc_server::GameLog::Off,
+            "--sdk-port" => config.sdk_port = args.next().context("--sdk-port braucht eine Zahl")?.parse()?,
             "--new-token" => new_token = true,
             "--log-only" => log_only = true,
             "-h" | "--help" => {

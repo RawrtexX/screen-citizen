@@ -10,7 +10,8 @@
   import TimerWidget from './TimerWidget.svelte';
   import NotesWidget from './NotesWidget.svelte';
   import ChecklistWidget from './ChecklistWidget.svelte';
-  import type { GameState } from './types';
+  import { sdkText, sdkTone } from './sdk';
+  import type { GameState, SdkStatus } from './types';
 
   let {
     layoutName,
@@ -22,6 +23,8 @@
     onkeys,
     onlibrary,
     onconnect,
+    sdk,
+    onsdk,
     onsetup,
     onnotify,
   }: {
@@ -34,6 +37,8 @@
     onkeys: () => void;
     onlibrary: () => void;
     onconnect: () => void;
+    sdk: SdkStatus | null;
+    onsdk: () => void;
     onsetup: () => void;
     onnotify: (msg: string) => void;
   } = $props();
@@ -80,6 +85,12 @@
         <Icon name="connect" size={28} />
         <strong>{t('connectDevice')}</strong>
         <span>{t('dhConnectSub')}</span>
+      </button>
+      <button class="card" onclick={onsdk}>
+        <Icon name="ship" size={28} />
+        <strong>{t('sdkTitle')}</strong>
+        <span>{t('dhSdkSub')}</span>
+        {#if sdk?.configured}<span class="sdk {sdkTone(sdk.status)}">{sdkText(sdk.status)}</span>{/if}
       </button>
     </div>
   </section>
@@ -159,6 +170,18 @@
     font-size: 0.8rem;
     color: var(--label-2);
     line-height: 1.35;
+  }
+  .card .sdk {
+    font-weight: 600;
+  }
+  .card .sdk.good {
+    color: var(--green);
+  }
+  .card .sdk.warn {
+    color: var(--orange);
+  }
+  .card .sdk.bad {
+    color: var(--red);
   }
   .card:hover {
     background: color-mix(in srgb, var(--accent) 9%, var(--card));

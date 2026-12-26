@@ -6,6 +6,7 @@ function once<T>(f: () => Promise<T>): () => Promise<T> {
 
 export const lazy = {
   settings: once(() => import('./SettingsDialog.svelte')),
+  sdk: once(() => import('./SdkDialog.svelte')),
   library: once(() => import('./LibraryDialog.svelte')),
   share: once(() => import('./ShareDialog.svelte')),
   keybinds: once(() => import('./KeybindDialog.svelte')),

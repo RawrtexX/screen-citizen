@@ -32,7 +32,9 @@ Every pull request is reviewed before merge.
 
 ## Ground rules
 
-- Screen Citizen only sends keyboard input and reads `Game.log`/`actionmaps.xml`. Changes that read or
+- Screen Citizen only sends keyboard input, reads `Game.log`/`actionmaps.xml` and uses the game's
+  official telemetry service. Do not copy files from CIG's SDK into this repository: its license is
+  not compatible with the GPL. Changes that read or
   modify game memory, inject code into the game or automate gameplay will not be accepted.
 - Do not add game assets, logos or third-party files without a license that allows redistribution.
 - By contributing you agree that your contribution is licensed under GPL-3.0-or-later.

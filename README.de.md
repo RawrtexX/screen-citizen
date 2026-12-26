@@ -22,7 +22,8 @@ Was drin ist:
 - Zusatzfunktionen in der Desktop-App: Handelsrouten, Mining, Schiffsdaten, Spielgeschehen, Timer, Notizen, Checkliste.
 - Handy und Tablet zeigen nur die fertige Oberfläche (plus Vollbild-Knopf), per QR-Code, verschlüsselt mit TLS 1.3.
 
-Inoffizielles Fan-Projekt, nicht mit Cloud Imperium Games verbunden.
+Inoffizielles, unabhängiges Fan-Projekt. Es wird von Roberts Space Industries und Cloud Imperium
+Games weder empfohlen noch unterstützt.
 
 ## Wie es funktioniert
 
@@ -33,8 +34,11 @@ Tablet / Handy ── Browser ── WebSocket ──► Screen Citizen (PC) ─
 - Die PC-App startet einen kleinen Webserver. Gestaltet wird in der Desktop-App; Handy und Tablet zeigen die fertige Oberfläche als Web-Seite in jedem Browser.
 - Ein Knopf schickt nur seine ID. Die PC-App schaut im Layout nach, welche Taste dazugehört, und
   drückt sie über Windows `SendInput` (Scancodes), genau wie eine echte Tastatur.
-- Es wird **nichts** aus dem Spiel gelesen und nichts ins Spiel eingeschleust. Deshalb kennt das
-  Panel den echten Zustand im Spiel nicht; Toggle-Knöpfe zeigen nur, was man gedrückt hat.
+- Freiwillig: **Mit dem Spiel verbinden** nutzt die offizielle Telemetrie von Star Citizen auf deinem
+  PC (im Spiel ab Werk aus). Vorerst zeigt sie die Verbindung und dein Schiff, weiteres ist geplant.
+- Der Spielspeicher wird **nicht** gelesen und nichts ins Spiel eingeschleust. Ohne die offizielle
+  Telemetrie liest Screen Citizen nur die Textdatei `Game.log` (und `actionmaps.xml` beim
+  Tastenimport). Den echten Zustand im Spiel zeigt das Panel noch nicht; Toggle-Knöpfe zeigen nur, was man gedrückt hat.
 - Geräte im WLAN verbinden sich **verschlüsselt (TLS 1.3)** und brauchen einen 128-Bit-Zugangsschlüssel,
   der im QR-Code steckt. Details: [SECURITY.de.md](SECURITY.de.md).
 
@@ -85,6 +89,7 @@ Voraussetzungen: Rust (stable), Node.js 22.
 ```sh
 cd web && npm install && npm run build && cd ..
 cargo run -p sc-server -- --log-only     # Server, Tasten nur protokollieren (http://127.0.0.1:7877, https://…:7878)
+cargo run -p sc-telemetry --features mock --example mock_game   # nachgebildetes Spiel, Passphrase „test“
 cd web && npm run dev                    # Oberfläche mit Hot-Reload (leitet an den Server weiter)
 cargo test && (cd web && npm test)       # Tests
 ```
@@ -94,6 +99,7 @@ Desktop-App (Windows): `cd app/src-tauri && npx @tauri-apps/cli@2 dev`
 | Ordner | Inhalt |
 |---|---|
 | `crates/sc-core` | Layout-Format, Tastennamen, Eingabe-Backends |
+| `crates/sc-telemetry` | Eigener Client für die offizielle Telemetrie des Spiels (ohne CIG-Code) und nachgebildetes Spiel für Tests |
 | `crates/sc-server` | Webserver, WebSocket, Layout-Ordner, `screen-citizen-server` |
 | `app/src-tauri` | Desktop-App (Tauri 2): Baukasten und Zusatzfunktionen |
 | `web` | Panel-Oberfläche (Svelte + TypeScript) |

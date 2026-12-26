@@ -13,7 +13,8 @@ into a customizable touch control panel for keybinds and ship power distribution
 
 **Manual:** [English (PDF)](docs/Screen-Citizen-Manual.pdf) · [Deutsch (PDF)](docs/Screen-Citizen-Anleitung.pdf)
 
-Unofficial fan project. Not affiliated with or endorsed by Cloud Imperium Games. Star Citizen® is a
+Unofficial and independent fan project. It is neither endorsed nor supported by Roberts Space
+Industries or Cloud Imperium Games. Star Citizen® is a
 trademark of Cloud Imperium Rights LLC.
 
 ## Features
@@ -49,10 +50,11 @@ Phone / tablet ── browser ── WebSocket ──► Screen Citizen (PC) ─
   tablets show it as a web page in any browser, nothing to install.
 - A button only sends its ID. The PC app looks up which key belongs to it in the layout and presses
   it through Windows `SendInput` (scan codes), just like a real keyboard.
+- Optional: **Connect to the game** uses Star Citizen's official telemetry service on your PC (off by
+  default in the game). For now it shows the connection and your ship; more is planned.
 - Screen Citizen does **not** read the game's memory and does **not** inject anything into the game
-  or change game files. The only thing it reads from the game is the text log `Game.log` (and
-  `actionmaps.xml` when you import keybindings). Because of that the panel cannot know the real
-  in-game state: toggle buttons only show what you pressed on the panel.
+  or change game files. Without the official service it only reads the text log `Game.log` (and
+  `actionmaps.xml` when you import keybindings). The panel does not yet show the real in-game state: toggle buttons only show what you pressed on the panel.
 - Devices on your Wi-Fi connect **encrypted (TLS 1.3)** and need a 128-bit access key, which is in
   the QR code. Details: [SECURITY.md](SECURITY.md).
 
@@ -110,6 +112,7 @@ Requirements: Rust (stable), Node.js 22.
 ```sh
 cd web && npm install && npm run build && cd ..
 cargo run -p sc-server -- --log-only     # server, only logs key presses (http://127.0.0.1:7877, https://…:7878)
+cargo run -p sc-telemetry --features mock --example mock_game   # simulated game, passphrase "test"
 cd web && npm run dev                    # UI with hot reload (proxies to the server)
 cargo test && (cd web && npm test)       # tests
 ```
@@ -119,6 +122,7 @@ Desktop app (Windows): `cd app/src-tauri && npx @tauri-apps/cli@2 dev`
 | Folder | Contents |
 |---|---|
 | `crates/sc-core` | Layout format, key names, input backends |
+| `crates/sc-telemetry` | Own client for the game's official telemetry service (no CIG code) and a simulated game for tests |
 | `crates/sc-server` | Web server, WebSocket, layout folder, `screen-citizen-server` |
 | `app/src-tauri` | Desktop app (Tauri 2): designer and extra tools |
 | `web` | Panel UI (Svelte + TypeScript) |

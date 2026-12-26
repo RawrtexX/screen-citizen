@@ -6,12 +6,17 @@ wird nicht von Cloud Imperium Games betrieben oder unterstützt.
 
 ## English
 
-- Screen Citizen collects **no personal data**, has **no account**, **no ads** and **no telemetry**.
+- Screen Citizen collects **no personal data**, has **no account**, **no ads** and sends **no
+  usage data**.
 - Everything runs on your PC. Tablets and phones only connect to the PC inside your **own home
   network** (encrypted, TLS 1.3). None of this goes to the internet.
 - Settings, layouts and keys are stored **locally only**, on the PC or in the device's browser.
 - The app reads Star Citizen's `Game.log` on your PC to show your ship and game events. This data
   never leaves the PC.
+- If you turn on **Connect to the game**, the app also reads the game's official telemetry on your PC:
+  connection, the actions the game offers and the ship you control. It is shown only on this PC, kept
+  only in memory and never leaves the PC. The passphrase is stored on the PC (encrypted on Windows).
+  “Disconnect” stops this and deletes the passphrase.
 - Only the trade and mining tools fetch public price data from **UEX** (api.uexcorp.uk). No data
   about you is sent; like any website, UEX sees the IP address.
 - Contact: via the issues of the project's GitHub repository.
@@ -19,13 +24,18 @@ wird nicht von Cloud Imperium Games betrieben oder unterstützt.
 ## Deutsch
 
 - Screen Citizen sammelt **keine personenbezogenen Daten**, hat **kein Benutzerkonto**, **keine
-  Werbung** und **keine Telemetrie**.
+  Werbung** und sendet **keine Nutzungsdaten**.
 - Alles läuft auf deinem PC. Tablets und Handys verbinden sich nur im **eigenen Heimnetz** mit
   dem PC (verschlüsselt, TLS 1.3). Nichts davon geht ins Internet.
 - Einstellungen, Layouts und Schlüssel werden **nur lokal** auf dem PC bzw. im Browser des Geräts
   gespeichert.
 - Das Programm liest die Datei `Game.log` von Star Citizen auf deinem PC, um Schiff und
   Spielgeschehen anzuzeigen. Diese Daten verlassen den PC nicht.
+- Wenn du **Mit dem Spiel verbinden** einrichtest, liest das Programm zusätzlich die offizielle
+  Telemetrie des Spiels auf deinem PC: Verbindung, angebotene Aktionen und das Schiff, das du
+  steuerst. Angezeigt wird das nur auf diesem PC, gehalten nur im Arbeitsspeicher; es verlässt den PC
+  nicht. Die Passphrase liegt auf dem PC (unter Windows verschlüsselt). „Trennen“ beendet das und
+  löscht die Passphrase.
 - Nur die Werkzeuge für Handel und Mining fragen öffentliche Preisdaten bei **UEX** (api.uexcorp.uk) ab.
   Dabei werden keine Daten über dich gesendet; UEX sieht wie jede Webseite die IP-Adresse.
 - Kontakt: über die Issues im GitHub-Repository des Projekts.
