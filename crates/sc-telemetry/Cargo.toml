@@ -1,0 +1,33 @@
+[package]
+name = "sc-telemetry"
+description = "Eigener Client für die offizielle Telemetrie-Schnittstelle von Star Citizen"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+# Nachgebildetes Spiel für Tests und zum Entwickeln ohne Star Citizen.
+mock = ["tonic/server", "tonic/router"]
+
+[dependencies]
+prost = "0.14"
+serde.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tokio-stream = { version = "0.1", features = ["net"] }
+tonic = { version = "0.14", default-features = false, features = ["codegen", "channel"] }
+tonic-prost = "0.14"
+tracing.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.60", features = ["Win32_Foundation", "Win32_Security_Cryptography"] }
+
+[build-dependencies]
+tonic-build = "0.14"
+
+[dev-dependencies]
+sc-telemetry = { path = ".", features = ["mock"] }
+
+[[example]]
+name = "mock_game"
+required-features = ["mock"]

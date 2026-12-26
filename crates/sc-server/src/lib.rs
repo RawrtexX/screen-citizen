@@ -11,6 +11,7 @@
 mod game;
 mod layouts;
 mod presets;
+mod sdk;
 pub mod gamelog;
 pub mod keybinds;
 pub mod security;
@@ -53,6 +54,8 @@ pub struct Config {
     pub game_log: GameLog,
     /// Feste `actionmaps.xml` für den Import der Tastenbelegung. Ohne: übliche Orte.
     pub actionmaps: Option<PathBuf>,
+    /// Port der offiziellen Telemetrie-Schnittstelle des Spiels auf diesem PC.
+    pub sdk_port: u16,
 }
 
 /// Quelle für die Schiffserkennung.
@@ -69,7 +72,7 @@ pub enum GameLog {
 impl Config {
     pub fn new() -> Self {
         let data_dir = layouts::data_dir();
-        Config { port: 7878, local_port: 7877, layouts_dir: data_dir.join("layouts"), data_dir, lan: true, game_log: GameLog::Auto, actionmaps: None }
+        Config { port: 7878, local_port: 7877, layouts_dir: data_dir.join("layouts"), data_dir, lan: true, game_log: GameLog::Auto, actionmaps: None, sdk_port: sc_telemetry::DEFAULT_PORT }
     }
 }
 
@@ -109,6 +112,8 @@ pub(crate) struct AppState {
     pub presets_dir: PathBuf,
     /// Zählt jede Änderung an Layouts oder am aktiven Layout; Geräte laden dann neu.
     pub layouts_rev: tokio::sync::watch::Sender<u64>,
+    /// Verbindung zur offiziellen Schnittstelle des Spiels.
+    pub sdk: sdk::Sdk,
 }
 
 impl AppState {
@@ -236,6 +241,7 @@ pub async fn start_with_token(
         active_file: config.data_dir.join("active-layout.txt"),
         presets_dir: config.data_dir.join("presets"),
         layouts_rev: tokio::sync::watch::channel(0).0,
+        sdk: sdk::Sdk::start(&config.data_dir, config.sdk_port),
     });
     state.reload();
     let app = router(state.clone());
@@ -294,6 +300,7 @@ fn router(state: Arc<AppState>) -> Router {
         .route("/api/templates", get(templates))
         .route("/api/game", get(game::get).put(game::put))
         .route("/api/game/scan", post(game::scan))
+        .route("/api/sdk", get(sdk::get).put(sdk::put))
         .route("/api/overlay/rotate", post(rotate_overlay))
         .route("/ws", get(ws::handler))
         .route_layer(axum::middleware::from_fn_with_state(state.clone(), require_token));

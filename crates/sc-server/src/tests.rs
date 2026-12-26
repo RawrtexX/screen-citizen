@@ -39,8 +39,12 @@ async fn start_test_server(lan: bool) -> TestServer {
 }
 
 async fn start_test_server_with(lan: bool, game_log: crate::GameLog) -> TestServer {
+    start_test_server_sdk(lan, game_log, 1).await
+}
+
+async fn start_test_server_sdk(lan: bool, game_log: crate::GameLog, sdk_port: u16) -> TestServer {
     let dir = std::env::temp_dir().join(format!("sc-srv-{}", security::random_token()));
-    let config = Config { port: 0, local_port: 0, layouts_dir: dir.join("layouts"), data_dir: dir.clone(), lan, game_log, actionmaps: Some(dir.join("actionmaps.xml")) };
+    let config = Config { port: 0, local_port: 0, layouts_dir: dir.join("layouts"), data_dir: dir.clone(), lan, game_log, actionmaps: Some(dir.join("actionmaps.xml")), sdk_port };
     let rec = Arc::new(Recorder::default());
     let running = start_with_token(config, rec.clone(), TokenStore::fixed(TOKEN)).await.unwrap();
     let base = format!("127.0.0.1:{}", running.local_addr.port());
@@ -498,4 +502,43 @@ async fn presets_can_be_saved_listed_restored_and_deleted() {
 
     assert_eq!(http_send(&srv.base, "DELETE", &format!("/api/presets/vor-dem-umbau{t}"), "").await.0, 204);
     assert_eq!(http_send(&srv.base, "DELETE", &format!("/api/presets/vor-dem-umbau{t}"), "").await.0, 404);
+}
+
+#[tokio::test]
+async fn sdk_connects_with_the_pasted_passphrase() {
+    let game = sc_telemetry::mock::MockGame::start(0, "geheim-123").await.unwrap();
+    game.set_ship(Some(("Aegis Gladius", "AEGS_Gladius")));
+    let srv = start_test_server_sdk(false, crate::GameLog::Off, game.addr.port()).await;
+    let path = format!("/api/sdk?token={TOKEN}");
+    let (status, _, body) = http_get(&srv.base, &path).await;
+    assert_eq!(status, 200);
+    assert!(body.contains("\"status\":\"off\"") && body.contains("\"configured\":false"), "{body}");
+
+    assert_eq!(http_send(&srv.base, "PUT", &path, r#"{"passphrase":"grün"}"#).await.0, 400);
+    assert_eq!(http_send(&srv.base, "PUT", &path, r#"{"passphrase":" geheim-123 "}"#).await.0, 200);
+    let mut body = String::new();
+    for _ in 0..50 {
+        body = http_get(&srv.base, &path).await.2;
+        if body.contains("\"connected\"") {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+    assert!(body.contains("\"connected\"") && body.contains("Aegis Gladius") && body.contains("\"actions\":3"), "{body}");
+    assert!(!body.contains("geheim"), "Die Passphrase darf nie zurückkommen: {body}");
+    assert!(srv.dir.join("sdk-passphrase.bin").exists());
+
+    // Trennen löscht auch die gespeicherte Passphrase.
+    let (status, body) = http_send(&srv.base, "PUT", &path, r#"{"passphrase":null}"#).await;
+    assert_eq!(status, 200);
+    assert!(body.contains("\"off\"") && !body.contains("Gladius"), "{body}");
+    assert!(!srv.dir.join("sdk-passphrase.bin").exists());
+}
+
+#[test]
+fn sdk_setup_is_only_for_this_pc() {
+    assert!(sdk::from_this_pc("127.0.0.1".parse().unwrap()));
+    assert!(sdk::from_this_pc("::1".parse().unwrap()));
+    assert!(sdk::from_this_pc("::ffff:127.0.0.1".parse().unwrap()));
+    assert!(!sdk::from_this_pc("192.168.1.20".parse().unwrap()));
 }

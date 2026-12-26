@@ -1,4 +1,4 @@
-import type { GameState, GameStatus, ImportResult, Info, KeybindList, Layout, LayoutList, PresetSummary, Theme } from './types';
+import type { GameState, GameStatus, ImportResult, Info, KeybindList, Layout, LayoutList, PresetSummary, SdkStatus, Theme } from './types';
 
 export const TOKEN_KEY = 'screen-citizen-token';
 
@@ -133,6 +133,20 @@ export class Api {
   }
   async scanGame(): Promise<GameStatus> {
     return this.post<GameStatus>('/api/game/scan');
+  }
+  /** Offizielle Schnittstelle des Spiels (nur am PC). */
+  sdkStatus() {
+    return this.get<SdkStatus>('/api/sdk');
+  }
+  /** Passphrase aus dem Spiel speichern und verbinden; null = trennen und löschen. */
+  async setSdkPassphrase(passphrase: string | null): Promise<SdkStatus> {
+    const res = await fetch('/api/sdk', {
+      method: 'PUT',
+      headers: { 'x-screen-citizen-token': this.token, 'content-type': 'application/json' },
+      body: JSON.stringify({ passphrase }),
+    });
+    if (!res.ok) throw new Error(await res.text());
+    return res.json() as Promise<SdkStatus>;
   }
   /** Mitgelieferte Vorlagen (Galerie). */
   templates() {

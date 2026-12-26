@@ -60,6 +60,10 @@ locked. It can be renewed in the settings.
   Only exception: the "Trade" and "Mining" tools load public prices from `https://api.uexcorp.uk` in
   the browser (no key, no data about you). The Content Security Policy allows only this one external
   address.
+- **Official game telemetry** (optional): the connection goes only to 127.0.0.1, because the game does
+  not encrypt it. Keep “Local Services Access” in the game on “Local Only”. The passphrase can only be
+  set or deleted on the PC, is never returned or logged, and is encrypted with Windows DPAPI for your
+  Windows account. A rejected passphrase is not sent again.
 - **Limited macros**: at most 20 steps and 30 seconds, only keys from the layout file; a running macro
   does not start twice.
 - **No interference with the game**: no reading of game memory, no injection.
@@ -77,6 +81,7 @@ In the data folder (Windows: `%APPDATA%\Screen Citizen\config`):
 | `tls/cert.der`, `tls/hosts.txt` | Certificate and the addresses it is valid for |
 | `layouts/*.json` | Layouts |
 | `overlay-token.txt` | Read-only key for the stream overlay |
+| `sdk-passphrase.bin` | Passphrase for the game's telemetry (encrypted on Windows) |
 | `settings.json` | Selected game folder |
 
 The folder is in the user profile and only readable by your own Windows user.

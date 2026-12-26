@@ -55,6 +55,10 @@ Layouts und alle anderen Schnittstellen bleiben gesperrt. Erneuern in den Einste
   persönlichen Daten erhoben. Einzige Ausnahme: Die Werkzeuge „Handel“ und „Mining“ laden im Browser
   öffentliche Preise von `https://api.uexcorp.uk` (ohne Schlüssel, ohne Daten über dich). Die
   Content-Security-Policy erlaubt nur diese eine fremde Adresse.
+- **Offizielle Telemetrie des Spiels** (freiwillig): Die Verbindung geht nur zu 127.0.0.1, weil das
+  Spiel sie nicht verschlüsselt. „Local Services Access“ im Spiel auf „Local Only“ lassen. Die
+  Passphrase lässt sich nur am PC setzen und löschen, wird nie zurückgegeben oder protokolliert und ist
+  mit Windows-DPAPI für dein Windows-Konto verschlüsselt. Eine abgewiesene wird nicht erneut gesendet.
 - **Makros begrenzt**: höchstens 20 Schritte, 30 Sekunden, nur Tasten aus der Layout-Datei; ein
   laufendes Makro startet nicht doppelt.
 - **Kein Eingriff ins Spiel**: kein Lesen des Spielspeichers, keine Injektion.
@@ -72,6 +76,7 @@ Im Datenordner (Windows: `%APPDATA%\Screen Citizen\config`):
 | `tls/cert.der`, `tls/hosts.txt` | Zertifikat und Adressen, für die es gilt |
 | `layouts/*.json` | Layouts |
 | `overlay-token.txt` | Nur-Lesen-Schlüssel für das Stream-Overlay |
+| `sdk-passphrase.bin` | Passphrase für die Telemetrie des Spiels (unter Windows verschlüsselt) |
 | `settings.json` | gewählter Spielordner |
 
 Der Ordner liegt im Benutzerprofil und ist nur für den eigenen Windows-Benutzer lesbar.

@@ -2,7 +2,7 @@
   // Desktop-App: hier wird gestaltet. Einziger Editor ist der Baukasten für die Oberfläche von
   // Handy und Tablet; dazu kommen die Zusatzfunktionen (Handelsrouten, Mining …).
   import { Api, Connection, resolveToken, themeVars, type ConnectionState } from './lib/api';
-  import type { GameState, Info, KeybindAction, Layout, LayoutSummary } from './lib/types';
+  import type { GameState, Info, KeybindAction, Layout, LayoutSummary, SdkStatus } from './lib/types';
   import Lazy from './lib/Lazy.svelte';
   import { lazy, preloadLazy } from './lib/lazy';
   import DesktopHome from './lib/DesktopHome.svelte';
@@ -32,6 +32,8 @@
   let gameFound = $state<boolean | null>(null);
   let gameActions = $state<KeybindAction[]>([]);
   let showConnect = $state(false);
+  let showSdk = $state(false);
+  let sdk = $state<SdkStatus | null>(null);
   let showKeys = $state(false);
   let showWelcome = $state(!localStorage.getItem('sc-welcomed'));
   let showSettings = $state(false);
@@ -228,6 +230,18 @@
     preloadLazy();
   });
 
+  // Stand der offiziellen Schnittstelle, solange das Fenster sichtbar ist.
+  $effect(() => {
+    if (!api) return;
+    const a = api;
+    const poll = () => {
+      if (!document.hidden) a.sdkStatus().then((s) => (sdk = s)).catch(() => (sdk = null));
+    };
+    poll();
+    const timer = setInterval(poll, 2000);
+    return () => clearInterval(timer);
+  });
+
   // Farbthema des gezeigten Layouts.
   const shown = $derived(draft ?? layout);
   const themeShip = $derived.by(() => {
@@ -293,6 +307,8 @@
     onkeys={() => (showKeys = true)}
     onlibrary={() => (showLibrary = true)}
     onconnect={() => (showConnect = true)}
+    {sdk}
+    onsdk={() => (showSdk = true)}
     onsetup={() => (showSettings = true)}
     onnotify={notify}
   />
@@ -364,6 +380,7 @@
       }}
     />
   {/if}
+  {#if showSdk && api}<Lazy load={lazy.sdk} {api} status={sdk} onstatus={(s: SdkStatus) => (sdk = s)} onclose={() => (showSdk = false)} />{/if}
   {#if showConnect && api}<Lazy load={lazy.connect} {api} {info} onclose={() => (showConnect = false)} />{/if}
 {/if}
 

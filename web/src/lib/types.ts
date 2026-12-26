@@ -184,6 +184,16 @@ export interface GameStatus {
   actionmaps: string | null;
 }
 
+/** Verbindung zur offiziellen Schnittstelle des Spiels (crates/sc-server/src/sdk.rs). */
+export interface SdkStatus {
+  status: 'off' | 'connecting' | 'offline' | 'notReady' | 'rejected' | 'incompatible' | 'connected' | 'stale';
+  /** Eine Passphrase ist hinterlegt. */
+  configured: boolean;
+  inGame: boolean;
+  ship: { name: string; class: string } | null;
+  actions: number;
+}
+
 export interface KeybindAction {
   action: string;
   label: string;
