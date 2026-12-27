@@ -8,10 +8,11 @@ use axum::extract::{ConnectInfo, State};
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use axum::Json;
-use sc_telemetry::{Client, Mode, Passphrase, PassphraseFile, Ship, State as SdkState, Status, Switches};
+use sc_telemetry::{Client, Mode, Outcome, Passphrase, PassphraseFile, Readings, Ship, State as SdkState, Status, Switches};
 use serde::{Deserialize, Serialize};
 use std::net::{IpAddr, SocketAddr};
 use std::path::Path;
+use sc_core::{Button, PressMode};
 use std::sync::Arc;
 use tokio::sync::watch;
 
@@ -32,6 +33,28 @@ impl Sdk {
         self.client.state()
     }
 
+    /// Geht dieser Knopf direkt über das Spiel statt über eine Taste? Dann mit welcher Haltezeit?
+    pub(crate) fn direct(&self, b: &Button) -> Option<(String, Option<u64>)> {
+        // „Gedrückt halten“ geht nur mit der Taste: Das Spiel will die Dauer schon vorher wissen.
+        if b.mode == PressMode::Hold || !b.then.is_empty() {
+            return None;
+        }
+        let name = b.action.as_deref()?;
+        let state = self.client.state();
+        let state = state.borrow();
+        let action = state.offers(name)?;
+        let hold = (b.mode == PressMode::Long && action.holdable).then_some(b.hold_ms);
+        Some((name.to_string(), hold))
+    }
+
+    pub(crate) fn connected(&self) -> bool {
+        matches!(self.client.state().borrow().status, Status::Connected | Status::Stale)
+    }
+
+    pub(crate) async fn trigger(&self, action: &str, hold_ms: Option<u64>) -> Outcome {
+        self.client.trigger(action, hold_ms).await
+    }
+
     fn status(&self) -> SdkStatus {
         let state = self.client.state();
         let state = state.borrow();
@@ -41,6 +64,7 @@ impl Sdk {
             in_game: state.in_game,
             ship: state.ship.clone(),
             actions: state.actions.len(),
+            actions_blocked: state.actions_blocked,
         }
     }
 }
@@ -50,18 +74,23 @@ impl Sdk {
 pub(crate) struct Live {
     /// Verbunden. Sonst sind alle Angaben leer, und es gilt wieder die Game.log.
     live: bool,
+    /// Das Spiel schickt gerade nichts Neues, die Werte sind also alt.
+    stale: bool,
     ship: Option<Ship>,
     mode: Option<Mode>,
     switches: Switches,
+    readings: Readings,
 }
 
 impl From<&SdkState> for Live {
     fn from(s: &SdkState) -> Self {
         Live {
             live: matches!(s.status, Status::Connected | Status::Stale),
+            stale: s.status == Status::Stale,
             ship: s.ship.clone(),
             mode: s.mode,
             switches: s.switches.clone(),
+            readings: s.readings.clone(),
         }
     }
 }
@@ -76,6 +105,8 @@ struct SdkStatus {
     ship: Option<Ship>,
     /// Zahl der Aktionen, die das Spiel annimmt.
     actions: usize,
+    /// Das Spiel nimmt gerade keine Aktionen an, Tasten springen ein.
+    actions_blocked: bool,
 }
 
 pub(crate) fn from_this_pc(ip: IpAddr) -> bool {
@@ -123,5 +154,5 @@ pub(crate) async fn put(
     let configured = passphrase.is_some();
     let status = if configured { Status::Connecting } else { Status::Off };
     state.sdk.client.set_passphrase(passphrase);
-    Json(SdkStatus { status, configured, in_game: false, ship: None, actions: 0 }).into_response()
+    Json(SdkStatus { status, configured, in_game: false, ship: None, actions: 0, actions_blocked: false }).into_response()
 }

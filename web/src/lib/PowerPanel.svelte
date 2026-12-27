@@ -11,12 +11,15 @@
     storageKey,
     send,
     fill = false,
+    on,
   }: {
     module: PowerModule;
     storageKey: string;
     send: (buttonId: string) => boolean;
     /** Ganze Fläche füllen (Handy-Seite): alle Komponenten sichtbar, Größen passen sich an. */
     fill?: boolean;
+    /** Echtes An/Aus je Systemgruppe (nach `icon`), wenn das Spiel es meldet. */
+    on?: Record<string, boolean>;
   } = $props();
 
   // Platz, den die Komponenten im Füllmodus haben, und daraus: wie viele Zeilen, wie groß alles ist.
@@ -104,6 +107,7 @@
 <div class="power" class:fill>
   <div class="summary">
     <span class="title">{t('power')}</span>
+    {#if fill}<span class="est">{t('powerEstimated')}</span>{/if}
     <div class="totalbar" role="meter" aria-valuemin="0" aria-valuemax={module.total} aria-valuenow={total}>
       {#each Array(module.total) as _, i}
         <span class="seg" class:on={i < total}></span>
@@ -122,14 +126,15 @@
   >
     {#each module.components as c (c.id)}
       {@const lvl = levels[c.id] ?? 0}
-      <div class="col">
+      {@const off = on?.[c.icon] === false}
+      <div class="col" class:off>
         <button class="pm" onclick={() => change(c.id, 1)} aria-label="+ {compLabel(c)}">+</button>
         <div class="bar" class:blink={flash?.startsWith(`${c.id}:`)}>
           {#each Array(c.max) as _, i}
             <span class="seg" class:on={c.max - 1 - i < lvl}></span>
           {/each}
         </div>
-        <div class="lvl">{lvl}/{c.max}</div>
+        <div class="lvl">{off ? t('powerOff') : `${lvl}/${c.max}`}</div>
         {#if !small}<Icon name={c.icon} />{/if}
         <div class="name">{compLabel(c)}</div>
         <button class="pm" onclick={() => change(c.id, -1)} aria-label="− {compLabel(c)}">−</button>
@@ -163,6 +168,17 @@
     text-transform: uppercase;
     color: var(--accent);
     text-shadow: var(--glow);
+  }
+  .est {
+    font-size: 0.75rem;
+    color: var(--label-2);
+  }
+  .off .bar {
+    opacity: 0.35;
+  }
+  .off .lvl {
+    color: var(--red-text);
+    font-weight: 700;
   }
   .totalbar {
     flex: 1;

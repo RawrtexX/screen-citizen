@@ -107,7 +107,7 @@
     if (changed) localStorage.setItem('sc-toggles', JSON.stringify(toggles));
   }
 
-  const connection = token ? new Connection(token, (s) => (conn = s), notify, onGame, onLayouts, onSdk) : null;
+  const connection = token ? new Connection(token, (s) => (conn = s), notify, onGame, onLayouts, onSdk, undefined, (r) => notify(t(`refused_${r}`))) : null;
 
   function send(kind: 'down' | 'up', id: string): boolean {
     if (!layout) return false;
@@ -204,7 +204,7 @@
         bind:index={phoneIdx}
         landscape={view.landscape}
         {conn}
-        live={!!sdk?.live}
+        live={sdk}
         isActive={(b) => realState(sdk, b) ?? !!toggles[`${layout!.id}/${b.id}`]}
         onpress={press}
         onrelease={release}

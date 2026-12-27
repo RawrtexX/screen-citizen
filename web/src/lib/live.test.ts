@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { currentShip, layoutForMode, realState } from './live';
+import { SAMPLE } from './displays';
 import type { Button, GameState, LayoutSummary, SdkLive } from './types';
 
-const live = (x: Partial<SdkLive> = {}): SdkLive => ({ live: true, ship: null, mode: null, switches: {}, ...x });
+const live = (x: Partial<SdkLive> = {}): SdkLive => ({ live: true, stale: false, ship: null, mode: null, switches: {}, readings: SAMPLE, ...x });
 const game = { ship: { class: 'DRAK_Cutlass_Black', name: null, pilot: false } } as unknown as GameState;
 
 describe('live', () => {

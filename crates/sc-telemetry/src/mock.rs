@@ -2,7 +2,7 @@
 //! Für Tests und zum Entwickeln ohne laufendes Spiel (`cargo run -p sc-telemetry --example mock_game
 //! --features mock`).
 
-use crate::messages::{Action, ActionList, Actor, ActorState, Empty, Frame, Game, Header, Vehicle, VehicleState, IN_GAME};
+use crate::messages::{Action, ActionList, Actor, ActorState, Empty, TrackedContract, Trigger, TriggerResult, Frame, Game, Header, Vehicle, VehicleState, IN_GAME};
 use crate::rpc::game_telemetry_service_server::{GameTelemetryService, GameTelemetryServiceServer};
 use std::net::{Ipv4Addr, SocketAddr};
 use std::pin::Pin;
@@ -16,6 +16,10 @@ struct World {
     passphrase: String,
     ship: Option<VehicleState>,
     operator_mode: Option<i32>,
+    contract: Option<TrackedContract>,
+    /// Antwort auf Aktionen: Status wie im Spiel, `None` = im Spiel ausgeschaltet.
+    answer: Option<i32>,
+    triggered: Vec<(String, Option<u32>)>,
     actions: Vec<Action>,
     sequence: u64,
     frozen: bool,
@@ -36,6 +40,9 @@ impl MockGame {
             passphrase: passphrase.into(),
             ship: None,
             operator_mode: None,
+            contract: None,
+            answer: Some(1),
+            triggered: Vec::new(),
             actions: vec![
                 action("v_lights", "lights_controller", false),
                 action("v_toggle_landing_system", "spaceship_movement", false),
@@ -72,6 +79,22 @@ impl MockGame {
         self.world.lock().unwrap().operator_mode = mode;
     }
 
+    /// Verfolgter Auftrag. Die Angaben dazu kommen wie im Spiel nur ein einziges Mal.
+    pub fn set_contract(&self, contract: Option<TrackedContract>) {
+        self.world.lock().unwrap().contract = contract;
+    }
+
+    /// Wie das Spiel auf Aktionen antwortet, siehe [`TriggerResult::status`]. `None`: Aktionen sind
+    /// in den Optionen ausgeschaltet.
+    pub fn answer_actions(&self, status: Option<i32>) {
+        self.world.lock().unwrap().answer = status;
+    }
+
+    /// Bisher ausgelöste Aktionen mit Haltezeit.
+    pub fn triggered(&self) -> Vec<(String, Option<u32>)> {
+        self.world.lock().unwrap().triggered.clone()
+    }
+
     /// Wie „Regenerate“ im Spiel: offene Verbindungen enden.
     pub fn set_passphrase(&self, passphrase: &str) {
         self.world.lock().unwrap().passphrase = passphrase.into();
@@ -99,7 +122,7 @@ struct Service(Arc<Mutex<World>>);
 impl Service {
     /// Prüft die Passphrase und gibt sie zurück, damit ein Strom eine Erneuerung bemerkt.
     #[allow(clippy::result_large_err)]
-    fn check(&self, req: &Request<Empty>) -> Result<String, Status> {
+    fn check<T>(&self, req: &Request<T>) -> Result<String, Status> {
         let mut world = self.0.lock().unwrap();
         world.calls += 1;
         let given = req.metadata().get("authorization").and_then(|v| v.to_str().ok()).and_then(|v| v.strip_prefix("Bearer "));
@@ -138,16 +161,45 @@ impl GameTelemetryService for Service {
         self.check(&req)?;
         Ok(Response::new(ActionList { actions: self.0.lock().unwrap().actions.clone() }))
     }
+
+    async fn trigger_game_action(&self, req: Request<Trigger>) -> Result<Response<TriggerResult>, Status> {
+        self.check(&req)?;
+        let mut w = self.0.lock().unwrap();
+        let Some(status) = w.answer else {
+            return Err(Status::permission_denied("actions are off"));
+        };
+        let t = req.into_inner();
+        if status == 1 {
+            // Damit man die Wirkung sieht: Licht und Fahrwerk schalten wirklich um.
+            if let Some(ship) = &mut w.ship {
+                match t.action.as_str() {
+                    "v_lights" => ship.lights_enabled = !ship.lights_enabled,
+                    "v_toggle_landing_system" => {
+                        if let Some(gear) = ship.flight.as_mut().and_then(|f| f.state.as_mut()).and_then(|s| s.gear.as_mut()) {
+                            *gear = if *gear == 3 { 1 } else { 3 };
+                        }
+                    }
+                    _ => {}
+                }
+            }
+            w.triggered.push((t.action, t.hold_ms));
+        }
+        Ok(Response::new(TriggerResult { status }))
+    }
 }
 
 fn frame(w: &mut World) -> Frame {
     if !w.frozen {
         w.sequence += 1;
     }
+    let contract = w.contract.clone();
+    if let Some(c) = &mut w.contract {
+        c.details = None;
+    }
     Frame {
         header: Some(Header { sequence: w.sequence }),
         vehicle: w.ship.clone().map(|state| Vehicle { state: Some(state) }),
-        actor: Some(Actor { state: Some(ActorState { operator_mode: w.operator_mode }) }),
+        actor: Some(Actor { state: Some(ActorState { operator_mode: w.operator_mode, contract }) }),
         game: Some(Game { state: IN_GAME }),
         ..Default::default()
     }

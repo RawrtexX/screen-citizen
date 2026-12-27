@@ -18,6 +18,7 @@ fn main() {
         .name("GameTelemetryService")
         .method(method("telemetry_stream", "TelemetryStream", "Empty", "Frame").server_streaming().build())
         .method(method("list_triggerable_actions", "ListTriggerableActions", "Empty", "ActionList").build())
+        .method(method("trigger_game_action", "TriggerGameAction", "Trigger", "TriggerResult").build())
         .build();
     Builder::new()
         .build_server(std::env::var_os("CARGO_FEATURE_MOCK").is_some())

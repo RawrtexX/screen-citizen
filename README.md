@@ -52,7 +52,10 @@ Phone / tablet ── browser ── WebSocket ──► Screen Citizen (PC) ─
   it through Windows `SendInput` (scan codes), just like a real keyboard.
 - Optional: **Connect to the game** uses Star Citizen's official telemetry service on your PC (off by
   default in the game). Buttons for landing gear, lights, power, shields and flight assists then show the
-  real state, and the layout can switch by itself while mining, salvaging or scanning.
+  real state, the layout can switch by itself while mining, salvaging or scanning, and displays show
+  shields, hull, fuel, quantum travel, warnings and your tracked contract. If you also allow “Game Telemetry
+  Actions”, buttons act directly in the game; whatever the game does not offer there still uses the key.
+  Macros are paused while connected. An action only ever runs because you pressed a button.
 - Screen Citizen does **not** read the game's memory and does **not** inject anything into the game
   or change game files. Without the official service it only reads the text log `Game.log` (and
   `actionmaps.xml` when you import keybindings). Where the real state is

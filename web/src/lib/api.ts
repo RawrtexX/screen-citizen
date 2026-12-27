@@ -1,4 +1,4 @@
-import type { GameState, GameStatus, ImportResult, Info, KeybindList, Layout, LayoutList, PresetSummary, SdkLive, SdkStatus, Theme } from './types';
+import type { GameState, GameStatus, ImportResult, Info, KeybindList, Layout, LayoutList, PresetSummary, Refusal, SdkLive, SdkStatus, Theme } from './types';
 
 export const TOKEN_KEY = 'screen-citizen-token';
 
@@ -184,6 +184,7 @@ export class Connection {
     private onSdk: (live: SdkLive) => void = () => {},
     /** Der PC hat eine neue Fassung der Oberfläche: Diese Seite ist veraltet. */
     private onOutdated: () => void = () => location.reload(),
+    private onRefused: (reason: Refusal) => void = () => {},
   ) {
     this.open();
   }
@@ -211,6 +212,8 @@ export class Connection {
         } else if (msg.t === 'sdk') {
           delete msg.t;
           this.onSdk(msg as SdkLive);
+        } else if (msg.t === 'refused') {
+          this.onRefused(msg.reason);
         }
       } catch {
         /* ignorieren */

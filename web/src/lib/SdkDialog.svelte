@@ -44,6 +44,7 @@
         {#if status.status === 'connected'}
           <span>{status.ship ? t('sdkShip', { ship: status.ship.name }) : status.inGame ? t('sdkNoShip') : t('sdkMenu')}</span>
           <span>{t('sdkActions', { n: String(status.actions) })}</span>
+          {#if status.actionsBlocked}<span class="blocked">{t('sdkBlocked')}</span>{/if}
           {#if switches.length}
             <span class="switches" aria-label={t('sdkSwitches')}>
               {#each switches as s (s.id)}<span class:on={s.on}>{s.label}: {s.on ? t('sdkOn') : t('sdkOffShort')}</span>{/each}
@@ -56,6 +57,7 @@
     <ol>
       <li>{t('sdkStep1')}</li>
       <li>{t('sdkStep2')}</li>
+      <li>{t('sdkStepActions')}</li>
       <li>{t('sdkStep3')}</li>
     </ol>
     <form
@@ -134,6 +136,9 @@
     border-radius: var(--r-lg);
     background: color-mix(in srgb, var(--tone) 13%, transparent);
     font-size: 0.9rem;
+  }
+  .blocked {
+    color: var(--orange);
   }
   .switches {
     display: flex;

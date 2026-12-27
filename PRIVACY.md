@@ -15,7 +15,8 @@ wird nicht von Cloud Imperium Games betrieben oder unterstützt.
   never leaves the PC.
 - If you turn on **Connect to the game**, the app also reads the game's official telemetry on your PC:
   connection, the actions the game offers, the ship you control, its switches (such as lights or landing
-  gear) and your current activity (such as mining). Only this PC and the phones and tablets you connected
+  gear), values such as shields and fuel, your quantum destination, your tracked contract and your current
+  activity (such as mining). Only this PC and the phones and tablets you connected
   in your home network show it. It never goes to the internet and never appears in the stream overlay.
   Devices remember the last switch positions in the browser. The passphrase is stored on the PC (encrypted on Windows).
   “Disconnect” stops this and deletes the passphrase.
@@ -35,7 +36,8 @@ wird nicht von Cloud Imperium Games betrieben oder unterstützt.
   Spielgeschehen anzuzeigen. Diese Daten verlassen den PC nicht.
 - Wenn du **Mit dem Spiel verbinden** einrichtest, liest das Programm zusätzlich die offizielle
   Telemetrie des Spiels auf deinem PC: Verbindung, angebotene Aktionen, das Schiff, das du
-  steuerst, seine Schalter (etwa Licht oder Fahrwerk) und deine Tätigkeit (etwa Mining). Das zeigen nur
+  steuerst, seine Schalter (etwa Licht oder Fahrwerk), Werte wie Schilde und Treibstoff, dein Quantenziel,
+  deinen verfolgten Auftrag und deine Tätigkeit (etwa Mining). Das zeigen nur
   dieser PC und die Handys und Tablets, die du im Heimnetz verbunden hast. Es geht nie ins Internet und
   erscheint nie im Stream-Overlay. Geräte merken sich die letzten Schalterstellungen im Browser. Die
   Passphrase liegt auf dem PC (unter Windows verschlüsselt). „Trennen“ beendet das und

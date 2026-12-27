@@ -36,7 +36,10 @@ Tablet / Handy ── Browser ── WebSocket ──► Screen Citizen (PC) ─
   drückt sie über Windows `SendInput` (Scancodes), genau wie eine echte Tastatur.
 - Freiwillig: **Mit dem Spiel verbinden** nutzt die offizielle Telemetrie von Star Citizen auf deinem
   PC (im Spiel ab Werk aus). Knöpfe für Fahrwerk, Licht, Strom, Schilde und Flughilfen zeigen dann den
-  echten Zustand, und das Layout kann beim Mining, Bergen oder Scannen von selbst wechseln.
+  echten Zustand, das Layout kann beim Mining, Bergen oder Scannen von selbst wechseln, und Anzeigen zeigen
+  Schilde, Hülle, Treibstoff, Quantenreise, Warnungen und den verfolgten Auftrag. Erlaubst du zusätzlich
+  „Game Telemetry Actions“, wirken Knöpfe direkt im Spiel; was das Spiel dort nicht anbietet, läuft weiter
+  über die Taste. Makros ruhen, solange verbunden ist. Aktionen laufen nur, weil du einen Knopf drückst.
 - Der Spielspeicher wird **nicht** gelesen und nichts ins Spiel eingeschleust. Ohne die offizielle
   Telemetrie liest Screen Citizen nur die Textdatei `Game.log` (und `actionmaps.xml` beim
   Tastenimport). Wo der echte Zustand nicht bekannt ist, zeigen Toggle-Knöpfe, was man gedrückt hat.

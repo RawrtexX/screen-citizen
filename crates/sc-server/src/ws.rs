@@ -6,6 +6,9 @@
 //! siehe [`crate::gamelog::GameState`]). `{"t":"sdk", …}` ist der echte Zustand aus der offiziellen
 //! Telemetrie (siehe [`crate::sdk::Live`]). Gleich nach dem Verbinden kommt einmal der aktuelle Stand.
 //!
+//! Nimmt das Spiel die Aktion eines Knopfs direkt an, geht sie dorthin, sonst wird die Taste gedrückt.
+//! `{"t":"refused","reason":"…"}` heißt, dass ein Knopfdruck nichts bewirkt hat.
+//!
 //! Mit dem Overlay-Schlüssel ist die Verbindung nur zum Mitlesen: Knopfdrücke werden ignoriert, und
 //! Daten der offiziellen Telemetrie kommen dort nicht an, weil das Overlay im Stream zu sehen ist.
 //!
@@ -20,6 +23,7 @@ use axum::Extension;
 use axum::response::Response;
 use sc_core::input::{combo_down, combo_up};
 use sc_core::{Button, PressMode};
+use sc_telemetry::Outcome;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -28,6 +32,8 @@ use std::time::Duration;
 /// Wie lange eine Taste bei einem kurzen Tipp gehalten wird.
 /// Manche Spiele übersehen Tastendrücke, die kürzer als ein Frame sind.
 pub const TAP_MS: u64 = 60;
+
+const LIVE_PAUSE: Duration = Duration::from_millis(100);
 
 #[derive(Debug, Deserialize)]
 #[serde(tag = "t", rename_all = "lowercase")]
@@ -42,9 +48,22 @@ enum ServerMsg<'a> {
     Error { message: String },
     Game(&'a crate::gamelog::GameState),
     Sdk(&'a crate::sdk::Live),
+    Refused { reason: Refusal },
     /// Layouts oder aktives Layout haben sich geändert: Geräte laden neu. `build` ist der Stand der
     /// Oberfläche: Ändert er sich, läuft auf dem Gerät noch eine alte Seite.
     Layouts { rev: u64, active: Option<String>, build: &'static str },
+}
+
+/// Warum ein Knopfdruck nichts bewirkt hat. Das Gerät zeigt den Text in seiner Sprache.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+enum Refusal {
+    /// Das Spiel erlaubt die Aktion gerade nicht.
+    NotNow,
+    /// Das Spiel hat nicht geantwortet.
+    Unclear,
+    /// Makros ruhen, solange die offizielle Schnittstelle verbunden ist.
+    Macro,
 }
 
 fn json(msg: &ServerMsg) -> Message {
@@ -85,6 +104,8 @@ async fn session(mut socket: WebSocket, state: Arc<AppState>, token: String, rea
         return;
     }
     let mut sdk = state.sdk.watch();
+    // Meldungen von Aktionen, die im Hintergrund laufen.
+    let (refuse, mut refused) = tokio::sync::mpsc::channel::<Refusal>(8);
     let mut live = crate::sdk::Live::from(&*sdk.borrow_and_update());
     if !read_only && socket.send(json(&ServerMsg::Sdk(&live))).await.is_err() {
         return;
@@ -92,8 +113,15 @@ async fn session(mut socket: WebSocket, state: Arc<AppState>, token: String, rea
     let token_ok = |state: &AppState| {
         if read_only { state.overlay_token.matches(&token) } else { state.token.matches(&token) }
     };
+    // Messwerte ändern sich ständig: höchstens 10 Nachrichten pro Sekunde.
+    let mut next_live = tokio::time::Instant::now();
     loop {
         tokio::select! {
+            Some(reason) = refused.recv() => {
+                if socket.send(json(&ServerMsg::Refused { reason })).await.is_err() {
+                    break;
+                }
+            }
             msg = socket.recv() => {
                 let Some(Ok(msg)) = msg else { break };
                 if !token_ok(&state) {
@@ -105,7 +133,7 @@ async fn session(mut socket: WebSocket, state: Arc<AppState>, token: String, rea
                     continue;
                 }
                 let reply = match serde_json::from_str::<ClientMsg>(&text) {
-                    Ok(m) => handle(&state, m, &mut held).err(),
+                    Ok(m) => handle(&state, m, &mut held, &refuse).err(),
                     Err(e) => Some(format!("Unbekannte Nachricht: {e}")),
                 };
                 if let Some(message) = reply {
@@ -123,7 +151,7 @@ async fn session(mut socket: WebSocket, state: Arc<AppState>, token: String, rea
                     break;
                 }
             }
-            changed = sdk.changed(), if !read_only => {
+            changed = async { tokio::time::sleep_until(next_live).await; sdk.changed().await }, if !read_only => {
                 if changed.is_err() || !token_ok(&state) {
                     let _ = socket.send(Message::Close(None)).await;
                     break;
@@ -133,6 +161,7 @@ async fn session(mut socket: WebSocket, state: Arc<AppState>, token: String, rea
                     continue;
                 }
                 live = new;
+                next_live = tokio::time::Instant::now() + LIVE_PAUSE;
                 if socket.send(json(&ServerMsg::Sdk(&live))).await.is_err() {
                     break;
                 }
@@ -164,12 +193,26 @@ fn handle(
     state: &Arc<AppState>,
     msg: ClientMsg,
     held: &mut HashMap<(String, String), Button>,
+    refuse: &tokio::sync::mpsc::Sender<Refusal>,
 ) -> Result<(), String> {
     match msg {
         ClientMsg::Down { layout, button } => {
             let b = find_button(state, &layout, &button)?;
+            if b.show.is_some() {
+                return Ok(());
+            }
             if !b.then.is_empty() {
+                // Die Bedingungen der Schnittstelle verbieten „unerlaubte Makros“, ohne sie zu
+                // erklären. Bis das geklärt ist, laufen beide nicht nebeneinander.
+                if state.sdk.connected() {
+                    let _ = refuse.try_send(Refusal::Macro);
+                    return Ok(());
+                }
                 spawn_macro(state, layout, button, b);
+                return Ok(());
+            }
+            if let Some((action, hold)) = state.sdk.direct(&b) {
+                spawn_direct(state, b, action, hold, refuse.clone());
                 return Ok(());
             }
             match b.mode {
@@ -200,6 +243,23 @@ fn find_button(state: &AppState, layout: &str, button: &str) -> Result<Button, S
     let layouts = state.layouts.read().unwrap();
     let l = layouts.get(layout).ok_or_else(|| format!("Layout {layout:?} nicht gefunden"))?;
     l.button(button).ok_or_else(|| format!("Knopf {button:?} nicht gefunden"))
+}
+
+/// Aktion direkt im Spiel auslösen. Die Taste springt nur ein, wenn sicher nichts passiert ist, sonst
+/// würde ein Schalter zweimal umgelegt.
+fn spawn_direct(state: &Arc<AppState>, b: Button, action: String, hold: Option<u64>, refuse: tokio::sync::mpsc::Sender<Refusal>) {
+    let state = state.clone();
+    tokio::spawn(async move {
+        match state.sdk.trigger(&action, hold).await {
+            Outcome::Done | Outcome::TooFast => {}
+            Outcome::UseKey => {
+                let ms = if b.mode == PressMode::Long { b.hold_ms } else { TAP_MS };
+                spawn_press(&state, b, ms);
+            }
+            Outcome::NotNow => drop(refuse.try_send(Refusal::NotNow)),
+            Outcome::Unclear => drop(refuse.try_send(Refusal::Unclear)),
+        }
+    });
 }
 
 fn spawn_press(state: &Arc<AppState>, button: Button, ms: u64) {

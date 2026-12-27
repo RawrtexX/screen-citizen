@@ -20,7 +20,7 @@ pub enum Mode {
 
 fn operator_mode(frame: &Frame) -> Option<i32> {
     // 0 heißt „nicht angegeben“.
-    frame.actor?.state?.operator_mode.filter(|m| *m != 0)
+    frame.actor.as_ref()?.state.as_ref()?.operator_mode.filter(|m| *m != 0)
 }
 
 pub fn mode(frame: &Frame) -> Option<Mode> {
@@ -112,14 +112,14 @@ mod tests {
     fn unknown_is_not_off() {
         assert!(read(&Frame::default()).is_empty());
         // Schiff ohne Fahrwerk, VTOL, Türen und ohne Angaben zu Strom und Flughilfen.
-        let s = read(&ship(VehicleState { flight: Some(Flight { state: Some(FlightState::default()), settings: None }), ..Default::default() }));
+        let s = read(&ship(VehicleState { flight: Some(Flight { state: Some(FlightState::default()), settings: None, ..Default::default() }), ..Default::default() }));
         assert_eq!(s.keys().copied().collect::<Vec<_>>(), ["v_lights"]);
     }
 
     #[test]
     fn moving_parts_show_where_they_are_going() {
         for (state, on) in [(0, None), (1, Some(false)), (2, Some(true)), (3, Some(true)), (4, Some(false))] {
-            let flight = Flight { state: Some(FlightState { gear: Some(state), vtol: None }), settings: None };
+            let flight = Flight { state: Some(FlightState { gear: Some(state), vtol: None }), settings: None, ..Default::default() };
             let s = read(&ship(VehicleState { flight: Some(flight), ..Default::default() }));
             assert_eq!(s.get("v_toggle_landing_system").copied(), on, "Stellung {state}");
         }
@@ -129,7 +129,7 @@ mod tests {
     fn decoupled_and_gimbal_are_inverted() {
         let on = Some(Assist { enabled: true, active: true });
         let settings = FlightSettings { coupled: on, cruise: on, ..Default::default() };
-        let mut f = ship(VehicleState { flight: Some(Flight { state: None, settings: Some(settings) }), ..Default::default() });
+        let mut f = ship(VehicleState { flight: Some(Flight { state: None, settings: Some(settings), ..Default::default() }), ..Default::default() });
         f.weapons = Some(Weapons { settings: Some(WeaponSettings { gimbals_locked: true }) });
         let s = read(&f);
         assert!(!s["v_ifcs_vector_decoupling_toggle"] && !s["v_weapon_gimbals_state_toggle"]);
@@ -138,7 +138,7 @@ mod tests {
 
     #[test]
     fn operator_mode_works_without_a_ship() {
-        let with = |m| Frame { actor: Some(Actor { state: Some(ActorState { operator_mode: m }) }), ..Default::default() };
+        let with = |m| Frame { actor: Some(Actor { state: Some(ActorState { operator_mode: m, ..Default::default() }) }), ..Default::default() };
         assert_eq!(mode(&with(Some(7))), Some(Mode::Mining));
         assert_eq!(mode(&with(Some(2))), None);
         assert!(read(&with(Some(11)))["v_cycle_industrial_mode"]);
@@ -148,7 +148,7 @@ mod tests {
 
     #[test]
     fn turret_light_amplification_wins() {
-        let flight = Flight { state: None, settings: Some(FlightSettings { light_amplification: true, ..Default::default() }) };
+        let flight = Flight { state: None, settings: Some(FlightSettings { light_amplification: true, ..Default::default() }), instruments: None };
         let mut f = ship(VehicleState { flight: Some(flight), ..Default::default() });
         assert!(read(&f)["v_light_amplification_toggle"]);
         f.turret = Some(Turret { light_amplification: false });

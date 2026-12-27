@@ -186,6 +186,9 @@ cells. `icon` is a built-in icon (`ic:<name>`) or an emoji. The layout's power d
 phone automatically after the first ship page. Button IDs must be unique across the whole layout. Swiping
 changes the page; in landscape you see the whole grid at once.
 
+**Displays:** a button with `"show"` is a display instead: `shields`, `hull`, `fuel`, `quantum`, `warnings` or
+`contract`. It needs **Connect to the game**, never triggers anything, and its `key` is ignored.
+
 **On foot and in the ship:** a page with `"foot": true` is an on-foot page. On the phone, on-foot pages
 always come first, then the ship pages, then power (page 1 on foot, page 2 in the ship, page 3 power).
 The phone jumps to the on-foot page by itself when you leave the ship and to the first ship page when you

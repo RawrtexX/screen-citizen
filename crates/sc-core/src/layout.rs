@@ -245,6 +245,21 @@ pub struct Button {
     /// Makro: weitere Tasten, die nach `key` der Reihe nach gedrückt werden.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub then: Vec<MacroStep>,
+    /// Anzeige statt Knopf: zeigt Werte aus der offiziellen Telemetrie und löst nie etwas aus.
+    /// `key` steht nur da, weil jeder Knopf eine Taste hat, und wird nicht gedrückt.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub show: Option<Show>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Show {
+    Shields,
+    Hull,
+    Fuel,
+    Quantum,
+    Warnings,
+    Contract,
 }
 
 /// Ein weiterer Schritt eines Makros.
@@ -608,6 +623,7 @@ impl PowerModule {
             _legacy_phone: None,
             action: None,
             then: Vec::new(),
+            show: None,
         };
         if id == format!("{}.reset", self.id) {
             return self.reset.as_ref().map(synth);

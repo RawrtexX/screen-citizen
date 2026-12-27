@@ -31,7 +31,35 @@ export interface Button {
   action?: string;
   /** Makro: weitere Tasten nach `key`, der Reihe nach. */
   then?: MacroStep[];
+  /** Anzeige statt Knopf: zeigt Werte aus dem Spiel und löst nichts aus. */
+  show?: Show;
 }
+
+export type Show = 'shields' | 'hull' | 'fuel' | 'quantum' | 'warnings' | 'contract';
+export type WarningName = 'power' | 'weapons' | 'thrusters' | 'shields' | 'coolers' | 'quantum' | 'radar' | 'proximity' | 'hit' | 'missile';
+
+/** Messwerte aus der offiziellen Schnittstelle (crates/sc-telemetry/src/readings.rs), Füllstände in Prozent. */
+export interface Readings {
+  /** `faces`: vorn, hinten, links, rechts; je nach Schiff 1, 2 oder 4 Werte. */
+  shields: { level: number; faces: number[] } | null;
+  hull: number | null;
+  hydrogen: number | null;
+  quantumFuel: number | null;
+  quantum: {
+    state: 'off' | 'ready' | 'aligning' | 'traveling' | 'cooldown';
+    spool: number;
+    calibration: number;
+    destination: string | null;
+    etaSeconds: number | null;
+  } | null;
+  warnings: Partial<Record<WarningName, 'ok' | 'off' | 'minor' | 'major'>>;
+  /** Hat die Systemgruppe Strom? Schlüssel wie `PowerComponent.icon`. */
+  power: Record<string, boolean>;
+  contract: { title: string; objective: string | null; done: number; total: number; endsAtMs: number | null } | null;
+}
+
+/** Warum ein Knopfdruck nichts bewirkt hat. */
+export type Refusal = 'notNow' | 'unclear' | 'macro';
 
 export interface MacroStep {
   /** Pause vor diesem Schritt (ms). */
@@ -198,16 +226,21 @@ export interface SdkStatus {
   inGame: boolean;
   ship: { name: string; class: string } | null;
   actions: number;
+  /** Das Spiel nimmt gerade keine Aktionen an, Tasten springen ein. */
+  actionsBlocked: boolean;
 }
 
 /** Echter Zustand aus der offiziellen Schnittstelle. Ohne Verbindung ist `live` falsch und alles leer. */
 export interface SdkLive {
   live: boolean;
+  /** Das Spiel schickt gerade nichts Neues, die Werte sind alt. */
+  stale: boolean;
   /** Schiff, das man gerade steuert. */
   ship: { name: string; class: string } | null;
   mode: Exclude<LayoutMode, 'none'> | null;
   /** Schalterstellungen je Spielaktion. Was das Spiel nicht meldet, fehlt. */
   switches: Record<string, boolean>;
+  readings: Readings;
 }
 
 export interface KeybindAction {

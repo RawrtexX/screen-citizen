@@ -189,6 +189,10 @@ Feldern. `icon` ist ein eigenes Symbol (`ic:<name>`) oder ein Emoji. Die Energie
 Layouts erscheint am Handy automatisch nach der ersten Schiffsseite. Knopf-IDs müssen im ganzen Layout eindeutig
 sein. Wischen wechselt die Seite; im Querformat sieht man das ganze Raster auf einmal.
 
+**Anzeigen:** Ein Knopf mit `"show"` ist stattdessen eine Anzeige: `shields`, `hull`, `fuel`, `quantum`,
+`warnings` oder `contract`. Dafür muss **Mit dem Spiel verbinden** eingerichtet sein. Sie löst nie etwas aus,
+ihr `key` wird ignoriert.
+
 **Zu Fuß und im Schiff:** Eine Seite mit `"foot": true` ist eine Zu-Fuß-Seite. Solche Seiten stehen
 am Handy immer vorn, danach kommen die Schiffsseiten, dahinter die Energie (Seite 1 zu Fuß, Seite 2
 im Schiff, Seite 3 Energie). Das Handy springt selbst zur Zu-Fuß-Seite, wenn man das Schiff

@@ -10,6 +10,8 @@
   import { t } from './i18n.svelte';
   import { tr } from './labels';
   import { assignAction, searchActions } from './actions';
+  import DisplayTile from './DisplayTile.svelte';
+  import { SHOWS, displaySize, statusPage } from './displays';
   import { fits, moveTo, placeAll, resize, rowsUsed } from './grid';
   import { PHONE_MAX_PAGES, defaultSize, fontFor, phoneButton, phoneRows, rescale } from './phone';
   import { allIds, uniqueId } from './editor';
@@ -17,7 +19,7 @@
   import PresetDialog from './PresetDialog.svelte';
   import type { Api } from './api';
   import type { ShipPower } from './ships';
-  import type { Button, KeybindAction, Layout, PhoneLayout, PhonePage } from './types';
+  import type { Button, KeybindAction, Layout, PhoneLayout, PhonePage, Show } from './types';
 
   let {
     layout,
@@ -94,8 +96,9 @@
     seed: string;
     apply?: (b: Button) => void;
     blank?: boolean;
+    show?: Show;
   }
-  let tab = $state<'game' | 'mine'>('game');
+  let tab = $state<'game' | 'mine' | 'show'>('game');
   let query = $state('');
   const hits = $derived(searchActions(actions, query, 40));
   const gameItems = $derived<{ a: KeybindAction; item: Item }[]>(
@@ -141,8 +144,19 @@
   );
   const blank: Item = { label: t('newButton'), seed: 'knopf', blank: true };
 
+  const displays = $derived<Item[]>(SHOWS.map((show) => ({ label: t(`show_${show}`), seed: `show-${show}`, show })));
+  const sizeOf = (item: Item | undefined) => (item?.show ? displaySize(cols) : defaultSize(cols));
+
+  /** Fertige Seite mit allen Anzeigen anhängen. */
+  function addStatusPage() {
+    if (ph.pages.length >= PHONE_MAX_PAGES) return say(t('pdPagesFull'));
+    ph.pages.push(statusPage(layout, t('statusPage'), cols));
+    pageIdx = ph.pages.length - 1;
+    selected = null;
+  }
+
   function build(item: Item): Button {
-    const b = phoneButton(layout, { label: item.label, id: item.seed }, defaultSize(cols));
+    const b = phoneButton(layout, { label: item.show ? '' : item.label, id: item.seed, show: item.show }, sizeOf(item));
     item.apply?.(b);
     return b;
   }
@@ -166,7 +180,7 @@
   }
 
   function addFirstFree(item: Item) {
-    const d = defaultSize(cols);
+    const d = sizeOf(item);
     const spot = freeSpot(d.span, d.rows);
     if (!spot) return say(t('pdFull'));
     addAt(item, spot.col, spot.row);
@@ -212,7 +226,7 @@
     const r = canvas.getBoundingClientRect();
     if (d.kind === 'new') {
       if (d.x < r.left || d.x > r.right || d.y < r.top || d.y > r.bottom) return null;
-      const { span, rows: n } = defaultSize(cols);
+      const { span, rows: n } = sizeOf(d.item);
       const col = clamp(Math.round((d.x - r.left) / cell - span / 2) + 1, 1, cols - span + 1);
       const row = clamp(Math.round((d.y - r.top) / cell - n / 2) + 1, 1, rows - n + 1);
       const p = { col, row, span, rows: n };
@@ -373,6 +387,7 @@
     <div class="seg tabs" role="tablist">
       <button role="tab" aria-selected={tab === 'game'} class:cur={tab === 'game'} onclick={() => (tab = 'game')}>{t('pdGame')}</button>
       <button role="tab" aria-selected={tab === 'mine'} class:cur={tab === 'mine'} onclick={() => (tab = 'mine')}>{t('pdMine')}</button>
+      <button role="tab" aria-selected={tab === 'show'} class:cur={tab === 'show'} onclick={() => (tab = 'show')}>{t('pdShows')}</button>
     </div>
     <div class="list">
       {#if tab === 'game'}
@@ -384,6 +399,14 @@
         {:else}
           <p class="hint">{query ? t('pdNoHits') : actions.length ? t('pdSearchHint') : t('pdNoActions')}</p>
         {/each}
+      {:else if tab === 'show'}
+        <button class="whole" onclick={addStatusPage}>＋ {t('pdStatusPage')}</button>
+        {#each displays as it (it.seed)}
+          <div class="chip" role="button" tabindex="0" onpointerdown={(e) => startNew(e, it)} onkeydown={(e) => e.key === 'Enter' && addFirstFree(it)}>
+            <span class="n">{it.label}</span>
+          </div>
+        {/each}
+        <p class="hint">{t('pdShowsHint')}</p>
       {:else}
         {#each mine as grp (grp.title)}
           <details open={mine.length < 3}>
@@ -428,7 +451,11 @@
             style:transform={moving && drag ? `translate(${drag.x - drag.x0}px, ${drag.y - drag.y0}px)` : null}
             onpointerdown={(e) => startMove(e, i)}
           >
-            <PanelButton button={b}  fs={fontFor(b.span * cell, b.rows * cell)} onpress={() => {}} onrelease={() => {}} />
+            {#if b.show}
+              <DisplayTile kind={b.show} live={null} sample />
+            {:else}
+              <PanelButton button={b}  fs={fontFor(b.span * cell, b.rows * cell)} onpress={() => {}} onrelease={() => {}} />
+            {/if}
             {#if selected === i && !moving}
               <span class="handle" role="presentation" onpointerdown={(e) => startResize(e, i)}></span>
             {/if}
@@ -445,7 +472,8 @@
 
   <aside class="inspect" aria-label={t('editButton')}>
     {#if sel && selected !== null}
-      <h3>{t('editButton')}</h3>
+      <h3>{sel.show ? t(`show_${sel.show}`) : t('editButton')}</h3>
+      {#if !sel.show}
       <label>{t('label')} <input bind:value={sel.label} maxlength="40" /></label>
       <div class="field">
         <span class="lbl">{t('pdIcon')}</span>
@@ -473,6 +501,7 @@
           <input type="color" value={sel.color ?? '#ff9a2e'} oninput={(e) => (sel!.color = (e.currentTarget as HTMLInputElement).value)} aria-label={t('pdColor')} />
         </div>
       </div>
+      {/if}
       <div class="field">
         <span class="lbl">{t('pdSize')}</span>
         <div class="steps">
@@ -482,11 +511,13 @@
           <button onclick={() => step(0, -1)} aria-label="−">−</button><b>{sel.rows}</b><button onclick={() => step(0, 1)} aria-label="+">+</button>
         </div>
       </div>
+      {#if sel.show}<p class="hint">{t('pdShowsHint')}</p>{:else}
       <div class="field">
         <span class="lbl">{t('pdFunction')}</span>
         <p class="fn">{cur?.label ?? sel.action ?? t('pdKeyOnly')} · <kbd>{sel.key}</kbd>{#if sel.then?.length} · {t('macroBadge')} {sel.then.length + 1}{/if}</p>
         <button onclick={() => (showMore = true)}>{t('pdMore')}</button>
       </div>
+      {/if}
       <button class="danger" onclick={removeSelected}>{t('delete')}</button>
     {:else}
       <h3>{t('pdProps')}</h3>
@@ -580,6 +611,14 @@
     align-items: center;
     gap: 8px;
     color: var(--label-2);
+  }
+  .tabs button {
+    padding-inline: 7px;
+    font-size: 0.78rem;
+  }
+  .whole {
+    width: 100%;
+    margin-bottom: 8px;
   }
   .inl.chk {
     cursor: pointer;
