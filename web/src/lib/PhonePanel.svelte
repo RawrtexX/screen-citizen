@@ -15,6 +15,7 @@
     onpress,
     onrelease,
     conn = 'online',
+    live = false,
     ontitle,
     power,
     powerKey = '',
@@ -30,6 +31,8 @@
     onpress: (b: Button) => void;
     onrelease: (b: Button) => void;
     conn?: string;
+    /** Mit dem Spiel verbunden: Knöpfe zeigen den echten Zustand. */
+    live?: boolean;
     /** Seitenname kurz einblenden, wenn die Seite wechselt. */
     ontitle?: (title: string) => void;
     /** Energieverteilung des Layouts: erscheint als Seite 2 und füllt die ganze Seite. */
@@ -163,6 +166,7 @@
 </div>
   <div class="bar">
     <span class="link {conn}" title={conn}></span>
+    {#if live}<span class="live" title={t('sdkLive')}>LIVE</span>{/if}
     <div class="dots" role="tablist">
       {#if slides.length > 1}
         {#each slides as p, i (p.id)}
@@ -258,6 +262,16 @@
     margin: 0 16px;
     border-radius: 50%;
     background: var(--label-3);
+  }
+  /* Ohne eigene Breite, damit die Seitenpunkte in der Mitte bleiben. */
+  .live {
+    width: 0;
+    margin: 0 8px 0 -8px;
+    white-space: nowrap;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: var(--label-2);
   }
   .link.online {
     background: var(--green);

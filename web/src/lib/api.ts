@@ -173,6 +173,7 @@ export class Connection {
   private ws: WebSocket | null = null;
   private retry = 0;
   private closed = false;
+  private build: string | undefined;
 
   constructor(
     private token: string,
@@ -181,6 +182,8 @@ export class Connection {
     private onGame: (state: GameState) => void = () => {},
     private onLayouts: (rev: number, active: string | null) => void = () => {},
     private onSdk: (live: SdkLive) => void = () => {},
+    /** Der PC hat eine neue Fassung der Oberfläche: Diese Seite ist veraltet. */
+    private onOutdated: () => void = () => location.reload(),
   ) {
     this.open();
   }
@@ -201,6 +204,9 @@ export class Connection {
           delete msg.t;
           this.onGame(msg as GameState);
         } else if (msg.t === 'layouts') {
+          // Die Seite bleibt offen, während der PC aktualisiert wird, und würde Neues nicht verstehen.
+          if (this.build && msg.build !== this.build) this.onOutdated();
+          this.build = msg.build;
           this.onLayouts(Number(msg.rev), msg.active ?? null);
         } else if (msg.t === 'sdk') {
           delete msg.t;

@@ -621,6 +621,16 @@ fn precompress_web() {
     }
 }
 
+/// Kennung der eingebauten Oberfläche. `index.html` nennt die Dateien samt Inhalts-Hash, ändert sich
+/// also mit jeder neuen Fassung.
+pub(crate) fn web_build() -> &'static str {
+    static BUILD: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
+        let hash = WebAssets::get("index.html").map(|f| f.metadata.sha256_hash()).unwrap_or_default();
+        hash.iter().take(8).map(|b| format!("{b:02x}")).collect()
+    });
+    &BUILD
+}
+
 /// Liefert die Web-Oberfläche. Dateien unter `assets/` tragen einen Inhalts-Hash im Namen
 /// und dürfen dauerhaft im Browser bleiben; `index.html` wird jedes Mal kurz nachgefragt
 /// (ETag, Antwort 304 ohne Inhalt, wenn sich nichts geändert hat). Text wird gepackt (gzip).

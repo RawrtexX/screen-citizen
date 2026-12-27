@@ -153,7 +153,10 @@
     }
   });
 
-  const connection = token ? new Connection(token, (s) => (conn = s), notify, onGame, onLayouts, onSdk) : null;
+  const connection = token ? new Connection(token, (s) => (conn = s), notify, onGame, onLayouts, onSdk, () => {
+    // Ungespeichertes nicht verwerfen.
+    if (!draft) location.reload();
+  }) : null;
   void connection;
 
   /** `follow`: dem gemeinsamen Layout folgen, sonst bei dem bleiben, was gerade gezeigt wird. */
@@ -411,7 +414,7 @@
       }}
     />
   {/if}
-  {#if showSdk && api}<Lazy load={lazy.sdk} {api} status={sdk} onstatus={(s: SdkStatus) => (sdk = s)} onclose={() => (showSdk = false)} />{/if}
+  {#if showSdk && api}<Lazy load={lazy.sdk} {api} status={sdk} {live} onstatus={(s: SdkStatus) => (sdk = s)} onclose={() => (showSdk = false)} />{/if}
   {#if showConnect && api}<Lazy load={lazy.connect} {api} {info} onclose={() => (showConnect = false)} />{/if}
 {/if}
 

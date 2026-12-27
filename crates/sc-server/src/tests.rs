@@ -456,6 +456,8 @@ async fn active_layout_is_shared_and_announced() {
     assert!(game.starts_with(r#"{"t":"game""#), "{game}");
     let first = ws.next().await.unwrap().unwrap().into_text().unwrap();
     assert!(first.starts_with(r#"{"t":"layouts""#), "{first}");
+    // Daran merkt ein Gerät nach einem Update, dass es neu laden muss.
+    assert!(first.contains(&format!(r#""build":"{}""#, crate::web_build())), "{first}");
     let sdk = ws.next().await.unwrap().unwrap().into_text().unwrap();
     assert!(sdk.starts_with(r#"{"t":"sdk""#), "{sdk}");
 

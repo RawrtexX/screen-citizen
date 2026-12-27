@@ -42,8 +42,9 @@ enum ServerMsg<'a> {
     Error { message: String },
     Game(&'a crate::gamelog::GameState),
     Sdk(&'a crate::sdk::Live),
-    /// Layouts oder aktives Layout haben sich geändert: Geräte laden neu.
-    Layouts { rev: u64, active: Option<String> },
+    /// Layouts oder aktives Layout haben sich geändert: Geräte laden neu. `build` ist der Stand der
+    /// Oberfläche: Ändert er sich, läuft auf dem Gerät noch eine alte Seite.
+    Layouts { rev: u64, active: Option<String>, build: &'static str },
 }
 
 fn json(msg: &ServerMsg) -> Message {
@@ -78,7 +79,7 @@ async fn session(mut socket: WebSocket, state: Arc<AppState>, token: String, rea
     if socket.send(current).await.is_err() {
         return;
     }
-    let layouts_msg = |state: &AppState, rev: u64| json(&ServerMsg::Layouts { rev, active: state.active_id() });
+    let layouts_msg = |state: &AppState, rev: u64| json(&ServerMsg::Layouts { rev, active: state.active_id(), build: crate::web_build() });
     let first = *rev.borrow_and_update();
     if socket.send(layouts_msg(&state, first)).await.is_err() {
         return;

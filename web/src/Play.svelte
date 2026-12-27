@@ -204,6 +204,7 @@
         bind:index={phoneIdx}
         landscape={view.landscape}
         {conn}
+        live={!!sdk?.live}
         isActive={(b) => realState(sdk, b) ?? !!toggles[`${layout!.id}/${b.id}`]}
         onpress={press}
         onrelease={release}
