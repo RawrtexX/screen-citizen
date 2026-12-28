@@ -1,7 +1,7 @@
 <script lang="ts">
   // Anzeige auf der Handy-Oberfläche: Werte aus der offiziellen Telemetrie, nur zum Ansehen.
   import { t, type Key } from './i18n.svelte';
-  import { SAMPLE, WARNINGS, remaining, tone } from './displays';
+  import { SAMPLE, WARNINGS, height, remaining, tone } from './displays';
   import type { SdkLive, Show } from './types';
 
   let { kind, live, sample = false }: { kind: Show; live: SdkLive | null; /** Beispielwerte (im Baukasten). */ sample?: boolean } = $props();
@@ -73,6 +73,31 @@
       {#if c.total}<span>{t('contractDone', { n: String(c.done), m: String(c.total) })}</span>{/if}
       {#if ends !== null}<span class="time">{remaining((ends - now) / 1000)}</span>{/if}
     </span>
+  {:else if kind === 'flight' && r?.flight}
+    {@const f = r.flight}
+    <b class="big">{f.speed} <small>m/s</small></b>
+    <span class="foot">
+      {#if f.mode}<b class="chip">{f.mode === 'stealth' ? t('modeStealth') : f.mode.toUpperCase()}</b>{/if}
+      {#if f.altitude !== null}<span>{t('altitude')} {height(f.altitude)}</span>{/if}
+      {#if f.boost !== null}<span class="nowrap">Boost {f.boost} %</span>{/if}
+    </span>
+  {:else if kind === 'countermeasures' && r?.countermeasures}
+    <span class="pair"><span>{t('cmDecoys')}</span><b class:empty={!r.countermeasures.decoys}>{r.countermeasures.decoys}</b></span>
+    <span class="pair"><span>{t('cmNoise')}</span><b class:empty={!r.countermeasures.noise}>{r.countermeasures.noise}</b></span>
+  {:else if kind === 'vitals' && r?.vitals}
+    {@const v = r.vitals}
+    {#if v.health !== null}{@render bar(t('vitHealth'), v.health)}{/if}
+    {#if v.oxygen !== null}{@render bar(t('vitOxygen'), v.oxygen)}{/if}
+    {#if v.food !== null}{@render bar(t('vitFood'), v.food)}{/if}
+    {#if v.drink !== null}{@render bar(t('vitDrink'), v.drink)}{/if}
+  {:else if kind === 'place' && r?.place}
+    {@const p = r.place}
+    <b class="title">{p.name ?? t('placeUnknown')}</b>
+    {#if p.within}<span class="text">{p.within}</span>{/if}
+    <span class="foot">
+      {#if p.armistice}<b class="chip">{t('armistice')}</b>{/if}
+      {#if p.crimeStat}<b class="chip crime">CrimeStat {p.crimeStat}</b>{/if}
+    </span>
   {:else}
     <span class="none">{kind === 'contract' && r ? t('contractNone') : t('showNone')}</span>
   {/if}
@@ -140,6 +165,48 @@
     gap: 1.2em;
     font-size: clamp(12px, 12cqmin, 19px);
   }
+  .foot {
+    flex-wrap: wrap;
+    column-gap: 1em;
+    row-gap: 2px;
+  }
+  .foot:empty {
+    display: none;
+  }
+  .big small {
+    font-size: 0.5em;
+    font-weight: 600;
+    color: var(--label-2);
+  }
+  .nowrap {
+    white-space: nowrap;
+  }
+  .chip {
+    padding: 0.1em 0.6em;
+    border-radius: 999px;
+    background: var(--fill);
+  }
+  .chip.crime {
+    background: var(--red);
+    color: #000;
+  }
+  .pair {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    font-size: clamp(12px, min(13cqmin, 9cqw), 19px);
+    color: var(--label-2);
+  }
+  .pair b {
+    font-size: 1.7em;
+    line-height: 1.1;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+  .pair b.empty {
+    color: var(--red-text);
+  }
   .none {
     color: var(--label-2);
     font-size: clamp(12px, 12cqmin, 17px);
@@ -176,7 +243,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: clamp(12px, 14cqmin, 19px);
+    font-size: clamp(12px, min(14cqmin, 7.5cqw), 19px);
   }
   .row .k {
     width: 34%;
@@ -196,7 +263,7 @@
     height: 10px;
   }
   /* Schmal (Handy hochkant): Zahl vor Balken. */
-  @container (max-width: 190px) {
+  @container (max-width: 230px) {
     .row {
       justify-content: space-between;
       font-size: 12px;

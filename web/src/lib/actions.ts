@@ -14,7 +14,7 @@ export function searchActions(all: KeybindAction[], query: string, limit = 12): 
   const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   if (!words.length) return [];
   return all
-    .filter((a) => a.key && a.label)
+    .filter((a) => (a.key || a.direct) && a.label)
     .filter((a) => {
       const hay = `${a.label} ${a.category} ${a.action}`.toLowerCase();
       return words.every((w) => hay.includes(w));
@@ -22,11 +22,30 @@ export function searchActions(all: KeybindAction[], query: string, limit = 12): 
     .slice(0, limit);
 }
 
+/** `v_set_scan_mode` → „Set scan mode“ */
+function readable(action: string): string {
+  const s = action.replace(/^v_/, '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/_/g, ' ').toLowerCase();
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+/** Aktionen ergänzen, die keine Taste haben, die das verbundene Spiel aber direkt annimmt. */
+export function withOffered(all: KeybindAction[], offered: { name: string; category: string }[]): KeybindAction[] {
+  const names = new Set(offered.map((o) => o.name));
+  const known = new Set(all.map((a) => a.action));
+  return [
+    ...all.map((a) => (!a.key && names.has(a.action) ? { ...a, label: a.label || readable(a.action), direct: true } : a)),
+    ...offered
+      .filter((o) => !known.has(o.name))
+      .map((o) => ({ action: o.name, label: readable(o.name), category: readable(o.category), key: null, input: null, mode: 'tap', custom: false, direct: true })),
+  ];
+}
+
 /** Aktion auf einen Knopf legen: Taste, Modus und (wenn leer) Beschriftung übernehmen. */
 export function assignAction(b: Button, a: KeybindAction) {
   b.action = a.action;
   if (a.key) b.key = a.key;
-  const m = pressModeFor(a.mode);
+  b.direct = a.direct || undefined;
+  const m = a.direct ? null : pressModeFor(a.mode);
   if (m) {
     b.mode = m.mode;
     if (m.holdMs) b.holdMs = m.holdMs;

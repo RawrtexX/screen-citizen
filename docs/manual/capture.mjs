@@ -76,7 +76,7 @@ await pickLayout(p, DE ? 'Standard (alle' : 'Standard (all ships');
 await snap(p, 'overview', {
   layout: p.locator('header select'), ship: p.locator('header .ship'), settings: p.locator(`header button[aria-label="${L.settings}"]`),
   help: p.locator(`header button[aria-label="${L.help}"]`), dot: p.locator('header .dot'),
-  design: card(p, 0), library: card(p, 1), keys: card(p, 2), connect: card(p, 3),
+  design: card(p, 0), library: card(p, 1), keys: card(p, 2), connect: card(p, 3), sdk: card(p, 4),
   tabs: p.locator('.home .tabs'), tool: p.locator('.home .body'),
 });
 
@@ -216,6 +216,41 @@ await phone('phone-power', devices['Pixel 7 landscape'], async (q) => {
   await q.locator('.powerpage .pm').nth(4).click().catch(() => {});
 });
 await phone('phone-port', devices['Pixel 7']);
+
+// 7 Mit dem Spiel verbinden: braucht das nachgebildete Spiel (Beispiel mock_game, Passphrase „test“).
+p = await open();
+await pickLayout(p, DE ? 'Standard (alle' : 'Standard (all ships');
+await card(p, 4).click();
+await p.locator('.dialog form input').fill('test');
+await p.locator('.dialog form .primary').click();
+await p.locator('.dialog .state', { hasText: 'Gladius' }).locator('.switches').waitFor({ timeout: 60000 });
+await snap(p, 'sdk', { state: p.locator('.dialog .state'), form: p.locator('.dialog form') });
+await closeDialog(p);
+await card(p, 0).click();
+await p.locator('.designer .canvas').waitFor();
+await p.locator('.kit .tabs button').nth(2).click();
+await p.locator('.kit .whole').click();
+await snap(p, 'shows', { whole: p.locator('.kit .whole'), list: p.locator('.kit .list .chip').nth(3) });
+await p.locator('.bottom .primary').click();
+await p.waitForTimeout(800);
+{
+  const ctx = await b.newContext({ ...devices['Pixel 7 landscape'], locale: DE ? 'de-DE' : 'en-US' });
+  const q = await ctx.newPage();
+  await q.goto(url);
+  await q.locator('.live').waitFor({ state: 'attached' });
+  await q.waitForTimeout(1500);
+  await q.locator('.dots button').last().click();
+  // Im Flug gibt es am meisten zu sehen. Erst die Landung abwarten, damit der Flug gerade beginnt.
+  await q.locator('.tile.quantum', { hasText: DE ? 'Bereit' : 'Ready' }).waitFor({ timeout: 60000 });
+  await q.getByText('Port Tressler', { exact: true }).waitFor({ timeout: 60000 });
+  await q.waitForTimeout(3300);
+  await snap(q, 'phone-status', { live: q.locator('.live') });
+  await ctx.close();
+}
+await card(p, 4).click();
+await p.locator('.dialog button', { hasText: DE ? 'Trennen' : 'Disconnect' }).click();
+await p.waitForTimeout(500);
+await p.close();
 
 writeFileSync(`${out}/boxes.json`, JSON.stringify(boxes, null, 1));
 await b.close();

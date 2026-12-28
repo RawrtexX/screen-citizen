@@ -68,7 +68,7 @@ pub fn read(frame: &Frame) -> Switches {
         _ => None,
     }));
     // Der Knopf heißt „Gimbal“: an, wenn die Waffen frei schwenken.
-    set("v_weapon_gimbals_state_toggle", frame.weapons.and_then(|w| w.settings).map(|s| !s.gimbals_locked));
+    set("v_weapon_gimbals_state_toggle", frame.weapons.as_ref().and_then(|w| w.settings).map(|s| !s.gimbals_locked));
     if let Some(p) = ship.power {
         set("v_power_toggle", Some(p.powerplants));
         set("v_power_toggle_thrusters", Some(p.engines));
@@ -130,7 +130,7 @@ mod tests {
         let on = Some(Assist { enabled: true, active: true });
         let settings = FlightSettings { coupled: on, cruise: on, ..Default::default() };
         let mut f = ship(VehicleState { flight: Some(Flight { state: None, settings: Some(settings), ..Default::default() }), ..Default::default() });
-        f.weapons = Some(Weapons { settings: Some(WeaponSettings { gimbals_locked: true }) });
+        f.weapons = Some(Weapons { settings: Some(WeaponSettings { gimbals_locked: true }), ..Default::default() });
         let s = read(&f);
         assert!(!s["v_ifcs_vector_decoupling_toggle"] && !s["v_weapon_gimbals_state_toggle"]);
         assert!(s["v_ifcs_throttle_swap_mode"]);
@@ -138,7 +138,7 @@ mod tests {
 
     #[test]
     fn operator_mode_works_without_a_ship() {
-        let with = |m| Frame { actor: Some(Actor { state: Some(ActorState { operator_mode: m, ..Default::default() }) }), ..Default::default() };
+        let with = |m| Frame { actor: Some(Actor { state: Some(ActorState { operator_mode: m, ..Default::default() }), ..Default::default() }), ..Default::default() };
         assert_eq!(mode(&with(Some(7))), Some(Mode::Mining));
         assert_eq!(mode(&with(Some(2))), None);
         assert!(read(&with(Some(11)))["v_cycle_industrial_mode"]);

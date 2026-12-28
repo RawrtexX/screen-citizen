@@ -91,7 +91,7 @@
   onpointerup={up}
   onpointercancel={cancel}
   oncontextmenu={(e) => e.preventDefault()}
-  title={button.key}
+  title={button.direct ? undefined : button.key}
 >
   {#if button.icon}
     {@const g = glyphName(button.icon)}

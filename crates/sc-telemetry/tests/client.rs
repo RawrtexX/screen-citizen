@@ -22,7 +22,7 @@ async fn follows_the_ship() {
     let client = Client::spawn(game.addr.port(), pass("geheim"));
     let s = wait(&client, "verbinden", |s| s.status == Status::Connected).await;
     assert!(s.in_game && s.ship.is_none());
-    assert_eq!(s.actions.len(), 3);
+    assert_eq!(s.actions.len(), 4);
     game.set_ship(Some(("Aegis Gladius", "AEGS_Gladius")));
     let s = wait(&client, "einsteigen", |s| s.ship.is_some()).await;
     assert_eq!(s.ship.unwrap().class, "AEGS_Gladius");

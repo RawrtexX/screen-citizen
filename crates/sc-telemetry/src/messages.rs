@@ -61,8 +61,17 @@ pub struct VehicleState {
     /// Zustand des Schiffs, 1 = unbeschädigt.
     #[prost(float, optional, tag = "11")]
     pub health: Option<f32>,
+    #[prost(message, optional, tag = "12")]
+    pub master_mode: Option<MasterMode>,
     #[prost(message, optional, tag = "13")]
     pub quantum: Option<QuantumTravel>,
+}
+
+#[derive(Clone, Copy, PartialEq, prost::Message)]
+pub struct MasterMode {
+    /// 1 = NAV, 2 = SCM, 3 = Tarnung.
+    #[prost(int32, tag = "1")]
+    pub mode: i32,
 }
 
 /// Warnleuchten: 1 = in Ordnung, 2 = aus, 3 und 4 = kleines Problem, 5 und 6 = großes Problem.
@@ -138,13 +147,26 @@ pub struct Flight {
     pub instruments: Option<Instruments>,
 }
 
-/// Füllstände von 0 bis 1.
+/// Füllstände von 0 bis 1, Längen in Metern.
 #[derive(Clone, Copy, PartialEq, prost::Message)]
 pub struct Instruments {
+    #[prost(float, tag = "1")]
+    pub speed: f32,
     #[prost(float, tag = "2")]
     pub hydrogen_fuel: f32,
     #[prost(float, optional, tag = "3")]
     pub quantum_fuel: Option<f32>,
+    #[prost(message, optional, tag = "5")]
+    pub boost: Option<Boost>,
+    /// Höhe über dem Meeresspiegel. Nur in der Nähe eines Planeten vorhanden.
+    #[prost(float, optional, tag = "6")]
+    pub altitude: Option<f32>,
+}
+
+#[derive(Clone, Copy, PartialEq, prost::Message)]
+pub struct Boost {
+    #[prost(float, tag = "3")]
+    pub reserves: f32,
 }
 
 /// Bewegliche Teile: 1 = eingefahren, 2 = fährt aus, 3 = ausgefahren, 4 = fährt ein.
@@ -213,10 +235,22 @@ pub struct Power {
     pub shield_generators: bool,
 }
 
-#[derive(Clone, Copy, PartialEq, prost::Message)]
+#[derive(Clone, PartialEq, prost::Message)]
 pub struct Weapons {
     #[prost(message, optional, tag = "1")]
     pub settings: Option<WeaponSettings>,
+    /// Je Werfer ein Eintrag.
+    #[prost(message, repeated, tag = "5")]
+    pub countermeasures: Vec<Countermeasure>,
+}
+
+#[derive(Clone, Copy, PartialEq, prost::Message)]
+pub struct Countermeasure {
+    /// 1 = Täuschkörper (Decoy), 2 = Störkörper (Noise).
+    #[prost(int32, tag = "1")]
+    pub kind: i32,
+    #[prost(uint32, tag = "2")]
+    pub amount: u32,
 }
 
 #[derive(Clone, Copy, PartialEq, prost::Message)]
@@ -233,8 +267,43 @@ pub struct Turret {
 
 #[derive(Clone, PartialEq, prost::Message)]
 pub struct Actor {
+    #[prost(message, optional, tag = "1")]
+    pub vitals: Option<Vitals>,
     #[prost(message, optional, tag = "2")]
     pub state: Option<ActorState>,
+}
+
+#[derive(Clone, Copy, PartialEq, prost::Message)]
+pub struct Vitals {
+    #[prost(message, optional, tag = "1")]
+    pub health: Option<Gauge>,
+    #[prost(message, optional, tag = "2")]
+    pub oxygen: Option<Gauge>,
+    /// Sinkt mit der Zeit, 0 = am Verhungern.
+    #[prost(message, optional, tag = "3")]
+    pub hunger: Option<Gauge>,
+    /// Sinkt mit der Zeit, 0 = am Verdursten.
+    #[prost(message, optional, tag = "4")]
+    pub thirst: Option<Gauge>,
+}
+
+#[derive(Clone, Copy, PartialEq, prost::Message)]
+pub struct Gauge {
+    #[prost(float, tag = "1")]
+    pub current: f32,
+    #[prost(float, tag = "2")]
+    pub max: f32,
+}
+
+#[derive(Clone, PartialEq, prost::Message)]
+pub struct Location {
+    /// Von außen nach innen: System, Planet, Mond, Ort. Leer, solange der Ort nicht bekannt ist.
+    #[prost(message, repeated, tag = "1")]
+    pub hierarchy: Vec<Place>,
+    #[prost(message, optional, tag = "2")]
+    pub jurisdiction: Option<Place>,
+    #[prost(bool, tag = "3")]
+    pub armistice: bool,
 }
 
 #[derive(Clone, PartialEq, prost::Message)]
@@ -242,9 +311,14 @@ pub struct ActorState {
     /// Betriebsart am Platz, z. B. 6 = Scannen, 7 = Mining, 11 = Bergung. Fehlt zu Fuß.
     #[prost(int32, optional, tag = "5")]
     pub operator_mode: Option<i32>,
+    #[prost(message, optional, tag = "6")]
+    pub location: Option<Location>,
     /// Nur vorhanden, solange man einen Auftrag verfolgt.
     #[prost(message, optional, tag = "7")]
     pub contract: Option<TrackedContract>,
+    /// 0 = nicht gesucht.
+    #[prost(uint32, tag = "8")]
+    pub crime_stat: u32,
 }
 
 #[derive(Clone, PartialEq, prost::Message)]

@@ -249,6 +249,10 @@ pub struct Button {
     /// `key` steht nur da, weil jeder Knopf eine Taste hat, und wird nicht gedrückt.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub show: Option<Show>,
+    /// Aktion ohne Taste: geht nur direkt über die offizielle Schnittstelle. `key` ist dann nur
+    /// ein Platzhalter und wird nie gedrückt.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub direct: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -260,6 +264,10 @@ pub enum Show {
     Quantum,
     Warnings,
     Contract,
+    Flight,
+    Countermeasures,
+    Vitals,
+    Place,
 }
 
 /// Ein weiterer Schritt eines Makros.
@@ -530,8 +538,14 @@ impl Layout {
             actions: &std::collections::BTreeMap<String, crate::bindings::ResolvedAction>,
             resolve: Resolve,
         ) {
+            let bound = b.action.as_deref().and_then(|a| actions.get(a)).is_some_and(|a| a.key.is_some());
+            if b.direct && !bound {
+                return;
+            }
             if let Some(Some(k)) = resolve(b.id.clone(), &b.action, Some(&b.key)) {
                 b.key = k;
+                // Der Spieler hat dafür jetzt selbst eine Taste belegt.
+                b.direct = false;
                 if let Some((mode, ms)) = b.action.as_deref().and_then(|a| actions.get(a)).and_then(|a| crate::bindings::press_mode_for(&a.mode)) {
                     b.mode = mode;
                     // Ein Makro bleibt ein Tipp bzw. langer Druck; „halten“ geht dort nicht.
@@ -624,6 +638,7 @@ impl PowerModule {
             action: None,
             then: Vec::new(),
             show: None,
+            direct: false,
         };
         if id == format!("{}.reset", self.id) {
             return self.reset.as_ref().map(synth);

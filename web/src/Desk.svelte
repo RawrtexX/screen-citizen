@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { withOffered } from './lib/actions';
   // Desktop-App: hier wird gestaltet. Einziger Editor ist der Baukasten für die Oberfläche von
   // Handy und Tablet; dazu kommen die Zusatzfunktionen (Handelsrouten, Mining …).
   import { Api, Connection, resolveToken, themeVars, type ConnectionState } from './lib/api';
@@ -194,7 +195,8 @@
     const d = structuredClone($state.snapshot(layout)) as Layout;
     d.phone ??= derivePhone(d);
     draft = d;
-    if (api && !gameActions.length) api.keybinds().then((k) => (gameActions = k.actions)).catch(() => {});
+    // Jedes Mal frisch: Was das Spiel direkt annimmt, hängt davon ab, ob es gerade läuft.
+    if (api) Promise.all([api.keybinds(), api.sdkActions().catch(() => [])]).then(([k, offered]) => (gameActions = withOffered(k.actions, offered))).catch(() => {});
   }
 
   function cancelEdit() {

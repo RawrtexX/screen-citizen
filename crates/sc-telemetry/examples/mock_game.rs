@@ -19,8 +19,8 @@ async fn main() -> std::io::Result<()> {
     game.set_contract(Some(TrackedContract {
         revision: 1,
         details: Some(ContractDetails {
-            title: "Fracht nach Port Tressler".into(),
-            objective: Some(Objective { text: "Liefere 3/5 Kisten ab".into() }),
+            title: "Hauling: Port Tressler".into(),
+            objective: Some(Objective { text: "Deliver 3/5 boxes".into() }),
             done: 1,
             total: 3,
             ends_at_ms: None,
@@ -37,6 +37,19 @@ async fn main() -> std::io::Result<()> {
         println!("Szene: {name}");
         game.set_ship(ship);
         game.set_operator_mode(mode);
+        game.set_weapons(ship.map(|_| Weapons {
+            countermeasures: vec![Countermeasure { kind: 1, amount: 24 }, Countermeasure { kind: 2, amount: 6 }],
+            ..Default::default()
+        }));
+        let gauge = |current| Some(Gauge { current, max: 100.0 });
+        game.set_player(
+            Some(Vitals { health: gauge(100.0), oxygen: gauge(98.0), hunger: gauge(61.0), thirst: gauge(38.0) }),
+            Some(Location {
+                hierarchy: ["Stanton", "ArcCorp", "Area18"].map(|n| Place { name: n.into() }).to_vec(),
+                jurisdiction: None,
+                armistice: ship.is_none(),
+            }),
+        );
         game.edit_ship(|s| {
             let assist = |active| Some(Assist { enabled: true, active });
             s.lights_enabled = landed;
@@ -44,8 +57,15 @@ async fn main() -> std::io::Result<()> {
             s.flight = Some(Flight {
                 state: Some(FlightState { gear: Some(if landed { 3 } else { 1 }), vtol: None }),
                 settings: Some(FlightSettings { coupled: assist(landed), cruise: assist(!landed), ..Default::default() }),
-                instruments: Some(Instruments { hydrogen_fuel: 0.82, quantum_fuel: Some(0.34) }),
+                instruments: Some(Instruments {
+                    speed: if landed { 0.0 } else { 212.0 },
+                    hydrogen_fuel: 0.82,
+                    quantum_fuel: Some(0.34),
+                    boost: Some(Boost { reserves: 0.9 }),
+                    altitude: Some(if landed { 143.0 } else { 8_240.0 }),
+                }),
             });
+            s.master_mode = Some(MasterMode { mode: if landed { 1 } else { 2 } });
             s.health = Some(if landed { 1.0 } else { 0.71 });
             s.shields = Some(Shields { level: 0.8, faces: if landed { vec![1.0] } else { vec![0.9, 0.35, 1.0, 0.1] } });
             let bad = |state| if landed { 1 } else { state };

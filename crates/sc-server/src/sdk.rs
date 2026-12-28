@@ -36,19 +36,19 @@ impl Sdk {
     /// Geht dieser Knopf direkt über das Spiel statt über eine Taste? Dann mit welcher Haltezeit?
     pub(crate) fn direct(&self, b: &Button) -> Option<(String, Option<u64>)> {
         // „Gedrückt halten“ geht nur mit der Taste: Das Spiel will die Dauer schon vorher wissen.
-        if b.mode == PressMode::Hold || !b.then.is_empty() {
+        if b.mode == PressMode::Hold {
             return None;
         }
-        let name = b.action.as_deref()?;
+        self.offered(b.action.as_deref(), (b.mode == PressMode::Long).then_some(b.hold_ms))
+    }
+
+    /// Nimmt das Spiel diese Aktion gerade direkt an? Dann mit welcher Haltezeit?
+    pub(crate) fn offered(&self, action: Option<&str>, hold_ms: Option<u64>) -> Option<(String, Option<u64>)> {
+        let name = action?;
         let state = self.client.state();
         let state = state.borrow();
         let action = state.offers(name)?;
-        let hold = (b.mode == PressMode::Long && action.holdable).then_some(b.hold_ms);
-        Some((name.to_string(), hold))
-    }
-
-    pub(crate) fn connected(&self) -> bool {
-        matches!(self.client.state().borrow().status, Status::Connected | Status::Stale)
+        Some((name.to_string(), hold_ms.filter(|_| action.holdable)))
     }
 
     pub(crate) async fn trigger(&self, action: &str, hold_ms: Option<u64>) -> Outcome {
@@ -122,6 +122,22 @@ pub(crate) async fn get(State(state): State<Arc<AppState>>, ConnectInfo(peer): C
         return pc_only();
     }
     Json(state.sdk.status()).into_response()
+}
+
+#[derive(Serialize)]
+struct Offered {
+    name: String,
+    category: String,
+}
+
+/// Aktionen, die das laufende Spiel direkt annimmt, für den Baukasten. Ohne Verbindung leer.
+pub(crate) async fn actions(State(state): State<Arc<AppState>>, ConnectInfo(peer): ConnectInfo<SocketAddr>) -> Response {
+    if !from_this_pc(peer.ip()) {
+        return pc_only();
+    }
+    let sdk = state.sdk.watch();
+    let list: Vec<Offered> = sdk.borrow().actions.iter().map(|a| Offered { name: a.name.clone(), category: a.category.clone() }).collect();
+    Json(list).into_response()
 }
 
 #[derive(Deserialize)]

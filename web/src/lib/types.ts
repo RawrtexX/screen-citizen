@@ -33,9 +33,11 @@ export interface Button {
   then?: MacroStep[];
   /** Anzeige statt Knopf: zeigt Werte aus dem Spiel und löst nichts aus. */
   show?: Show;
+  /** Aktion ohne Taste: geht nur direkt über das verbundene Spiel, `key` ist nur ein Platzhalter. */
+  direct?: boolean;
 }
 
-export type Show = 'shields' | 'hull' | 'fuel' | 'quantum' | 'warnings' | 'contract';
+export type Show = 'shields' | 'hull' | 'fuel' | 'quantum' | 'warnings' | 'contract' | 'flight' | 'countermeasures' | 'vitals' | 'place';
 export type WarningName = 'power' | 'weapons' | 'thrusters' | 'shields' | 'coolers' | 'quantum' | 'radar' | 'proximity' | 'hit' | 'missile';
 
 /** Messwerte aus der offiziellen Schnittstelle (crates/sc-telemetry/src/readings.rs), Füllstände in Prozent. */
@@ -56,10 +58,16 @@ export interface Readings {
   /** Hat die Systemgruppe Strom? Schlüssel wie `PowerComponent.icon`. */
   power: Record<string, boolean>;
   contract: { title: string; objective: string | null; done: number; total: number; endsAtMs: number | null } | null;
+  /** Meter pro Sekunde und Meter; Boost in Prozent. */
+  flight: { speed: number; altitude: number | null; boost: number | null; mode: 'nav' | 'scm' | 'stealth' | null } | null;
+  countermeasures: { decoys: number; noise: number } | null;
+  /** In Prozent, bei Essen und Trinken heißt 100 satt. */
+  vitals: { health: number | null; oxygen: number | null; food: number | null; drink: number | null } | null;
+  place: { name: string | null; within: string | null; armistice: boolean; crimeStat: number } | null;
 }
 
 /** Warum ein Knopfdruck nichts bewirkt hat. */
-export type Refusal = 'notNow' | 'unclear' | 'macro';
+export type Refusal = 'notNow' | 'unclear' | 'needsGame';
 
 export interface MacroStep {
   /** Pause vor diesem Schritt (ms). */
@@ -251,6 +259,8 @@ export interface KeybindAction {
   input: string | null;
   mode: string;
   custom: boolean;
+  /** Hat keine Taste, das verbundene Spiel nimmt sie aber direkt an. */
+  direct?: boolean;
 }
 
 export interface KeybindList {

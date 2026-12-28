@@ -106,7 +106,7 @@
       a,
       item: {
         label: a.label.replace(/\s*\((Toggle|Tap|Hold|Long Press)\)\s*/gi, ' ').trim(),
-        sub: a.key ?? '',
+        sub: a.direct ? t('directOnly') : (a.key ?? ''),
         seed: a.action,
         apply: (b) => {
           b.label = '';
@@ -135,6 +135,7 @@
                 color: src.color,
                 icon: src.icon,
                 action: src.action,
+                direct: src.direct,
                 then: src.then ? structuredClone($state.snapshot(src.then)) : undefined,
               });
             },
@@ -514,7 +515,7 @@
       {#if sel.show}<p class="hint">{t('pdShowsHint')}</p>{:else}
       <div class="field">
         <span class="lbl">{t('pdFunction')}</span>
-        <p class="fn">{cur?.label ?? sel.action ?? t('pdKeyOnly')} · <kbd>{sel.key}</kbd>{#if sel.then?.length} · {t('macroBadge')} {sel.then.length + 1}{/if}</p>
+        <p class="fn">{cur?.label ?? sel.action ?? t('pdKeyOnly')} · <kbd>{sel.direct ? t('directOnly') : sel.key}</kbd>{#if sel.then?.length} · {t('macroBadge')} {sel.then.length + 1}{/if}</p>
         <button onclick={() => (showMore = true)}>{t('pdMore')}</button>
       </div>
       {/if}
@@ -709,7 +710,8 @@
     display: flex;
     flex-direction: column;
     gap: 6px;
-    min-height: 0;
+    /* Nicht schrumpfen, sonst läuft die Liste in den Hinweis darunter. Gescrollt wird der ganze Baukasten. */
+    flex: none;
   }
   .chip {
     display: flex;

@@ -2,7 +2,7 @@
 //! Für Tests und zum Entwickeln ohne laufendes Spiel (`cargo run -p sc-telemetry --example mock_game
 //! --features mock`).
 
-use crate::messages::{Action, ActionList, Actor, ActorState, Empty, TrackedContract, Trigger, TriggerResult, Frame, Game, Header, Vehicle, VehicleState, IN_GAME};
+use crate::messages::{Action, ActionList, Actor, ActorState, Empty, Location, Vitals, Weapons, TrackedContract, Trigger, TriggerResult, Frame, Game, Header, Vehicle, VehicleState, IN_GAME};
 use crate::rpc::game_telemetry_service_server::{GameTelemetryService, GameTelemetryServiceServer};
 use std::net::{Ipv4Addr, SocketAddr};
 use std::pin::Pin;
@@ -17,6 +17,9 @@ struct World {
     ship: Option<VehicleState>,
     operator_mode: Option<i32>,
     contract: Option<TrackedContract>,
+    vitals: Option<Vitals>,
+    location: Option<Location>,
+    weapons: Option<Weapons>,
     /// Antwort auf Aktionen: Status wie im Spiel, `None` = im Spiel ausgeschaltet.
     answer: Option<i32>,
     triggered: Vec<(String, Option<u32>)>,
@@ -41,12 +44,16 @@ impl MockGame {
             ship: None,
             operator_mode: None,
             contract: None,
+            vitals: None,
+            location: None,
+            weapons: None,
             answer: Some(1),
             triggered: Vec::new(),
             actions: vec![
                 action("v_lights", "lights_controller", false),
                 action("v_toggle_landing_system", "spaceship_movement", false),
                 action("v_invoke_ping", "spaceship_radar", true),
+                action("v_set_scan_mode", "seat_general", false),
             ],
             sequence: 0,
             frozen: false,
@@ -82,6 +89,17 @@ impl MockGame {
     /// Verfolgter Auftrag. Die Angaben dazu kommen wie im Spiel nur ein einziges Mal.
     pub fn set_contract(&self, contract: Option<TrackedContract>) {
         self.world.lock().unwrap().contract = contract;
+    }
+
+    /// Werte der Spielfigur und der Ort, an dem sie ist.
+    pub fn set_player(&self, vitals: Option<Vitals>, location: Option<Location>) {
+        let mut w = self.world.lock().unwrap();
+        w.vitals = vitals;
+        w.location = location;
+    }
+
+    pub fn set_weapons(&self, weapons: Option<Weapons>) {
+        self.world.lock().unwrap().weapons = weapons;
     }
 
     /// Wie das Spiel auf Aktionen antwortet, siehe [`TriggerResult::status`]. `None`: Aktionen sind
@@ -199,7 +217,8 @@ fn frame(w: &mut World) -> Frame {
     Frame {
         header: Some(Header { sequence: w.sequence }),
         vehicle: w.ship.clone().map(|state| Vehicle { state: Some(state) }),
-        actor: Some(Actor { state: Some(ActorState { operator_mode: w.operator_mode, contract }) }),
+        actor: Some(Actor { vitals: w.vitals, state: Some(ActorState { operator_mode: w.operator_mode, contract, location: w.location.clone(), crime_stat: 0 }) }),
+        weapons: w.weapons.clone(),
         game: Some(Game { state: IN_GAME }),
         ..Default::default()
     }

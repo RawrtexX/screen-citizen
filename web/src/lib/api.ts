@@ -138,6 +138,10 @@ export class Api {
   sdkStatus() {
     return this.get<SdkStatus>('/api/sdk');
   }
+  /** Aktionen, die das laufende Spiel direkt annimmt. Ohne Verbindung leer. */
+  sdkActions() {
+    return this.get<{ name: string; category: string }[]>('/api/sdk/actions');
+  }
   /** Passphrase aus dem Spiel speichern und verbinden; null = trennen und löschen. */
   async setSdkPassphrase(passphrase: string | null): Promise<SdkStatus> {
     const res = await fetch('/api/sdk', {

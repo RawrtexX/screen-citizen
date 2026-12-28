@@ -301,6 +301,7 @@ fn router(state: Arc<AppState>) -> Router {
         .route("/api/game", get(game::get).put(game::put))
         .route("/api/game/scan", post(game::scan))
         .route("/api/sdk", get(sdk::get).put(sdk::put))
+        .route("/api/sdk/actions", get(sdk::actions))
         .route("/api/overlay/rotate", post(rotate_overlay))
         .route("/ws", get(ws::handler))
         .route_layer(axum::middleware::from_fn_with_state(state.clone(), require_token));

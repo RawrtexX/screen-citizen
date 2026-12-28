@@ -190,8 +190,11 @@ Layouts erscheint am Handy automatisch nach der ersten Schiffsseite. Knopf-IDs m
 sein. Wischen wechselt die Seite; im Querformat sieht man das ganze Raster auf einmal.
 
 **Anzeigen:** Ein Knopf mit `"show"` ist stattdessen eine Anzeige: `shields`, `hull`, `fuel`, `quantum`,
-`warnings` oder `contract`. Dafür muss **Mit dem Spiel verbinden** eingerichtet sein. Sie löst nie etwas aus,
+`warnings`, `contract`, `flight`, `countermeasures`, `vitals` oder `place`. Dafür muss **Mit dem Spiel verbinden** eingerichtet sein. Sie löst nie etwas aus,
 ihr `key` wird ignoriert.
+
+**Aktionen ohne Taste:** `"direct": true` kennzeichnet einen Knopf, dessen `action` im Spiel keine Taste hat.
+Er geht nur, solange das Spiel verbunden ist; sein `key` ist ein Platzhalter und wird nie gedrückt.
 
 **Zu Fuß und im Schiff:** Eine Seite mit `"foot": true` ist eine Zu-Fuß-Seite. Solche Seiten stehen
 am Handy immer vorn, danach kommen die Schiffsseiten, dahinter die Energie (Seite 1 zu Fuß, Seite 2
@@ -218,7 +221,8 @@ Ein Knopf kann nach seiner Taste weitere Schritte auslösen:
 ```
 
 `delayMs` ist die Pause vor dem Schritt (Standard 300), `holdMs` hält die Taste. Höchstens 20 Schritte
-und 30 Sekunden insgesamt. Ein Makro-Knopf kann nicht `hold` sein. Im Editor: Knopf antippen →
+und 30 Sekunden insgesamt. Ist das Spiel verbunden, geht jeder Schritt direkt ans Spiel, wenn es die Aktion
+anbietet; lehnt es einen Schritt ab, endet das Makro dort. Ein Makro-Knopf kann nicht `hold` sein. Im Editor: Knopf antippen →
 „Danach weitere Tasten (Makro)“.
 
 ## Teilen und Vorlagen

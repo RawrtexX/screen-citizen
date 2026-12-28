@@ -2,7 +2,7 @@
 
 **English** · [Deutsch](SECURITY.de.md)
 
-Screen Citizen presses keys on the gaming PC. Anyone with access to the panel can therefore press keys
+Screen Citizen presses keys on the gaming PC and, if you connect it to the game, triggers game actions directly. Anyone with access to the panel can therefore press keys
 on that PC. This page describes how access is protected and where the limits are.
 
 ## Reporting a vulnerability
@@ -63,9 +63,10 @@ locked. It can be renewed in the settings.
 - **Official game telemetry** (optional): the connection goes only to 127.0.0.1, because the game does
   not encrypt it. Keep “Local Services Access” in the game on “Local Only”. The passphrase can only be
   set or deleted on the PC, is never returned or logged, and is encrypted with Windows DPAPI for your
-  Windows account. A rejected passphrase is not sent again.
-- **Limited macros**: at most 20 steps and 30 seconds, only keys from the layout file; a running macro
-  does not start twice.
+  Windows account. A rejected passphrase is not sent again. Devices can only trigger game
+  actions that are in a layout file, never by name.
+- **Limited macros**: at most 20 steps and 30 seconds, only keys and game actions from the layout file; a running
+  macro does not start twice and stops when the game refuses a step.
 - **No interference with the game**: no reading of game memory, no injection.
 
 ## Files

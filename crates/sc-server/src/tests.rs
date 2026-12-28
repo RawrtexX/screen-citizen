@@ -530,7 +530,7 @@ async fn sdk_connects_with_the_pasted_passphrase() {
         }
         tokio::time::sleep(Duration::from_millis(50)).await;
     }
-    assert!(body.contains("\"connected\"") && body.contains("Aegis Gladius") && body.contains("\"actions\":3"), "{body}");
+    assert!(body.contains("\"connected\"") && body.contains("Aegis Gladius") && body.contains("\"actions\":4"), "{body}");
     assert!(!body.contains("geheim"), "Die Passphrase darf nie zurückkommen: {body}");
     assert!(srv.dir.join("sdk-passphrase.bin").exists());
 
@@ -596,15 +596,17 @@ async fn buttons_act_directly_and_the_key_steps_in() {
         {"id":"lang","label":"P","key":"Tab","mode":"long","holdMs":700,"action":"v_invoke_ping"},
         {"id":"scan","label":"S","key":"V","action":"v_toggle_scan_mode"},
         {"id":"anzeige","label":"","key":"F1","show":"shields"},
-        {"id":"makro","label":"M","key":"N","then":[{"key":"U","delayMs":1}]}]}]}]}"#;
+        {"id":"scanmodus","label":"","key":"F1","action":"v_set_scan_mode","direct":true},
+        {"id":"ohne","label":"","key":"F1","action":"v_gibt_es_nicht","direct":true},
+        {"id":"makro","label":"M","key":"L","action":"v_lights","then":[{"key":"U","delayMs":1},{"key":"G","delayMs":1,"action":"v_toggle_landing_system"}]}]}]}]}"#;
     assert_eq!(http_send(&srv.base, "PUT", &format!("/api/layouts/d{t}"), json).await.0, 200);
     assert_eq!(http_send(&srv.base, "PUT", &format!("/api/sdk{t}"), r#"{"passphrase":"geheim-123"}"#).await.0, 200);
     let (mut ws, _) = tokio_tungstenite::connect_async(format!("ws://{}/ws{t}", srv.base)).await.unwrap();
-    let mut wait_for = async |part: &str| {
+    let wait_for = async |ws: &mut tokio_tungstenite::WebSocketStream<_>, part: &str| {
         let found = async { while !ws.next().await.unwrap().unwrap().into_text().unwrap().contains(part) {} };
         tokio::time::timeout(Duration::from_secs(10), found).await.unwrap_or_else(|_| panic!("{part} kam nicht an"));
     };
-    wait_for(r#""live":true"#).await;
+    wait_for(&mut ws, r#""live":true"#).await;
     let press = async |ws: &mut tokio_tungstenite::WebSocketStream<_>, id: &str| {
         ws.send(TMsg::text(format!(r#"{{"t":"down","layout":"d","button":"{id}"}}"#))).await.unwrap();
         tokio::time::sleep(Duration::from_millis(ws::TAP_MS + 120)).await;
@@ -617,6 +619,20 @@ async fn buttons_act_directly_and_the_key_steps_in() {
     press(&mut ws, "anzeige").await;
     assert!(keys().is_empty(), "direkt ausgelöst, also keine Taste");
 
+    // Makro: Jeder Schritt geht direkt, wenn das Spiel ihn anbietet, sonst über seine Taste.
+    press(&mut ws, "makro").await;
+    tokio::time::sleep(Duration::from_millis(100)).await;
+    let direct: Vec<String> = game.triggered().into_iter().skip(2).map(|(a, _)| a).collect();
+    assert_eq!(direct, ["v_lights", "v_toggle_landing_system"]);
+    assert_eq!(keys().iter().filter(|k| k.1).count(), 1);
+
+    // Aktion ohne Taste: nur direkt, die Platzhalter-Taste wird nie gedrückt.
+    press(&mut ws, "scanmodus").await;
+    assert_eq!(game.triggered().last().unwrap().0, "v_set_scan_mode");
+    press(&mut ws, "ohne").await;
+    assert!(keys().is_empty());
+    wait_for(&mut ws, r#"{"t":"refused","reason":"needsGame"}"#).await;
+
     // Bietet das Spiel die Aktion nicht an oder soll gehalten werden, geht es über die Taste.
     press(&mut ws, "scan").await;
     press(&mut ws, "ping").await;
@@ -628,16 +644,15 @@ async fn buttons_act_directly_and_the_key_steps_in() {
     game.answer_actions(None);
     press(&mut ws, "licht").await;
     assert_eq!(keys().iter().filter(|k| k.1).count(), 1);
-    // Vom Spiel gesperrt: keine Taste, sondern eine Meldung. Makros ruhen.
+    // Vom Spiel gesperrt: keine Taste, sondern eine Meldung. Ein Makro endet an dieser Stelle.
     game.answer_actions(Some(7));
     press(&mut ws, "licht").await;
-    let mut wait_for = async |part: &str| {
-        let found = async { while !ws.next().await.unwrap().unwrap().into_text().unwrap().contains(part) {} };
-        tokio::time::timeout(Duration::from_secs(5), found).await.unwrap_or_else(|_| panic!("{part} kam nicht an"));
-    };
-    wait_for(r#"{"t":"refused","reason":"notNow"}"#).await;
+    wait_for(&mut ws, r#"{"t":"refused","reason":"notNow"}"#).await;
     press(&mut ws, "makro").await;
-    let refused = async { while !ws.next().await.unwrap().unwrap().into_text().unwrap().contains(r#""reason":"macro""#) {} };
-    tokio::time::timeout(Duration::from_secs(5), refused).await.unwrap();
+    wait_for(&mut ws, r#"{"t":"refused","reason":"notNow"}"#).await;
     assert!(keys().is_empty());
+
+    // Die Liste für den Baukasten kommt vom laufenden Spiel.
+    let (status, list) = http_send(&srv.base, "GET", &format!("/api/sdk/actions{t}"), "").await;
+    assert!(status == 200 && list.contains(r#"{"name":"v_set_scan_mode","category":"seat_general"}"#), "{status} {list}");
 }
