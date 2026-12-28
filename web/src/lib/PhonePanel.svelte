@@ -5,7 +5,8 @@
   import { t } from './i18n.svelte';
   import { tr } from './labels';
   import { fontFor, phoneRows, phoneSlides, portraitCells } from './phone';
-  import type { Button, PhoneLayout, PowerModule } from './types';
+  import DisplayTile from './DisplayTile.svelte';
+  import type { Button, PhoneLayout, PowerModule, SdkLive } from './types';
 
   let {
     phone,
@@ -15,6 +16,7 @@
     onpress,
     onrelease,
     conn = 'online',
+    live = null,
     ontitle,
     power,
     powerKey = '',
@@ -30,6 +32,8 @@
     onpress: (b: Button) => void;
     onrelease: (b: Button) => void;
     conn?: string;
+    /** Mit dem Spiel verbunden: Knöpfe zeigen den echten Zustand. */
+    live?: SdkLive | null;
     /** Seitenname kurz einblenden, wenn die Seite wechselt. */
     ontitle?: (title: string) => void;
     /** Energieverteilung des Layouts: erscheint als Seite 2 und füllt die ganze Seite. */
@@ -133,7 +137,7 @@
   {#if slide && !page && power}
     {#key slide.id}
       <div class="powerpage" style:--dir={dir}>
-        {#key resetCount}<PowerPanel module={power} storageKey={powerKey} send={sendId} fill />{/key}
+        {#key resetCount}<PowerPanel module={power} storageKey={powerKey} send={sendId} on={live?.live ? live.readings.power : undefined} fill />{/key}
       </div>
     {/key}
   {:else if page && cell}
@@ -148,13 +152,17 @@
         {#each page.buttons as b, i (b.id)}
           {@const c = placeOf(i)}
           <div class="cell" style="grid-column:{c.col - box.c0 + 1} / span {c.span};grid-row:{c.row - box.r0 + 1} / span {c.rows}">
-            <PanelButton
-              button={b}
-              fs={fontFor(sizeW(c.span), sizeH(c.rows))}
-              active={isActive(b)}
-              onpress={() => onpress(b)}
-              onrelease={() => onrelease(b)}
-            />
+            {#if b.show}
+              <DisplayTile kind={b.show} {live} />
+            {:else}
+              <PanelButton
+                button={b}
+                fs={fontFor(sizeW(c.span), sizeH(c.rows))}
+                active={isActive(b)}
+                onpress={() => onpress(b)}
+                onrelease={() => onrelease(b)}
+              />
+            {/if}
           </div>
         {/each}
       </div>
@@ -163,6 +171,7 @@
 </div>
   <div class="bar">
     <span class="link {conn}" title={conn}></span>
+    {#if live?.live}<span class="live" title={t('sdkLive')}>LIVE</span>{/if}
     <div class="dots" role="tablist">
       {#if slides.length > 1}
         {#each slides as p, i (p.id)}
@@ -258,6 +267,16 @@
     margin: 0 16px;
     border-radius: 50%;
     background: var(--label-3);
+  }
+  /* Ohne eigene Breite, damit die Seitenpunkte in der Mitte bleiben. */
+  .live {
+    width: 0;
+    margin: 0 8px 0 -8px;
+    white-space: nowrap;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: var(--label-2);
   }
   .link.online {
     background: var(--green);

@@ -100,7 +100,8 @@ th{color:#6e6e73;font-weight:600;font-size:8.5pt;text-transform:uppercase;letter
 .cover .sub{font-size:16pt;color:#a1a1a6}
 .cover .meta{font-size:10pt;color:#6e6e73;margin-top:40px}
 .cover .disc{position:absolute;left:22mm;bottom:16mm;font-size:8pt;color:#6e6e73;max-width:166mm}
-.toc li{margin:3px 0}
+.toc{columns:2;column-gap:24px}
+.toc li{margin:3px 0;break-inside:avoid}
 .clear{clear:both}
 `;
 

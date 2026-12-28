@@ -301,6 +301,7 @@ fn router(state: Arc<AppState>) -> Router {
         .route("/api/game", get(game::get).put(game::put))
         .route("/api/game/scan", post(game::scan))
         .route("/api/sdk", get(sdk::get).put(sdk::put))
+        .route("/api/sdk/actions", get(sdk::actions))
         .route("/api/overlay/rotate", post(rotate_overlay))
         .route("/ws", get(ws::handler))
         .route_layer(axum::middleware::from_fn_with_state(state.clone(), require_token));
@@ -420,6 +421,7 @@ struct LayoutSummary {
     ships: Vec<String>,
     lang: Option<String>,
     on_foot: bool,
+    mode: Option<sc_core::LayoutMode>,
 }
 
 #[derive(Serialize)]
@@ -451,6 +453,7 @@ async fn list_layouts(State(state): State<Arc<AppState>>) -> Json<LayoutList> {
             ships: l.ships.clone(),
             lang: l.lang.clone(),
             on_foot: l.on_foot,
+            mode: l.mode,
         })
         .collect();
     Json(LayoutList {
@@ -617,6 +620,16 @@ fn precompress_web() {
             }
         }
     }
+}
+
+/// Kennung der eingebauten Oberfläche. `index.html` nennt die Dateien samt Inhalts-Hash, ändert sich
+/// also mit jeder neuen Fassung.
+pub(crate) fn web_build() -> &'static str {
+    static BUILD: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
+        let hash = WebAssets::get("index.html").map(|f| f.metadata.sha256_hash()).unwrap_or_default();
+        hash.iter().take(8).map(|b| format!("{b:02x}")).collect()
+    });
+    &BUILD
 }
 
 /// Liefert die Web-Oberfläche. Dateien unter `assets/` tragen einen Inhalts-Hash im Namen

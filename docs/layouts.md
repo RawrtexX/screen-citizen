@@ -145,7 +145,9 @@ future patches.
 ### Automatic layout switch
 
 When you board a ship, the panel switches to the layout whose `ships` contains that ship. If the ship
-has no layout of its own, it returns to the default. When you leave the ship the layout stays; the phone
+has no layout of its own, it returns to the default. With **Connect to the game** set up, a layout with
+`"mode": "mining"`, `"salvage"` or `"scan"` also appears while you do that, and the previous layout comes
+back afterwards (`"none"`: never). When you leave the ship the layout stays; the phone
 jumps to the on-foot page by itself (see `foot` below). Can be turned off in the settings.
 
 ## Language
@@ -184,6 +186,12 @@ cells. `icon` is a built-in icon (`ic:<name>`) or an emoji. The layout's power d
 phone automatically after the first ship page. Button IDs must be unique across the whole layout. Swiping
 changes the page; in landscape you see the whole grid at once.
 
+**Displays:** a button with `"show"` is a display instead: `shields`, `hull`, `fuel`, `quantum`, `warnings`, `contract`,
+`flight`, `countermeasures`, `vitals` or `place`. It needs **Connect to the game**, never triggers anything, and its `key` is ignored.
+
+**Actions without a key:** `"direct": true` marks a button whose `action` has no key in the game. It only
+works while the game is connected; its `key` is a placeholder and is never pressed.
+
 **On foot and in the ship:** a page with `"foot": true` is an on-foot page. On the phone, on-foot pages
 always come first, then the ship pages, then power (page 1 on foot, page 2 in the ship, page 3 power).
 The phone jumps to the on-foot page by itself when you leave the ship and to the first ship page when you
@@ -208,7 +216,8 @@ A button can trigger further steps after its key:
 ```
 
 `delayMs` is the pause before the step (default 300), `holdMs` holds the key. At most 20 steps and 30
-seconds in total. A macro button cannot be `hold`. In the designer: select a button → "Then press more
+seconds in total. While the game is connected, each step goes straight to the game if it offers the action; if
+it refuses a step, the macro stops there. A macro button cannot be `hold`. In the designer: select a button → "Then press more
 keys (macro)".
 
 ## Sharing and templates

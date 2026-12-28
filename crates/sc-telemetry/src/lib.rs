@@ -9,13 +9,17 @@ pub mod messages;
 #[cfg(feature = "mock")]
 pub mod mock;
 mod passphrase;
+mod readings;
+mod switches;
 
 mod rpc {
     #![allow(clippy::all, unused)]
     include!(concat!(env!("OUT_DIR"), "/sc.game.telemetry.v1.GameTelemetryService.rs"));
 }
 
-pub use client::{Client, Ship, State, Status};
+pub use client::{Client, Outcome, Ship, State, Status};
+pub use readings::Readings;
+pub use switches::{Mode, Switches};
 pub use passphrase::{Passphrase, PassphraseError, PassphraseFile};
 
 /// Port, auf dem das Spiel ab Werk lauscht.

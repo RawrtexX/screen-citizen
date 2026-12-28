@@ -2,7 +2,7 @@
 
 **Deutsch** · [English](SECURITY.md)
 
-Screen Citizen löst auf dem Spiele-PC Tastendrücke aus. Wer Zugriff auf das Panel hat, kann also
+Screen Citizen löst auf dem Spiele-PC Tastendrücke aus und, wenn du es mit dem Spiel verbindest, direkt Spielaktionen. Wer Zugriff auf das Panel hat, kann also
 auf diesem PC Tasten drücken. Diese Seite beschreibt, wie das abgesichert ist und wo die Grenzen liegen.
 
 ## Zugänge
@@ -59,8 +59,9 @@ Layouts und alle anderen Schnittstellen bleiben gesperrt. Erneuern in den Einste
   Spiel sie nicht verschlüsselt. „Local Services Access“ im Spiel auf „Local Only“ lassen. Die
   Passphrase lässt sich nur am PC setzen und löschen, wird nie zurückgegeben oder protokolliert und ist
   mit Windows-DPAPI für dein Windows-Konto verschlüsselt. Eine abgewiesene wird nicht erneut gesendet.
-- **Makros begrenzt**: höchstens 20 Schritte, 30 Sekunden, nur Tasten aus der Layout-Datei; ein
-  laufendes Makro startet nicht doppelt.
+  Geräte lösen nur Spielaktionen aus, die in einer Layout-Datei stehen, nie über den Namen.
+- **Makros begrenzt**: höchstens 20 Schritte, 30 Sekunden, nur Tasten und Spielaktionen aus der
+  Layout-Datei; ein laufendes Makro startet nicht doppelt und endet, wenn das Spiel einen Schritt ablehnt.
 - **Kein Eingriff ins Spiel**: kein Lesen des Spielspeichers, keine Injektion.
 
 ## Dateien

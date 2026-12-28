@@ -4,11 +4,12 @@
   import type { Api } from './api';
   import Icon from './Icon.svelte';
   import { t } from './i18n.svelte';
-  import { sdkText, sdkTone } from './sdk';
-  import type { SdkStatus } from './types';
+  import { sdkText, sdkTone, switchList } from './sdk';
+  import type { SdkLive, SdkStatus } from './types';
 
-  let { api, status, onstatus, onclose }: { api: Api; status: SdkStatus | null; onstatus: (s: SdkStatus) => void; onclose: () => void } = $props();
+  let { api, status, live, onstatus, onclose }: { api: Api; status: SdkStatus | null; live: SdkLive | null; onstatus: (s: SdkStatus) => void; onclose: () => void } = $props();
 
+  const switches = $derived(switchList(live));
   let passphrase = $state('');
   let show = $state(false);
   let busy = $state(false);
@@ -43,6 +44,12 @@
         {#if status.status === 'connected'}
           <span>{status.ship ? t('sdkShip', { ship: status.ship.name }) : status.inGame ? t('sdkNoShip') : t('sdkMenu')}</span>
           <span>{t('sdkActions', { n: String(status.actions) })}</span>
+          {#if status.actionsBlocked}<span class="blocked">{t('sdkBlocked')}</span>{/if}
+          {#if switches.length}
+            <span class="switches" aria-label={t('sdkSwitches')}>
+              {#each switches as s (s.id)}<span class:on={s.on}>{s.label}: {s.on ? t('sdkOn') : t('sdkOffShort')}</span>{/each}
+            </span>
+          {/if}
         {/if}
       </div>
     {/if}
@@ -50,6 +57,7 @@
     <ol>
       <li>{t('sdkStep1')}</li>
       <li>{t('sdkStep2')}</li>
+      <li>{t('sdkStepActions')}</li>
       <li>{t('sdkStep3')}</li>
     </ol>
     <form
@@ -128,6 +136,26 @@
     border-radius: var(--r-lg);
     background: color-mix(in srgb, var(--tone) 13%, transparent);
     font-size: 0.9rem;
+  }
+  .blocked {
+    color: var(--orange);
+  }
+  .switches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 6px;
+  }
+  .switches span {
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--label-2);
+    font-size: 0.8rem;
+  }
+  .switches .on {
+    background: color-mix(in srgb, var(--green) 24%, transparent);
+    color: var(--text);
   }
   .state strong {
     color: var(--tone);

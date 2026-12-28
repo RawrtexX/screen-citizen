@@ -17,6 +17,8 @@ Was drin ist:
 - **Tastenbelegung mit einem Klick importieren**: liest die `actionmaps.xml` des Spiels und passt
   alle Knöpfe an die eigene Belegung an.
 - **Energieverteilung** mit Maximalwerten für über 300 Schiffe.
+- **Offizielle Spielverbindung** (freiwillig): echte Schalterstellungen, direkte Aktionen und Live-Anzeigen
+  aus der Telemetrie von Star Citizen.
 - **Schiffserkennung** über die `Game.log`: das passende Layout öffnet sich von selbst.
 - **Baukasten am PC**: Oberfläche für Handy und Tablet aus Spielfunktionen auf einem 16:9-Raster zusammenstellen, mit eigenen Symbolen, Farblinien und Presets zum Sichern und Wiederherstellen.
 - Zusatzfunktionen in der Desktop-App: Handelsrouten, Mining, Schiffsdaten, Spielgeschehen, Timer, Notizen, Checkliste.
@@ -35,10 +37,15 @@ Tablet / Handy ── Browser ── WebSocket ──► Screen Citizen (PC) ─
 - Ein Knopf schickt nur seine ID. Die PC-App schaut im Layout nach, welche Taste dazugehört, und
   drückt sie über Windows `SendInput` (Scancodes), genau wie eine echte Tastatur.
 - Freiwillig: **Mit dem Spiel verbinden** nutzt die offizielle Telemetrie von Star Citizen auf deinem
-  PC (im Spiel ab Werk aus). Vorerst zeigt sie die Verbindung und dein Schiff, weiteres ist geplant.
+  PC (im Spiel ab Werk aus). Knöpfe für Fahrwerk, Licht, Strom, Schilde und Flughilfen zeigen dann den
+  echten Zustand, das Layout kann beim Mining, Bergen oder Scannen von selbst wechseln, und Anzeigen zeigen
+  Schilde, Hülle, Treibstoff, Tempo, Täuschkörper, Quantenreise, Warnungen, Vitalwerte, Ort und den verfolgten Auftrag. Erlaubst du zusätzlich
+  „Game Telemetry Actions“, wirken Knöpfe direkt im Spiel; was das Spiel dort nicht anbietet, läuft weiter
+  über die Taste.
+  Der Baukasten bietet dann auch Spielaktionen an, die gar keine Taste haben. Aktionen laufen nur, weil du einen Knopf drückst.
 - Der Spielspeicher wird **nicht** gelesen und nichts ins Spiel eingeschleust. Ohne die offizielle
   Telemetrie liest Screen Citizen nur die Textdatei `Game.log` (und `actionmaps.xml` beim
-  Tastenimport). Den echten Zustand im Spiel zeigt das Panel noch nicht; Toggle-Knöpfe zeigen nur, was man gedrückt hat.
+  Tastenimport). Wo der echte Zustand nicht bekannt ist, zeigen Toggle-Knöpfe, was man gedrückt hat.
 - Geräte im WLAN verbinden sich **verschlüsselt (TLS 1.3)** und brauchen einen 128-Bit-Zugangsschlüssel,
   der im QR-Code steckt. Details: [SECURITY.de.md](SECURITY.de.md).
 

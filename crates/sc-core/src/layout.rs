@@ -28,10 +28,24 @@ pub struct Layout {
     /// Layout für unterwegs zu Fuß: Verlässt man das Schiff, wechselt das Panel hierher.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub on_foot: bool,
+    /// Betriebsart, bei der das Panel hierher wechselt. Bekannt nur mit der offiziellen
+    /// Telemetrie des Spiels.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mode: Option<LayoutMode>,
     pub pages: Vec<Page>,
     /// Eigene Handy-Oberfläche: freies Raster im Format 16:9, ohne Gruppen.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub phone: Option<PhoneLayout>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum LayoutMode {
+    /// Ausdrücklich keine. Fehlt die Angabe bei einer mitgelieferten Vorlage, gilt deren Betriebsart.
+    None,
+    Mining,
+    Salvage,
+    Scan,
 }
 
 /// Mindest- und Höchstzahl Spalten der Handy-Oberfläche. Die Zeilenzahl ergibt sich aus 16:9.
@@ -231,6 +245,29 @@ pub struct Button {
     /// Makro: weitere Tasten, die nach `key` der Reihe nach gedrückt werden.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub then: Vec<MacroStep>,
+    /// Anzeige statt Knopf: zeigt Werte aus der offiziellen Telemetrie und löst nie etwas aus.
+    /// `key` steht nur da, weil jeder Knopf eine Taste hat, und wird nicht gedrückt.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub show: Option<Show>,
+    /// Aktion ohne Taste: geht nur direkt über die offizielle Schnittstelle. `key` ist dann nur
+    /// ein Platzhalter und wird nie gedrückt.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub direct: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Show {
+    Shields,
+    Hull,
+    Fuel,
+    Quantum,
+    Warnings,
+    Contract,
+    Flight,
+    Countermeasures,
+    Vitals,
+    Place,
 }
 
 /// Ein weiterer Schritt eines Makros.
@@ -501,8 +538,14 @@ impl Layout {
             actions: &std::collections::BTreeMap<String, crate::bindings::ResolvedAction>,
             resolve: Resolve,
         ) {
+            let bound = b.action.as_deref().and_then(|a| actions.get(a)).is_some_and(|a| a.key.is_some());
+            if b.direct && !bound {
+                return;
+            }
             if let Some(Some(k)) = resolve(b.id.clone(), &b.action, Some(&b.key)) {
                 b.key = k;
+                // Der Spieler hat dafür jetzt selbst eine Taste belegt.
+                b.direct = false;
                 if let Some((mode, ms)) = b.action.as_deref().and_then(|a| actions.get(a)).and_then(|a| crate::bindings::press_mode_for(&a.mode)) {
                     b.mode = mode;
                     // Ein Makro bleibt ein Tipp bzw. langer Druck; „halten“ geht dort nicht.
@@ -594,6 +637,8 @@ impl PowerModule {
             _legacy_phone: None,
             action: None,
             then: Vec::new(),
+            show: None,
+            direct: false,
         };
         if id == format!("{}.reset", self.id) {
             return self.reset.as_ref().map(synth);

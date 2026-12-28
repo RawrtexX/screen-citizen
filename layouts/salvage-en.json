@@ -6,6 +6,7 @@
     "DRAK_Vulture",
     "AEGS_Reclaimer"
   ],
+  "mode": "salvage",
   "theme": {
     "background": "#050703",
     "surface": "#242922",

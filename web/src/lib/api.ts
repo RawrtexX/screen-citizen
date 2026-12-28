@@ -1,4 +1,4 @@
-import type { GameState, GameStatus, ImportResult, Info, KeybindList, Layout, LayoutList, PresetSummary, SdkStatus, Theme } from './types';
+import type { GameState, GameStatus, ImportResult, Info, KeybindList, Layout, LayoutList, PresetSummary, Refusal, SdkLive, SdkStatus, Theme } from './types';
 
 export const TOKEN_KEY = 'screen-citizen-token';
 
@@ -138,6 +138,10 @@ export class Api {
   sdkStatus() {
     return this.get<SdkStatus>('/api/sdk');
   }
+  /** Aktionen, die das laufende Spiel direkt annimmt. Ohne Verbindung leer. */
+  sdkActions() {
+    return this.get<{ name: string; category: string }[]>('/api/sdk/actions');
+  }
   /** Passphrase aus dem Spiel speichern und verbinden; null = trennen und löschen. */
   async setSdkPassphrase(passphrase: string | null): Promise<SdkStatus> {
     const res = await fetch('/api/sdk', {
@@ -173,6 +177,7 @@ export class Connection {
   private ws: WebSocket | null = null;
   private retry = 0;
   private closed = false;
+  private build: string | undefined;
 
   constructor(
     private token: string,
@@ -180,6 +185,10 @@ export class Connection {
     private onError: (msg: string) => void,
     private onGame: (state: GameState) => void = () => {},
     private onLayouts: (rev: number, active: string | null) => void = () => {},
+    private onSdk: (live: SdkLive) => void = () => {},
+    /** Der PC hat eine neue Fassung der Oberfläche: Diese Seite ist veraltet. */
+    private onOutdated: () => void = () => location.reload(),
+    private onRefused: (reason: Refusal) => void = () => {},
   ) {
     this.open();
   }
@@ -200,7 +209,15 @@ export class Connection {
           delete msg.t;
           this.onGame(msg as GameState);
         } else if (msg.t === 'layouts') {
+          // Die Seite bleibt offen, während der PC aktualisiert wird, und würde Neues nicht verstehen.
+          if (this.build && msg.build !== this.build) this.onOutdated();
+          this.build = msg.build;
           this.onLayouts(Number(msg.rev), msg.active ?? null);
+        } else if (msg.t === 'sdk') {
+          delete msg.t;
+          this.onSdk(msg as SdkLive);
+        } else if (msg.t === 'refused') {
+          this.onRefused(msg.reason);
         }
       } catch {
         /* ignorieren */

@@ -24,11 +24,13 @@ trademark of Cloud Imperium Rights LLC.
   own bindings.
 - **Power distribution panel** with +/− buttons per component and maximum values for 300+ ships
   (standard loadouts, from the Star Citizen Wiki API, bundled with the app).
+- **Official game connection** (optional): real button states, direct actions and live displays from Star
+  Citizen's own telemetry service.
 - **Ship detection** from the game's `Game.log`: when you board a ship, its layout opens by itself and
   the panel takes on the colours of that manufacturer's MFDs.
 - **Layout designer on the PC**: build the phone and tablet screen on a 16:9 grid with drag and drop,
   with your own labels, icons, colour lines, pages and presets to save and restore.
-- **Macros**: one button can press several keys in a row (for example "Flight ready + request landing").
+- **Macros**: one button can run several steps in a row (for example "Flight ready + request landing").
 - **Extra tools in the desktop app**: trade routes and mining prices (UEX), ship data, game events
   from the log, timers, notes and a checklist, plus a read-only stream overlay for OBS.
 - **Phones and tablets only display** the finished panel (with a fullscreen button). They connect by
@@ -51,10 +53,15 @@ Phone / tablet ── browser ── WebSocket ──► Screen Citizen (PC) ─
 - A button only sends its ID. The PC app looks up which key belongs to it in the layout and presses
   it through Windows `SendInput` (scan codes), just like a real keyboard.
 - Optional: **Connect to the game** uses Star Citizen's official telemetry service on your PC (off by
-  default in the game). For now it shows the connection and your ship; more is planned.
+  default in the game). Buttons for landing gear, lights, power, shields and flight assists then show the
+  real state, the layout can switch by itself while mining, salvaging or scanning, and displays show
+  shields, hull, fuel, speed, countermeasures, quantum travel, warnings, your vitals, location and tracked contract. If you also allow “Game Telemetry
+  Actions”, buttons act directly in the game; whatever the game does not offer there still uses the key.
+  The toolbox then also offers game actions that have no key at all. An action only ever runs because you pressed a button.
 - Screen Citizen does **not** read the game's memory and does **not** inject anything into the game
   or change game files. Without the official service it only reads the text log `Game.log` (and
-  `actionmaps.xml` when you import keybindings). The panel does not yet show the real in-game state: toggle buttons only show what you pressed on the panel.
+  `actionmaps.xml` when you import keybindings). Where the real state is
+  unknown, toggle buttons show what you pressed on the panel.
 - Devices on your Wi-Fi connect **encrypted (TLS 1.3)** and need a 128-bit access key, which is in
   the QR code. Details: [SECURITY.md](SECURITY.md).
 
@@ -144,7 +151,7 @@ Contributions are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Privacy
 
-No account, no ads, no telemetry, no personal data. Everything runs on your PC and in your home
+No account, no ads, no usage tracking, no personal data collected. Everything runs on your PC and in your home
 network. See [PRIVACY.md](PRIVACY.md).
 
 ## License

@@ -7,4 +7,4 @@ pub mod layout;
 
 pub use input::{default_backend, InputBackend};
 pub use keys::{Key, KeyCombo};
-pub use layout::{Button, Layout, PressMode};
+pub use layout::{Button, Layout, LayoutMode, PressMode};

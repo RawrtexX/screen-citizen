@@ -1,6 +1,6 @@
 // Texte der Anleitung. Jede Sprache baut ihr HTML selbst, damit Satzbau und Bilder passen.
-const disclaimerDe = 'Inoffizielles Fan-Projekt. Nicht mit Cloud Imperium Games verbunden. Star Citizen® ist eine Marke von Cloud Imperium Rights LLC.';
-const disclaimerEn = 'Unofficial fan project. Not affiliated with Cloud Imperium Games. Star Citizen® is a trademark of Cloud Imperium Rights LLC.';
+const disclaimerDe = 'Unabhängiges, inoffizielles Fan-Projekt. Von Roberts Space Industries und Cloud Imperium Games weder empfohlen noch unterstützt. Star Citizen® ist eine Marke von Cloud Imperium Rights LLC.';
+const disclaimerEn = 'Independent, unofficial fan project. Neither endorsed nor supported by Roberts Space Industries or Cloud Imperium Games. Star Citizen® is a trademark of Cloud Imperium Rights LLC.';
 
 export const TEXT = {
 
@@ -14,23 +14,24 @@ export const TEXT = {
 <h1>Inhalt</h1>
 <ol class="toc">
 <li>Was ist Screen Citizen?</li><li>Installation</li><li>Erste Schritte</li><li>Tablet oder Handy verbinden</li>
-<li>Tastenbelegung importieren</li><li>So ist es aufgebaut: gestalten am PC, spielen am Handy</li><li>Die Oberfläche gestalten</li><li>Energieverteilung</li>
+<li>Tastenbelegung importieren</li><li>Mit dem Spiel verbinden</li><li>So ist es aufgebaut: gestalten am PC, spielen am Handy</li><li>Die Oberfläche gestalten</li><li>Energieverteilung</li>
 <li>Layout-Einstellungen und eigene Presets</li><li>Schiffserkennung und Spielgeschehen</li><li>Knöpfe bearbeiten und Makros</li><li>Zusatzfunktionen am PC</li>
 <li>Einstellungen</li><li>Layouts hinzufügen und teilen</li><li>Sicherheit und Datenschutz</li><li>Hilfe bei Problemen</li>
 </ol>
 <h2><span class="n">1</span>Was ist Screen Citizen?</h2>
-<p class="lead">Screen Citizen macht aus einem Tablet, einem Handy oder einem zweiten Touch-Monitor ein Bedienfeld für Star Citizen. Du tippst auf einen Knopf, und auf dem Spiele-PC wird die passende Taste gedrückt.</p>
+<p class="lead">Screen Citizen macht aus einem Tablet, einem Handy oder einem zweiten Touch-Monitor ein Bedienfeld für Star Citizen. Du tippst auf einen Knopf, und auf dem Spiele-PC passiert es: direkt im Spiel oder über die passende Taste.</p>
 <ul>
 <li>Knöpfe für Fahrwerk, Flight Ready, Licht, Schilde, Abwehr und vieles mehr</li>
 <li>Energieverteilung mit allen Systemen und Werten deines Schiffs, als eigene Seite auf dem Handy</li>
 <li>Übernimmt deine Tastenbelegung aus dem Spiel mit einem Klick</li>
+<li>Auf Wunsch offiziell mit dem Spiel verbunden: Knöpfe zeigen den echten Zustand, dazu Live-Anzeigen für Schilde, Treibstoff, Warnungen und mehr</li>
 <li>Erkennt, ob du im Schiff oder zu Fuß bist, und springt am Handy von selbst zur passenden Seite; für Schiffe mit eigenem Layout wechselt auch das Layout</li>
 <li>Gestaltet wird <b>nur am PC</b>: ein freies Raster, das du per Drag and Drop baust. Handy und Tablet zeigen es genau so</li>
 <li>Eigene Presets: deinen Stand sichern und jederzeit wiederherstellen</li>
 <li>Am PC zusätzlich: Handelsrouten, Erzpreise und Raffinerien (UEX), Ausstattung deines Schiffs, Spielgeschehen, Timer, Checkliste, Notizen und ein Overlay für deinen Stream</li>
 <li>Kostenlos, Open Source (GPL-3.0), verschlüsselt, ohne Konto</li>
 </ul>
-<div class="tip"><b>Fair Play:</b> Screen Citizen drückt nur Tasten, wie deine Tastatur. Es liest keinen Spielspeicher und verändert keine Spieldateien. Gelesen werden nur zwei Textdateien, die das Spiel selbst schreibt: <code>Game.log</code> (für die Schiffserkennung) und <code>actionmaps.xml</code> (deine Tastenbelegung).</div>
+<div class="tip"><b>Fair Play:</b> Screen Citizen drückt Tasten wie deine Tastatur und nutzt, wenn du willst, die offizielle Schnittstelle des Spiels. Jede Aktion löst du selbst mit einem Knopf aus. Es liest keinen Spielspeicher und verändert keine Spieldateien. Ohne diese Verbindung werden nur zwei Textdateien gelesen, die das Spiel selbst schreibt: <code>Game.log</code> (für die Schiffserkennung) und <code>actionmaps.xml</code> (deine Tastenbelegung).</div>
 <p><b>Du brauchst:</b> Windows 10 oder 11 mit Star Citizen und ein Tablet oder Handy im selben WLAN (oder einen Touch-Monitor am PC).</p>
 </section>
 
@@ -74,18 +75,43 @@ ${fig('keys', [['btn', 'Ein Klick genügt', 'r', 40], ['result', 'Was angepasst 
 </section>
 
 <section>
-<h2><span class="n">6</span>So ist es aufgebaut: gestalten am PC, spielen am Handy</h2>
+<h2><span class="n">6</span>Mit dem Spiel verbinden</h2>
+<p class="lead">Star Citizen kann Programmen auf deinem PC offiziell sagen, was im Spiel los ist. Das ist freiwillig und einmal eingerichtet. Ohne Verbindung läuft alles über Tasten weiter.</p>
+<ol class="steps">
+<li>Im Spiel: Optionen → <b>Comms, FOIP, VR &amp; Head Tracking</b>, ganz nach unten. <b>Game Telemetry</b> auf „Yes“ stellen.</li>
+<li><b>Local Services Access</b> auf „Local Only“ lassen.</li>
+<li><b>Game Telemetry Actions</b> auf „Yes“ stellen, damit Knöpfe direkt im Spiel wirken.</li>
+<li>Auf <b>Game Telemetry Passphrase</b> klicken (kopiert sie). In Screen Citizen auf die Karte <b>Mit dem Spiel verbinden</b> klicken, einfügen, <b>Verbinden</b>.</li>
+</ol>
+${fig('sdk', [['state', 'Verbunden: Schiff und Schalter', 'r', 20], ['form', 'Passphrase einfügen', 'r', 20]])}
+<ul>
+<li><b>Echter Zustand:</b> Knöpfe für Fahrwerk, Licht, Strom, Schilde und Flughilfen leuchten so, wie es im Spiel wirklich ist. Unten links am Handy steht dann <b>LIVE</b>.</li>
+<li><b>Direkte Knöpfe:</b> Was das Spiel direkt annimmt, wirkt auch, wenn gerade ein anderes Fenster vorn ist. Alles andere läuft weiter über die Taste.</li>
+<li><b>Passendes Layout:</b> Beim Mining, Bergen oder Scannen kann das Layout von selbst wechseln und danach zurück (Kapitel 10).</li>
+</ul>
+<div class="tip">Die Passphrase bleibt auf deinem PC. Spieldaten sehen nur dieser PC und deine verbundenen Geräte, sie gehen nicht ins Internet und erscheinen nicht im Stream-Overlay. <b>Trennen</b> löscht die Passphrase.</div>
+</section>
+
+<section>
+<h3>Live-Anzeigen</h3>
+<p>Ist das Spiel verbunden, zeigt das Handy auch Werte: Schilde, Hülle, Treibstoff, Quantum, Warnungen, Auftrag, Flug (Tempo, Höhe, Boost, NAV/SCM), Abwehr (Täusch- und Störkörper), Vitalwerte und Ort. Du findest sie im Gestalter unter <b>Anzeigen</b> und ziehst sie auf das Raster. <b>Fertige Statusseite fürs Schiff</b> legt eine ganze Seite auf einmal an. Anzeigen lösen nie etwas aus.</p>
+${fig('shows', [['whole', 'Fertige Seite anlegen', 'r', 60], ['list', 'Oder einzeln ziehen', 'r', 60]])}
+${fig('phone-status', [['live', 'Echte Daten', 'r', 40]])}
+</section>
+
+<section>
+<h2><span class="n">7</span>So ist es aufgebaut: gestalten am PC, spielen am Handy</h2>
 <p class="lead">Es gibt genau eine Stelle zum Ändern: die Desktop-App am PC. Handy und Tablet zeigen nur die fertige Oberfläche, dazu einen Vollbild-Knopf. So gibt es nie zwei verschiedene Stände.</p>
 ${fig('overview', [
-  ['layout', 'Aktives Layout wählen', 'b', 50], ['ship', 'Erkanntes Schiff', 'b', 50],
-  ['settings', 'Einstellungen', 'b', 50], ['help', 'Hilfe', 'b', 50], ['dot', 'Verbindung', 'bl', 50],
-  ['design', 'Oberfläche gestalten', 'b', 50], ['library', 'Layout hinzufügen', 'b', 50], ['keys', 'Tasten importieren', 'b', 50], ['connect', 'Gerät verbinden', 'b', 50],
-  ['tabs', 'Zusatzfunktionen', 'r', 90],
+  ['layout', 'Aktives Layout wählen', 'b', 50], ['ship', 'Erkanntes Schiff', [860, 80]],
+  ['settings', 'Einstellungen', [1010, 135]], ['help', 'Hilfe', [1200, 80]], ['dot', 'Verbindung', [1180, 190]],
+  ['design', 'Oberfläche gestalten', [212, 300]], ['library', 'Layout hinzufügen', [426, 360]], ['keys', 'Tasten importieren', [640, 300]], ['connect', 'Gerät verbinden', [854, 360]], ['sdk', 'Mit dem Spiel verbinden', [1068, 300]],
+  ['tabs', 'Zusatzfunktionen', [640, 430]],
 ])}
 <ul>
 <li><b>Aktives Layout:</b> Das Layout oben links gilt für <b>alle</b> Geräte. Wechselst du es am PC, wechselt es sofort auch am Handy und am Tablet. Beim Speichern wird das gespeicherte Layout automatisch das aktive.</li>
-<li><b>Editoren (oben):</b> Oberfläche gestalten, Layouts hinzufügen, Tastenbelegung importieren, Gerät verbinden.</li>
-<li><b>Zusatzfunktionen (unten):</b> Handelsrouten, Erz und Raffinerie, Schiffsdaten, Spielgeschehen, Timer, Notizen, Checkliste (Kapitel 12).</li>
+<li><b>Editoren (oben):</b> Oberfläche gestalten, Layouts hinzufügen, Tastenbelegung importieren, Gerät verbinden, mit dem Spiel verbinden.</li>
+<li><b>Zusatzfunktionen (unten):</b> Handelsrouten, Erz und Raffinerie, Schiffsdaten, Spielgeschehen, Timer, Notizen, Checkliste (Kapitel 13).</li>
 <li>Der Punkt oben rechts zeigt die Verbindung: grün = verbunden, gelb = verbindet, rot = getrennt.</li>
 </ul>
 </section>
@@ -105,46 +131,47 @@ ${fig('phone-land', [['dots', 'Seiten: wischen oder tippen', 'r', 40], ['fs', 'V
 </section>
 
 <section>
-<h2><span class="n">7</span>Die Oberfläche gestalten</h2>
+<h2><span class="n">8</span>Die Oberfläche gestalten</h2>
 <p>Klicke auf die Karte <b>Oberfläche gestalten</b>. Es öffnet sich ein Fenster mit einem leeren 16:9-Raster, so wie ein quer gehaltenes Handy. Du baust die Oberfläche wie aus Bausteinen (Baukastenprinzip) und siehst sofort, wie sie am Handy aussieht. Gestaltet wird immer das aktive Layout.</p>
 ${fig('designer', [
-  ['settings', 'Layout-Einstellungen', [330, 175]], ['presets', 'Eigene Presets', [510, 230]], ['pages', 'Seiten', [860, 175]], ['power', 'Energie nach der Schiffsseite', [790, 230]], ['grid', 'Rastergröße', 'b', 55],
+  ['settings', 'Layout-Einstellungen', [330, 175]], ['presets', 'Eigene Presets', [400, 230]], ['pages', 'Seiten', [860, 175]], ['power', 'Energie nach der Schiffsseite', [790, 230]], ['grid', 'Rastergröße', 'b', 55],
   ['kit', 'Baukasten', 'r', 40],
-  ['item', 'Verschieben', 'tr', 50], ['handle', 'Größe', 'r', 60],
+  ['item', 'Verschieben', [430, 330]], ['handle', 'Größe', 'r', 60],
   ['icons', 'Symbol', 'l', 60], ['colors', 'Farblinie', 'l', 60], ['more', 'Taste & Aktion', 'l', 40], ['save', 'Speichern', 't', 40], ['foot', 'Seite gilt zu Fuß', 'r', 50],
 ])}
 <ol class="steps">
-<li><b>Baukasten (links):</b> Unter <b>Spielfunktionen</b> suchst du eine Aktion aus dem Spiel (die Namen sind wie im Spiel englisch, z. B. „landing“). Unter <b>Meine Knöpfe</b> liegen die Knöpfe, die schon im Layout sind, und <b>Leerer Knopf</b> legt einen neuen an. Zieh den Eintrag auf das Raster, oder tippe ihn an: Dann landet er an der ersten freien Stelle.</li>
-<li><b>Zu Fuß oder im Schiff:</b> Hinter dem Seitennamen legt der Haken <b>Gilt zu Fuß</b> fest, dass eine Seite zu Fuß gezeigt wird. Solche Seiten stehen immer ganz vorn, danach folgen die Schiffsseiten, dann die Energie. Ohne eigene Zu-Fuß-Seite zeigt das Handy die Seiten des Layouts „Zu Fuß“ (im Gestalter als „Zu Fuß · automatisch“ vermerkt).</li>
+<li><b>Baukasten (links):</b> Unter <b>Spielfunktionen</b> suchst du eine Aktion aus dem Spiel (englisch wie im Spiel, z. B. „landing“). Ist das Spiel verbunden, findest du hier auch Aktionen, die <b>ohne Taste</b> sind, etwa „Set scan mode“. Unter <b>Meine Knöpfe</b> liegen die Knöpfe, die schon im Layout sind, und <b>Leerer Knopf</b> legt einen neuen an. Zieh den Eintrag auf das Raster, oder tippe ihn an: Dann landet er an der ersten freien Stelle.</li>
+<li><b>Zu Fuß oder im Schiff:</b> Hinter dem Seitennamen legt der Haken <b>Gilt zu Fuß</b> fest, dass eine Seite zu Fuß gezeigt wird. Solche Seiten stehen immer ganz vorn, danach folgen die Schiffsseiten, dann die Energie. Ohne eigene Zu-Fuß-Seite zeigt das Handy die Seiten des Layouts „Zu Fuß“.</li>
 <li><b>Raster (Mitte):</b> Knopf anklicken wählt ihn, Ziehen verschiebt, die Ecke vergrößert, <kbd>Entf</kbd> löscht. Oben stellst du das Raster ein: <b>Grob</b> (12 Spalten), <b>Normal</b> (16) oder <b>Fein</b> (24). Beim Wechsel behalten alle Knöpfe ihre Größe; was nicht mehr passt, landet auf einer neuen Seite. Mit <b>＋</b> legst du weitere Seiten an.</li>
-<li><b>Knopf bearbeiten (rechts):</b> Beschriftung, <b>Symbol</b> (56 mitgelieferte Linien-Symbole oder ein eigenes Emoji), <b>Farblinie oben</b> und Größe. Die Farbe ist nur die feine Linie am oberen Rand und standardmäßig aus. Wählst du aus den Spielfunktionen, setzt Screen Citizen passend zur Aktion von selbst ein Symbol.</li>
+<li><b>Knopf bearbeiten (rechts):</b> Beschriftung, <b>Symbol</b> (56 mitgelieferte Linien-Symbole oder ein eigenes Emoji), <b>Farblinie oben</b> und Größe. Die Farbe ist nur die feine Linie am oberen Rand. Wählst du aus den Spielfunktionen, setzt Screen Citizen passend zur Aktion von selbst ein Symbol.</li>
 <li><b>Speichern</b> übernimmt alles. Das Layout wird zum aktiven Layout, und die Geräte zeigen es sofort. <b>Verwerfen</b> macht alle Änderungen seit dem Öffnen rückgängig.</li>
 </ol>
 </section>
 
 <section>
-<h2><span class="n">8</span>Energieverteilung</h2>
+<h2><span class="n">9</span>Energieverteilung</h2>
 <p>Die Energieverteilung deines Schiffs steht am Handy direkt hinter der Schiffsseite: Seite 1 ist Zu Fuß, Seite 2 Im Schiff, <b>Seite 3 die Energie</b>. Sie füllt die ganze Seite und zeigt alle Systeme des Schiffs mit ihren Segmenten: Waffen, Triebwerke, Schilde, jeden Kühler einzeln, Radar, Lebenserhaltung und weitere.</p>
 ${fig('phone-power', [['power', 'Alle Systeme auf einer Seite', [215, 392]], ['fs', 'Vollbild', 'l', 80]])}
 <ul>
 <li><b>+</b> und <b>−</b> senden die Tasten aus dem Spiel (Standard: <kbd>F5</kbd>–<kbd>F7</kbd>, mit <kbd>Alt</kbd> für weniger) und zählen in der Anzeige mit.</li>
 <li>Gesamtzahl und Maximalwerte kommen automatisch für über 300 Schiffe. Grundlage ist das Standard-Fitting (Daten: Star Citizen Wiki). Das Panel passt sich dem <b>erkannten Schiff</b> an.</li>
 <li>Hat das Spiel für ein System keine eigene Taste (zum Beispiel einzelne Kühler), zählt das Panel nur für dich mit, ohne eine Taste zu senden.</li>
-<li><b>Wichtig:</b> Das Spiel meldet den echten Stand nicht. Weicht die Anzeige ab, tippe auf <b>Zurücksetzen</b>: Im Spiel und im Panel gilt dann wieder die Grundverteilung. Nach einem Tod passiert das von selbst.</li>
+<li><b>Wichtig:</b> Die Segmente meldet das Spiel nicht, sie sind geschätzt. Nur ob ein System Strom hat, ist bei verbundenem Spiel echt: Ohne Strom steht dort <b>AUS</b>. Weicht die Anzeige ab, tippe auf <b>Zurücksetzen</b>: Im Spiel und im Panel gilt dann wieder die Grundverteilung. Nach einem Tod passiert das von selbst.</li>
 <li>Einrichten (Schiff wählen, Komponenten ändern, Modul entfernen oder hinzufügen) kannst du am PC in den Layout-Einstellungen (nächstes Kapitel).</li>
 </ul>
 </section>
 
 <section>
-<h2><span class="n">9</span>Layout-Einstellungen und eigene Presets</h2>
+<h2><span class="n">10</span>Layout-Einstellungen und eigene Presets</h2>
 <p>Im Gestalter öffnet <b>Layout-Einstellungen</b> alles, was zum ganzen Layout gehört:</p>
 ${fig('layout-settings', [['name', 'Name; „zu Fuß“ = Layout zu Fuß', 'r', 60], ['colors', 'MFD-Farben und Ecken', 'r', 60], ['ships', 'Schiffe zuordnen', 'r', 60], ['power', 'Energie-Modul', [800, 560]]])}
 <ul>
 <li><b>MFD-Farben:</b> „Automatisch (nach Schiff)“, ein fester Hersteller oder „Eigene Farben“. Drake leuchtet orange, Aegis cyan, Anvil grün, Origin champagner, MISC türkis, Argo gelb und so weiter.</li>
 <li><b>Layout für zu Fuß:</b> Der Haken „Layout für zu Fuß“ macht das Layout zum Lieferanten der Zu-Fuß-Seite für alle Layouts, die keine eigene haben (das mitgelieferte „Zu Fuß“).</li>
 <li><b>Schiffe:</b> Bei diesen Schiffen wechselt das aktive Layout automatisch hierher. Die Beispiel-Layouts „Mining“ und „Bergung“ sind schon für Prospector, MOLE, Vulture und Reclaimer eingerichtet.</li>
+<li><b>Betriebsart:</b> Das Layout kann beim Mining, Bergen oder Scannen von selbst erscheinen. Das braucht die Verbindung zum Spiel (Kapitel 6). Endet die Tätigkeit, kommt das vorige Layout zurück.</li>
 <li><b>Energie:</b> Segmente, Tasten und Komponenten; mit „Automatisch an erkanntes Schiff anpassen“ übernimmt das Panel sofort die Werte des Schiffs.</li>
-<li><b>Als neues Schiff kopieren</b> macht aus dem Layout eine Kopie für ein anderes Schiff, <b>Teilen</b> erzeugt einen Code (Kapitel 14), <b>Layout löschen</b> entfernt es.</li>
+<li><b>Als neues Schiff kopieren</b> macht aus dem Layout eine Kopie für ein anderes Schiff, <b>Teilen</b> erzeugt einen Code (Kapitel 15), <b>Layout löschen</b> entfernt es.</li>
 </ul>
 </section>
 
@@ -160,7 +187,7 @@ ${fig('presets', [['save', 'Aktuellen Stand sichern', 'r', 60], ['list', 'Deine 
 </section>
 
 <section>
-<h2><span class="n">10</span>Schiffserkennung und Spielgeschehen</h2>
+<h2><span class="n">11</span>Schiffserkennung und Spielgeschehen</h2>
 <p>Star Citizen schreibt laufend in seine Protokolldatei <code>Game.log</code>, zum Beispiel wenn du in ein Schiff steigst. Screen Citizen liest mit und zeigt das Schiff oben rechts.</p>
 <ul>
 <li>Ist einem Layout das Schiff zugeordnet, wird es automatisch das aktive Layout, am PC und auf allen Geräten. Hat das Schiff kein eigenes Layout, gilt wieder das Standard-Layout.</li>
@@ -177,7 +204,7 @@ ${fig('info', [['ship', 'Schiff oder zu Fuß', 'b', 40], ['chips', 'Schutzzone, 
 </section>
 
 <section>
-<h2><span class="n">11</span>Knöpfe bearbeiten und Makros</h2>
+<h2><span class="n">12</span>Knöpfe bearbeiten und Makros</h2>
 <p>Wähle im Gestalter einen Knopf und klicke rechts auf <b>Taste &amp; Aktion ändern …</b>. Am einfachsten suchst du die <b>Aktion im Spiel</b> (z. B. „landing“): Taste, Drück-Art und Beschriftung werden dann automatisch gesetzt, und der Import hält die Taste aktuell.</p>
 ${fig('button-editor', [['action', 'Gewählte Spielaktion', 'r', 60], ['search', 'Aktion suchen', 'r', 60], ['key', 'Taste (falls ohne Aktion)', 'r', 60], ['mode', 'Kurz, halten oder lang', 'r', 60]])}
 <h3>Knopf-Arten</h3>
@@ -186,19 +213,19 @@ ${fig('button-editor', [['action', 'Gewählte Spielaktion', 'r', 60], ['search',
 <tr><td>Kurz drücken</td><td>Tippen sendet einen kurzen Tastendruck.</td></tr>
 <tr><td>Halten</td><td>Die Taste bleibt gedrückt, solange dein Finger auf dem Knopf liegt (z. B. Freie Sicht).</td></tr>
 <tr><td>Lang drücken</td><td>Ein Tipp hält die Taste für eine feste Zeit (z. B. Autoland, NAV/SCM). Angezeigt als „lang“.</td></tr>
-<tr><td>An/Aus</td><td>Der Knopf leuchtet nach dem Tippen. Das Spiel meldet den echten Zustand nicht; nach einem Tod setzt sich die Anzeige von selbst zurück.</td></tr>
+<tr><td>An/Aus</td><td>Der Knopf leuchtet, wenn etwas an ist. Mit verbundenem Spiel ist das der echte Zustand, sonst zeigt er, was du getippt hast; nach einem Tod setzt sich die Anzeige von selbst zurück.</td></tr>
 </table>
 <p>Tasten schreibst du so: <kbd>N</kbd>, <kbd>F5</kbd>, <kbd>LAlt+N</kbd>, <kbd>RCtrl+Num5</kbd>. Die komplette Liste steht in <code>docs/layouts.md</code>.</p>
 </section>
 
 <section>
-<h3>Makros: mehrere Tasten mit einem Tipp</h3>
-<p>Unter <b>„Danach weitere Tasten (Makro)“</b> hängst du weitere Schritte an. Jeder Schritt hat eine Aktion oder Taste und eine Pause davor. Beispiel im Standard-Layout: <b>Startklar + Freigabe</b> drückt Flight Ready und 3 Sekunden später Landeerlaubnis.</p>
+<h3>Makros: mehrere Schritte mit einem Tipp</h3>
+<p>Unter <b>„Danach weitere Tasten (Makro)“</b> hängst du weitere Schritte an. Jeder Schritt hat eine Aktion oder Taste und eine Pause davor. Beispiel im Standard-Layout: <b>Startklar + Freigabe</b> löst Flight Ready aus und 3 Sekunden später Landeerlaubnis. Mit verbundenem Spiel geht jeder Schritt direkt ans Spiel, wenn es ihn anbietet. Lehnt es einen Schritt ab, endet das Makro dort, und das Handy sagt es dir.</p>
 ${fig('macro', [['steps', 'Weitere Schritte', 'r', 60], ['wait', 'Pause vor dem Schritt', 'b', 40], ['add', 'Noch eine Taste', 'r', 60]])}
 </section>
 
 <section>
-<h2><span class="n">12</span>Zusatzfunktionen am PC</h2>
+<h2><span class="n">13</span>Zusatzfunktionen am PC</h2>
 <p>Unter den Editoren findest du Werkzeuge, die den Spielalltag leichter machen. Sie laufen nur in der Desktop-App; das Handy bleibt frei für deine Knöpfe. Die Preise kommen von <b>UEX</b> (uexcorp.space), einer kostenlosen Datenbank, in die Spieler Preise eintragen. Sie werden alle 15 Minuten aufgefrischt.</p>
 <h3>Handelsrouten</h3>
 ${fig('trade', [['form', 'Laderaum und Budget', 'b', 50], ['route', 'Wo kaufen, wo verkaufen', 'b', 70], ['profit', 'Gewinn für deine Ladung', 'b', 50]])}
@@ -214,11 +241,11 @@ ${fig('loadout', [['stats', 'Werte des Schiffs', 'b', 30], ['parts', 'Serienauss
 
 <section>
 ${fig('tools', [['presets', 'Timer mit einem Tipp', 'r', 40], ['custom', 'Eigene Dauer: 15, 1:30, 2h', 'b', 40], ['running', 'Läuft – mit Ton', 'b', 30]])}
-<p><b>Timer, Notizen und Checkliste:</b> Timer laufen weiter, auch wenn du den Reiter wechselst. Die Checkliste hakst du vor dem Start ab, Notizen bleiben gespeichert. Zusammen mit dem Spielgeschehen (Kapitel 10) sind das alles Hilfen für den Moment, in dem du am PC sitzt, ohne dass sie Platz auf dem Handy brauchen.</p>
+<p><b>Timer, Notizen und Checkliste:</b> Timer laufen weiter, auch wenn du den Reiter wechselst. Die Checkliste hakst du vor dem Start ab, Notizen bleiben gespeichert. Zusammen mit dem Spielgeschehen (Kapitel 11) sind das alles Hilfen für den Moment, in dem du am PC sitzt, ohne dass sie Platz auf dem Handy brauchen.</p>
 </section>
 
 <section>
-<h2><span class="n">13</span>Einstellungen</h2>
+<h2><span class="n">14</span>Einstellungen</h2>
 <p>Das Zahnrad oben rechts öffnet die Einstellungen der Desktop-App. Sie sind bewusst kurz: Anzeige und Bedienung am Handy gibt es nicht mehr einzustellen, weil dort alles aus deinem Layout kommt.</p>
 ${fig('settings', [['folder', 'Spielordner prüfen oder ändern', 'r', 40], ['layouts', 'Automatisch wechseln, Sprache', 'r', 40], ['overlay', 'Stream-Overlay (OBS)', 'r', 40]])}
 <ul>
@@ -229,22 +256,22 @@ ${fig('settings', [['folder', 'Spielordner prüfen oder ändern', 'r', 40], ['la
 </section>
 
 <section>
-<h2><span class="n">14</span>Layouts hinzufügen und teilen</h2>
+<h2><span class="n">15</span>Layouts hinzufügen und teilen</h2>
 <p>Klicke auf die Karte <b>Layout hinzufügen</b> (oder in der Layout-Auswahl ganz unten auf <b>„＋ Layout hinzufügen …“</b>). Dort findest du fertige Vorlagen, ein leeres Layout und das Feld für einen Code von Freunden.</p>
 ${fig('library', [['cards', 'Vorlage antippen = hinzufügen', 'b', 30], ['code', 'Code von Freunden einfügen', 't', 30]])}
 <p>Dein eigenes Layout teilst du im Gestalter unter <b>Layout-Einstellungen → Teilen</b>: Du bekommst einen Code (beginnt mit <code>SC1:</code>), den du z. B. per Discord schickst, oder eine Datei. Der Code enthält nur das Layout, keine Zugangsschlüssel.</p>
 </section>
 
 <section>
-<h2><span class="n">15</span>Sicherheit und Datenschutz</h2>
+<h2><span class="n">16</span>Sicherheit und Datenschutz</h2>
 <ul>
 <li><b>Verschlüsselt:</b> Tablet und PC sprechen nur über TLS 1.3 miteinander, mit einem eigenen Zertifikat pro Installation und modernem Schlüsselaustausch. Das Zertifikat stammt von einer kleinen Zertifizierungsstelle auf deinem PC, die nur für Adressen im Heimnetz gilt.</li>
 <li><b>Zugangsschlüssel:</b> 128 Bit, steckt im QR-Code. Nach 10 falschen Versuchen pro Minute wird gesperrt.</li>
 <li><b>Nur dein Netzwerk:</b> Zugriffe aus dem Internet werden abgewiesen, auch wenn ein Port versehentlich freigegeben ist.</li>
 <li><b>Nur Knöpfe aus dem Layout:</b> Ein Gerät kann keine beliebigen Tasten senden. Verändern kann man Layouts nur an der Desktop-App.</li>
-<li><b>Kein Konto, keine Telemetrie.</b> Es werden keine persönlichen Daten erhoben. Ins Internet gehen nur die Werkzeuge Handel und Mining, um öffentliche Preise von UEX zu laden.</li>
+<li><b>Kein Konto, keine Nutzungsdaten.</b> Es werden keine persönlichen Daten erhoben. Ins Internet gehen nur die Werkzeuge Handel und Mining, um öffentliche Preise von UEX zu laden.</li>
 </ul>
-<h2 style="margin-top:22px"><span class="n">16</span>Hilfe bei Problemen</h2>
+<h2 style="margin-top:22px"><span class="n">17</span>Hilfe bei Problemen</h2>
 <table>
 <tr><th>Problem</th><th>Lösung</th></tr>
 <tr><td>Tablet findet das Panel nicht</td><td>Selbes WLAN? Firewall-Abfrage für <b>Private Netzwerke</b> erlaubt? Gast-WLANs trennen Geräte oft voneinander.</td></tr>
@@ -252,7 +279,9 @@ ${fig('library', [['cards', 'Vorlage antippen = hinzufügen', 'b', 30], ['code',
 <tr><td>Am Handy fehlt etwas oder sieht anders aus</td><td>Am PC gestalten und <b>Speichern</b>: Das Handy folgt sofort. Prüfe oben links, dass das richtige Layout aktiv ist.</td></tr>
 <tr><td>Knopf drückt die falsche Taste</td><td>Tasten importieren (Karte <b>Tastenbelegung importieren</b>). Ohne Spielaktion: Taste im Gestalter prüfen.</td></tr>
 <tr><td>Spiel reagiert nicht</td><td>Star Citizen muss das aktive Fenster sein. Läuft das Spiel als Administrator, Screen Citizen ebenfalls als Administrator starten.</td></tr>
-<tr><td>Energie-Anzeige stimmt nicht</td><td><b>Zurücksetzen</b> tippen. Das Spiel meldet den echten Stand nicht.</td></tr>
+<tr><td>„Mit dem Spiel verbinden“ findet nichts</td><td>Läuft das Spiel, und steht <b>Game Telemetry</b> auf „Yes“? Wurde die Passphrase im Spiel erneuert, neu kopieren und einfügen.</td></tr>
+<tr><td>„Geht im Spiel gerade nicht“</td><td>Das Spiel lehnt die Aktion ab, zum Beispiel weil ein Menü offen ist oder du nicht am richtigen Platz sitzt.</td></tr>
+<tr><td>Energie-Anzeige stimmt nicht</td><td><b>Zurücksetzen</b> tippen. Die Segmente meldet das Spiel nicht.</td></tr>
 <tr><td>Ich habe etwas verbaut</td><td>Eigene Presets: Gestalter → <b>Eigene Presets</b> → <b>Wiederherstellen</b>. Mitgelieferte Layouts: <b>Auf Original zurücksetzen</b>.</td></tr>
 <tr><td>Schiff wird nicht erkannt</td><td>Einstellungen öffnen: Steht beim Spielordner „Gefunden“? Wenn nicht, den Ordner deines Spiels eintragen. Die Erkennung kann sich mit Spiel-Updates ändern.</td></tr>
 <tr><td>Handel/Mining zeigt nichts</td><td>Der PC braucht Internet. Mit <b>Aktualisieren</b> neu laden.</td></tr>
@@ -270,23 +299,24 @@ ${fig('library', [['cards', 'Vorlage antippen = hinzufügen', 'b', 30], ['code',
 <h1>Contents</h1>
 <ol class="toc">
 <li>What is Screen Citizen?</li><li>Installation</li><li>First steps</li><li>Connect a tablet or phone</li>
-<li>Import key bindings</li><li>How it works: design on the PC, play on the phone</li><li>Design the interface</li><li>Power distribution</li>
+<li>Import key bindings</li><li>Connect to the game</li><li>How it works: design on the PC, play on the phone</li><li>Design the interface</li><li>Power distribution</li>
 <li>Layout settings and your own presets</li><li>Ship detection and game activity</li><li>Editing buttons and macros</li><li>Extra tools on the PC</li>
 <li>Settings</li><li>Add and share layouts</li><li>Security and privacy</li><li>Troubleshooting</li>
 </ol>
 <h2><span class="n">1</span>What is Screen Citizen?</h2>
-<p class="lead">Screen Citizen turns a tablet, a phone or a second touch monitor into a control panel for Star Citizen. You tap a button, and the matching key is pressed on your gaming PC.</p>
+<p class="lead">Screen Citizen turns a tablet, a phone or a second touch monitor into a control panel for Star Citizen. You tap a button, and it happens on your gaming PC: directly in the game or through the matching key.</p>
 <ul>
 <li>Buttons for landing gear, Flight Ready, lights, shields, countermeasures and much more</li>
 <li>Power distribution with all systems and values of your ship, as a page of its own on the phone</li>
 <li>Imports your key bindings from the game in one click</li>
+<li>Officially connected to the game if you like: buttons show the real state, plus live displays for shields, fuel, warnings and more</li>
 <li>Detects whether you are in a ship or on foot and jumps to the matching page on the phone by itself; ships with a layout of their own also switch the layout</li>
 <li>You design <b>only on the PC</b>: a free grid you build with drag and drop. Phone and tablet show it exactly like that</li>
 <li>Own presets: save your state and restore it any time</li>
 <li>Also on the PC: trade routes, ore prices and refineries (UEX), your ship's loadout, game activity, timers, checklist, notes and an overlay for your stream</li>
 <li>Free, open source (GPL-3.0), encrypted, no account</li>
 </ul>
-<div class="tip"><b>Fair play:</b> Screen Citizen only presses keys, like your keyboard. It does not read game memory and does not change game files. It only reads two text files the game writes itself: <code>Game.log</code> (for ship detection) and <code>actionmaps.xml</code> (your key bindings).</div>
+<div class="tip"><b>Fair play:</b> Screen Citizen presses keys like your keyboard and, if you like, uses the game's official interface. You start every action yourself with a button. It does not read game memory and does not change game files. Without that connection it only reads two text files the game writes itself: <code>Game.log</code> (for ship detection) and <code>actionmaps.xml</code> (your key bindings).</div>
 <p><b>You need:</b> Windows 10 or 11 with Star Citizen and a tablet or phone on the same Wi-Fi (or a touch monitor on your PC).</p>
 </section>
 
@@ -330,18 +360,43 @@ ${fig('keys', [['btn', 'One click is enough', 'r', 40], ['result', 'What was upd
 </section>
 
 <section>
-<h2><span class="n">6</span>How it works: design on the PC, play on the phone</h2>
+<h2><span class="n">6</span>Connect to the game</h2>
+<p class="lead">Star Citizen can officially tell programs on your PC what is going on in the game. This is optional and set up once. Without the connection everything keeps working through keys.</p>
+<ol class="steps">
+<li>In the game: Options → <b>Comms, FOIP, VR &amp; Head Tracking</b>, scroll to the end. Set <b>Game Telemetry</b> to "Yes".</li>
+<li>Leave <b>Local Services Access</b> on "Local Only".</li>
+<li>Set <b>Game Telemetry Actions</b> to "Yes", so that buttons act directly in the game.</li>
+<li>Click <b>Game Telemetry Passphrase</b> (this copies it). In Screen Citizen click the <b>Connect to the game</b> card, paste it, <b>Connect</b>.</li>
+</ol>
+${fig('sdk', [['state', 'Connected: ship and switches', 'r', 20], ['form', 'Paste the passphrase', 'r', 20]])}
+<ul>
+<li><b>Real state:</b> buttons for landing gear, lights, power, shields and flight assists light up the way it really is in the game. The phone then shows <b>LIVE</b> at the bottom left.</li>
+<li><b>Direct buttons:</b> what the game accepts directly works even while another window is in front. Everything else still uses the key.</li>
+<li><b>Matching layout:</b> while mining, salvaging or scanning the layout can switch by itself and back again (chapter 10).</li>
+</ul>
+<div class="tip">The passphrase stays on your PC. Only this PC and your connected devices see game data; it never goes to the internet or into the stream overlay. <b>Disconnect</b> deletes the passphrase.</div>
+</section>
+
+<section>
+<h3>Live displays</h3>
+<p>While the game is connected, the phone also shows values: shields, hull, fuel, quantum, warnings, contract, flight (speed, altitude, boost, NAV/SCM), defense (decoys and noise), vitals and location. You find them in the designer under <b>Displays</b> and drag them onto the grid. <b>Ready-made status page for the ship</b> adds a whole page at once. Displays never trigger anything.</p>
+${fig('shows', [['whole', 'Add the ready-made page', 'r', 60], ['list', 'Or drag single ones', 'r', 60]])}
+${fig('phone-status', [['live', 'Real data', 'r', 40]])}
+</section>
+
+<section>
+<h2><span class="n">7</span>How it works: design on the PC, play on the phone</h2>
 <p class="lead">There is exactly one place to change things: the desktop app on the PC. Phone and tablet only show the finished interface, plus a full-screen button. That way there are never two different versions.</p>
 ${fig('overview', [
-  ['layout', 'Choose active layout', 'b', 50], ['ship', 'Detected ship', 'b', 50],
-  ['settings', 'Settings', 'b', 50], ['help', 'Help', 'b', 50], ['dot', 'Connection', 'bl', 50],
-  ['design', 'Design the interface', 'b', 50], ['library', 'Add layout', 'b', 50], ['keys', 'Import keys', 'b', 50], ['connect', 'Connect device', 'b', 50],
-  ['tabs', 'Extra tools', 'r', 90],
+  ['layout', 'Choose active layout', 'b', 50], ['ship', 'Detected ship', [860, 80]],
+  ['settings', 'Settings', [1010, 135]], ['help', 'Help', [1200, 80]], ['dot', 'Connection', [1180, 190]],
+  ['design', 'Design the interface', [212, 300]], ['library', 'Add layout', [426, 360]], ['keys', 'Import keys', [640, 300]], ['connect', 'Connect device', [854, 360]], ['sdk', 'Connect to the game', [1068, 300]],
+  ['tabs', 'Extra tools', [640, 430]],
 ])}
 <ul>
 <li><b>Active layout:</b> The layout at the top left applies to <b>all</b> devices. Switch it on the PC and the phone and tablet switch right away. Saving a layout makes it the active one.</li>
-<li><b>Editors (top):</b> design the interface, add layouts, import key bindings, connect a device.</li>
-<li><b>Extra tools (below):</b> trade routes, ore and refinery, ship data, game activity, timer, notes, checklist (chapter 12).</li>
+<li><b>Editors (top):</b> design the interface, add layouts, import key bindings, connect a device, connect to the game.</li>
+<li><b>Extra tools (below):</b> trade routes, ore and refinery, ship data, game activity, timer, notes, checklist (chapter 13).</li>
 <li>The dot at the top right shows the connection: green = connected, yellow = connecting, red = disconnected.</li>
 </ul>
 </section>
@@ -361,16 +416,16 @@ ${fig('phone-land', [['dots', 'Pages: swipe or tap', 'r', 40], ['fs', 'Full scre
 </section>
 
 <section>
-<h2><span class="n">7</span>Design the interface</h2>
+<h2><span class="n">8</span>Design the interface</h2>
 <p>Click the <b>Design the interface</b> card. A window opens with an empty 16:9 grid, like a phone held sideways. You build the interface like from building blocks and see right away how it looks on the phone. You always design the active layout.</p>
 ${fig('designer', [
-  ['settings', 'Layout settings', [330, 175]], ['presets', 'My presets', [510, 230]], ['pages', 'Pages', [860, 175]], ['power', 'Power after the ship page', [790, 230]], ['grid', 'Grid size', 'b', 55],
+  ['settings', 'Layout settings', [330, 175]], ['presets', 'My presets', [400, 230]], ['pages', 'Pages', [860, 175]], ['power', 'Power after the ship page', [790, 230]], ['grid', 'Grid size', 'b', 55],
   ['kit', 'Toolbox', 'r', 40],
-  ['item', 'Move', 'tr', 50], ['handle', 'Size', 'r', 60],
+  ['item', 'Move', [430, 330]], ['handle', 'Size', 'r', 60],
   ['icons', 'Icon', 'l', 60], ['colors', 'Colour line', 'l', 60], ['more', 'Key & action', 'l', 40], ['save', 'Save', 't', 40], ['foot', 'Page is for on foot', 'r', 50],
 ])}
 <ol class="steps">
-<li><b>Toolbox (left):</b> under <b>Game functions</b> you search an action from the game (e.g. "landing"). Under <b>My buttons</b> are the buttons already in the layout, and <b>Blank button</b> creates a new one. Drag the entry onto the grid, or tap it: it lands on the first free spot.</li>
+<li><b>Toolbox (left):</b> under <b>Game functions</b> you search an action from the game (e.g. "landing"). While the game is connected you also find actions with <b>no key</b> here, such as "Set scan mode". Under <b>My buttons</b> are the buttons already in the layout, and <b>Blank button</b> creates a new one. Drag the entry onto the grid, or tap it: it lands on the first free spot.</li>
 <li><b>On foot or in the ship:</b> next to the page name, the <b>On foot</b> tick marks a page as shown on foot. Such pages always come first, then the ship pages, then the power. Without a page of your own the phone shows the pages of the "On foot" layout (marked "On foot · automatic" in the designer).</li>
 <li><b>Grid (middle):</b> click a button to select it, drag to move, drag the corner to resize, <kbd>Del</kbd> deletes. At the top you set the grid: <b>Coarse</b> (12 columns), <b>Normal</b> (16) or <b>Fine</b> (24). When you switch, every button keeps its size; what no longer fits moves to a new page. <b>＋</b> adds more pages.</li>
 <li><b>Edit button (right):</b> label, <b>icon</b> (56 built-in line icons or an emoji of your own), <b>colour line on top</b> and size. The colour is just the thin line along the top edge and is off by default. If you choose from the game functions, Screen Citizen picks a matching icon for the action by itself.</li>
@@ -379,28 +434,29 @@ ${fig('designer', [
 </section>
 
 <section>
-<h2><span class="n">8</span>Power distribution</h2>
+<h2><span class="n">9</span>Power distribution</h2>
 <p>On the phone, your ship's power distribution comes right after the ship page: page 1 is on foot, page 2 in the ship, <b>page 3 the power</b>. It fills the whole page and shows all of the ship's systems with their segments: weapons, thrusters, shields, every cooler on its own, radar, life support and more.</p>
 ${fig('phone-power', [['power', 'All systems on one page', [200, 392]], ['fs', 'Full screen', 'l', 80]])}
 <ul>
 <li><b>+</b> and <b>−</b> send the game's keys (default: <kbd>F5</kbd>–<kbd>F7</kbd>, with <kbd>Alt</kbd> for less) and count along in the display.</li>
 <li>Totals and maximum values come automatically for more than 300 ships, based on the stock loadout (data: Star Citizen Wiki). The panel adapts to the <b>detected ship</b>.</li>
 <li>If the game has no key of its own for a system (for example single coolers), the panel just counts for you without sending a key.</li>
-<li><b>Important:</b> the game does not report the real state. If the display drifts, tap <b>Reset</b>: game and panel are back to the base distribution. After a death this happens by itself.</li>
+<li><b>Important:</b> the game does not report the segments, they are estimated. Only whether a system has power is real while the game is connected: without power it says <b>OFF</b>. If the display drifts, tap <b>Reset</b>: game and panel are back to the base distribution. After a death this happens by itself.</li>
 <li>You set it up (choose the ship, change components, remove or add the module) on the PC in the layout settings (next chapter).</li>
 </ul>
 </section>
 
 <section>
-<h2><span class="n">9</span>Layout settings and your own presets</h2>
+<h2><span class="n">10</span>Layout settings and your own presets</h2>
 <p>In the designer, <b>Layout settings</b> opens everything that belongs to the whole layout:</p>
 ${fig('layout-settings', [['name', 'Name; "on foot" = on-foot layout', 'r', 60], ['colors', 'MFD colours and corners', 'r', 60], ['ships', 'Assign ships', 'r', 60], ['power', 'Power module', [800, 560]]])}
 <ul>
 <li><b>MFD colours:</b> "Automatic (by ship)", a fixed manufacturer or "Custom colours". Drake glows orange, Aegis cyan, Anvil green, Origin champagne, MISC teal, Argo yellow and so on.</li>
 <li><b>On-foot layout:</b> the "On-foot layout" tick makes a layout the supplier of the on-foot page for all layouts that have none of their own (the bundled "On foot").</li>
 <li><b>Ships:</b> for these ships the active layout switches here automatically. The example layouts "Mining" and "Salvage" are already set up for Prospector, MOLE, Vulture and Reclaimer.</li>
+<li><b>Activity:</b> the layout can appear by itself while mining, salvaging or scanning. This needs the connection to the game (chapter 6). When the activity ends, the previous layout comes back.</li>
 <li><b>Power:</b> segments, keys and components; with "Adjust automatically to the detected ship" the panel takes the ship's values right away.</li>
-<li><b>Copy as new ship</b> makes a copy of the layout for another ship, <b>Share</b> creates a code (chapter 14), <b>Delete layout</b> removes it.</li>
+<li><b>Copy as new ship</b> makes a copy of the layout for another ship, <b>Share</b> creates a code (chapter 15), <b>Delete layout</b> removes it.</li>
 </ul>
 </section>
 
@@ -416,7 +472,7 @@ ${fig('presets', [['save', 'Save the current state', 'r', 60], ['list', 'Your sa
 </section>
 
 <section>
-<h2><span class="n">10</span>Ship detection and game activity</h2>
+<h2><span class="n">11</span>Ship detection and game activity</h2>
 <p>Star Citizen keeps writing into its log file <code>Game.log</code>, for example when you board a ship. Screen Citizen reads along and shows the ship at the top right.</p>
 <ul>
 <li>If a layout is assigned to that ship, it becomes the active layout automatically, on the PC and on all devices. If the ship has no layout of its own, the default layout applies again.</li>
@@ -433,7 +489,7 @@ ${fig('info', [['ship', 'Ship or on foot', 'b', 40], ['chips', 'Armistice, monit
 </section>
 
 <section>
-<h2><span class="n">11</span>Editing buttons and macros</h2>
+<h2><span class="n">12</span>Editing buttons and macros</h2>
 <p>Select a button in the designer and click <b>Change key &amp; action …</b> on the right. The easiest way is to search the <b>game action</b> (e.g. "landing"): key, press type and label are set automatically, and the import keeps the key up to date.</p>
 ${fig('button-editor', [['action', 'Chosen game action', 'r', 60], ['search', 'Search action', 'r', 60], ['key', 'Key (without action)', 'r', 60], ['mode', 'Tap, hold or long', 'r', 60]])}
 <h3>Button types</h3>
@@ -442,19 +498,19 @@ ${fig('button-editor', [['action', 'Chosen game action', 'r', 60], ['search', 'S
 <tr><td>Tap</td><td>A tap sends a short key press.</td></tr>
 <tr><td>Hold</td><td>The key stays pressed while your finger is on the button (e.g. free look).</td></tr>
 <tr><td>Long press</td><td>One tap holds the key for a fixed time (e.g. autoland, NAV/SCM). Shown as "long".</td></tr>
-<tr><td>On/off</td><td>The button lights up after a tap. The game does not report the real state; after a death the display resets by itself.</td></tr>
+<tr><td>On/off</td><td>The button lights up while something is on. With the game connected this is the real state, otherwise it shows what you tapped; after a death the display resets by itself.</td></tr>
 </table>
 <p>Write keys like this: <kbd>N</kbd>, <kbd>F5</kbd>, <kbd>LAlt+N</kbd>, <kbd>RCtrl+Num5</kbd>. The full list is in <code>docs/layouts.md</code>.</p>
 </section>
 
 <section>
-<h3>Macros: several keys with one tap</h3>
-<p>Under <b>"Then press more keys (macro)"</b> you add more steps. Each step has an action or key and a pause before it. Example in the default layout: <b>Ready + clearance</b> presses Flight Ready and requests landing 3 seconds later.</p>
+<h3>Macros: several steps with one tap</h3>
+<p>Under <b>"Then press more keys (macro)"</b> you add more steps. Each step has an action or key and a pause before it. Example in the default layout: <b>Ready + clearance</b> runs Flight Ready and requests landing 3 seconds later. With the game connected, each step goes straight to the game if it offers it. If it refuses a step, the macro stops there and the phone tells you.</p>
 ${fig('macro', [['steps', 'More steps', 'r', 60], ['wait', 'Pause before the step', 'b', 40], ['add', 'One more key', 'r', 60]])}
 </section>
 
 <section>
-<h2><span class="n">12</span>Extra tools on the PC</h2>
+<h2><span class="n">13</span>Extra tools on the PC</h2>
 <p>Below the editors you find tools that make everyday play easier. They only run in the desktop app, so the phone stays free for your buttons. Prices come from <b>UEX</b> (uexcorp.space), a free database where players report prices. They are refreshed every 15 minutes.</p>
 <h3>Trade routes</h3>
 ${fig('trade', [['form', 'Cargo and budget', 'b', 50], ['route', 'Where to buy, where to sell', 'b', 70], ['profit', 'Profit for your load', 'b', 50]])}
@@ -470,11 +526,11 @@ ${fig('loadout', [['stats', 'Ship stats', 'b', 30], ['parts', 'Stock components'
 
 <section>
 ${fig('tools', [['presets', 'Timer with one tap', 'r', 40], ['custom', 'Own duration: 15, 1:30, 2h', 'b', 40], ['running', 'Running – with sound', 'b', 30]])}
-<p><b>Timer, notes and checklist:</b> timers keep running when you switch tabs. You tick off the checklist before take-off, notes are kept. Together with game activity (chapter 10) these are helpers for when you are at the PC, without taking up room on the phone.</p>
+<p><b>Timer, notes and checklist:</b> timers keep running when you switch tabs. You tick off the checklist before take-off, notes are kept. Together with game activity (chapter 11) these are helpers for when you are at the PC, without taking up room on the phone.</p>
 </section>
 
 <section>
-<h2><span class="n">13</span>Settings</h2>
+<h2><span class="n">14</span>Settings</h2>
 <p>The gear at the top right opens the desktop app's settings. They are short on purpose: there is nothing left to set for display and controls on the phone, because everything there comes from your layout.</p>
 ${fig('settings', [['folder', 'Check or change game folder', 'r', 40], ['layouts', 'Switch automatically, language', 'r', 40], ['overlay', 'Stream overlay (OBS)', 'r', 40]])}
 <ul>
@@ -485,22 +541,22 @@ ${fig('settings', [['folder', 'Check or change game folder', 'r', 40], ['layouts
 </section>
 
 <section>
-<h2><span class="n">14</span>Add and share layouts</h2>
+<h2><span class="n">15</span>Add and share layouts</h2>
 <p>Click the <b>Add layout</b> card (or <b>"＋ Add layout …"</b> at the bottom of the layout list). There you find ready-made templates, an empty layout and a field for a code from friends.</p>
 ${fig('library', [['cards', 'Tap a template = add it', 'b', 30], ['code', 'Paste a code from friends', 't', 30]])}
 <p>Share your own layout in the designer under <b>Layout settings → Share</b>: you get a code (starting with <code>SC1:</code>) to send e.g. on Discord, or a file. The code contains only the layout, no access keys.</p>
 </section>
 
 <section>
-<h2><span class="n">15</span>Security and privacy</h2>
+<h2><span class="n">16</span>Security and privacy</h2>
 <ul>
 <li><b>Encrypted:</b> tablet and PC only talk over TLS 1.3, with a certificate per installation and modern key exchange. The certificate comes from a small certificate authority on your PC that only applies to addresses in your home network.</li>
 <li><b>Access key:</b> 128 bits, contained in the QR code. After 10 wrong attempts per minute access is blocked.</li>
 <li><b>Your network only:</b> requests from the internet are refused, even if a port was opened by mistake.</li>
 <li><b>Only buttons from the layout:</b> a device cannot send arbitrary keys. Layouts can only be changed in the desktop app.</li>
-<li><b>No account, no telemetry.</b> No personal data is collected. Only the trading and mining tools go online, to load public prices from UEX.</li>
+<li><b>No account, no usage tracking.</b> No personal data is collected. Only the trading and mining tools go online, to load public prices from UEX.</li>
 </ul>
-<h2 style="margin-top:22px"><span class="n">16</span>Troubleshooting</h2>
+<h2 style="margin-top:22px"><span class="n">17</span>Troubleshooting</h2>
 <table>
 <tr><th>Problem</th><th>Solution</th></tr>
 <tr><td>Tablet cannot reach the panel</td><td>Same Wi-Fi? Firewall prompt for <b>private networks</b> allowed? Guest networks often isolate devices.</td></tr>
@@ -508,7 +564,9 @@ ${fig('library', [['cards', 'Tap a template = add it', 'b', 30], ['code', 'Paste
 <tr><td>Something is missing or looks different on the phone</td><td>Design on the PC and <b>Save</b>: the phone follows right away. Check that the right layout is active at the top left.</td></tr>
 <tr><td>Button presses the wrong key</td><td>Import keys (<b>Import key bindings</b> card). Without a game action: check the key in the designer.</td></tr>
 <tr><td>Game does not react</td><td>Star Citizen must be the active window. If the game runs as administrator, run Screen Citizen as administrator too.</td></tr>
-<tr><td>Power display is off</td><td>Tap <b>Reset</b>. The game does not report the real state.</td></tr>
+<tr><td>"Connect to the game" finds nothing</td><td>Is the game running and <b>Game Telemetry</b> set to "Yes"? If the passphrase was renewed in the game, copy and paste it again.</td></tr>
+<tr><td>"Not possible in the game right now"</td><td>The game refuses the action, for example because a menu is open or you are not in the right seat.</td></tr>
+<tr><td>Power display is wrong</td><td>Tap <b>Reset</b>. The game does not report the segments.</td></tr>
 <tr><td>I messed something up</td><td>Own presets: designer → <b>My presets</b> → <b>Restore</b>. Bundled layouts: <b>Reset to original</b>.</td></tr>
 <tr><td>Ship is not detected</td><td>Open the settings: does the game folder say "Found"? If not, enter your game's folder. Detection may change with game updates.</td></tr>
 <tr><td>Trade/mining shows nothing</td><td>The PC needs internet. Tap <b>Refresh</b>.</td></tr>

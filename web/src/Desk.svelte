@@ -1,8 +1,9 @@
 <script lang="ts">
+  import { withOffered } from './lib/actions';
   // Desktop-App: hier wird gestaltet. Einziger Editor ist der Baukasten für die Oberfläche von
   // Handy und Tablet; dazu kommen die Zusatzfunktionen (Handelsrouten, Mining …).
   import { Api, Connection, resolveToken, themeVars, type ConnectionState } from './lib/api';
-  import type { GameState, Info, KeybindAction, Layout, LayoutSummary, SdkStatus } from './lib/types';
+  import type { GameState, Info, KeybindAction, Layout, LayoutSummary, SdkLive, SdkStatus } from './lib/types';
   import Lazy from './lib/Lazy.svelte';
   import { lazy, preloadLazy } from './lib/lazy';
   import DesktopHome from './lib/DesktopHome.svelte';
@@ -14,6 +15,7 @@
   import { copyLayout } from './lib/editor';
   import { effectiveTheme } from './lib/mfd';
   import { shipClassOf } from './lib/game';
+  import { currentShip, layoutForMode } from './lib/live';
   import { prefs } from './lib/prefs.svelte';
   import { cargoOf } from './lib/loadouts';
 
@@ -60,22 +62,33 @@
   }
 
   // ---------- Spielgeschehen: Schiff erkennen, Layout danach wählen ----------
-  const shipClass = $derived(shipClassOf(game?.ship));
+  let live = $state<SdkLive | null>(null);
+  const shipClass = $derived(shipClassOf(currentShip(game, live)));
   const detected = $derived(findShip(shipClass));
   let contextApplied = false;
 
   function onGame(g: GameState) {
     const first = game === null;
-    const prevCls = shipClassOf(game?.ship);
+    const prevCls = shipClass;
     game = g;
     if (g.logPath) gameFound = true;
-    const cls = shipClassOf(g.ship);
     if (first) return applyContext();
-    if (cls && cls !== prevCls) {
-      notify(t('shipDetected', { ship: shipLabel(cls) }));
-      switchForShip(cls);
-    }
+    if (boarded(prevCls)) followGame(true);
     // Beim Aussteigen bleibt das Layout: Das Handy springt selbst zur Zu-Fuß-Seite.
+  }
+  function onSdk(s: SdkLive) {
+    const prevCls = shipClass;
+    const prevMode = live?.mode ?? null;
+    live = s;
+    if (!contextApplied) return applyContext();
+    const ship = boarded(prevCls);
+    if (ship || s.mode !== prevMode) followGame(ship);
+  }
+  /** Anderes Schiff als vorher? Dann auch Bescheid sagen. */
+  function boarded(prevCls: string | null): boolean {
+    if (!shipClass || (prevCls && sameShip(shipClass, prevCls))) return false;
+    notify(t('shipDetected', { ship: shipLabel(shipClass) }));
+    return true;
   }
 
   /** Layouts in der eingestellten Sprache zuerst. */
@@ -88,17 +101,36 @@
     selectLayout(id);
     if (s && contextApplied) notify(t('autoSwitched', { name: s.name }));
   }
-  function switchForShip(cls: string) {
+  /** Layout für dieses Schiff; `undefined`, wenn das jetzige bleiben soll. */
+  function layoutForShip(cls: string, current: LayoutSummary | undefined): string | undefined {
     const own = preferred().find((s) => s.ships?.some((c) => sameShip(cls, c)))?.id;
-    if (own) return autoSelect(own);
+    if (own) return own;
     // Kein eigenes Layout für dieses Schiff: vom Layout eines anderen Schiffs oder dem Zu-Fuß-Layout
     // zurück zum Standard.
-    if (layout && (layout.onFoot || layout.ships?.length)) autoSelect(preferred().find((s) => s.id === (lang() === 'en' ? 'standard-en' : 'standard'))?.id ?? preferred().find((s) => !s.onFoot && !s.ships?.length)?.id);
+    if (current && (current.onFoot || current.ships?.length)) return preferred().find((s) => s.id === (lang() === 'en' ? 'standard-en' : 'standard'))?.id ?? preferred().find((s) => !s.onFoot && !s.ships?.length)?.id;
+  }
+  /** Wegen einer Betriebsart (Mining …) gewechselt: wohin, und wohin danach zurück. */
+  let modeSwitch: { from: string | undefined; to: string } | null = null;
+  /** Layout nach Schiff und Betriebsart wählen. */
+  function followGame(shipChanged: boolean) {
+    // Hat der Nutzer inzwischen selbst ein anderes Layout gewählt, gilt seine Wahl.
+    if (modeSwitch?.to !== layout?.id) modeSwitch = null;
+    let base = modeSwitch ? modeSwitch.from : layout?.id;
+    if (shipChanged && shipClass) base = layoutForShip(shipClass, summaries.find((s) => s.id === base)) ?? base;
+    const to = layoutForMode(preferred(), live?.mode, shipClass, base);
+    if (to && to !== base) {
+      modeSwitch = { from: base, to };
+      return autoSelect(to);
+    }
+    // Betriebsart ohne eigenes Layout, z. B. Scannen beim Mining: nichts ändern.
+    if (live?.mode && !to && !shipChanged) return;
+    modeSwitch = null;
+    autoSelect(base);
   }
   /** Nach dem Laden: Layout passend zum aktuellen Stand im Spiel. */
   function applyContext() {
     if (!game || !summaries.length || contextApplied) return;
-    if (shipClass) switchForShip(shipClass);
+    if (shipClass || live?.mode) followGame(true);
     contextApplied = true;
   }
 
@@ -122,7 +154,10 @@
     }
   });
 
-  const connection = token ? new Connection(token, (s) => (conn = s), notify, onGame, onLayouts) : null;
+  const connection = token ? new Connection(token, (s) => (conn = s), notify, onGame, onLayouts, onSdk, () => {
+    // Ungespeichertes nicht verwerfen.
+    if (!draft) location.reload();
+  }) : null;
   void connection;
 
   /** `follow`: dem gemeinsamen Layout folgen, sonst bei dem bleiben, was gerade gezeigt wird. */
@@ -160,7 +195,8 @@
     const d = structuredClone($state.snapshot(layout)) as Layout;
     d.phone ??= derivePhone(d);
     draft = d;
-    if (api && !gameActions.length) api.keybinds().then((k) => (gameActions = k.actions)).catch(() => {});
+    // Jedes Mal frisch: Was das Spiel direkt annimmt, hängt davon ab, ob es gerade läuft.
+    if (api) Promise.all([api.keybinds(), api.sdkActions().catch(() => [])]).then(([k, offered]) => (gameActions = withOffered(k.actions, offered))).catch(() => {});
   }
 
   function cancelEdit() {
@@ -380,7 +416,7 @@
       }}
     />
   {/if}
-  {#if showSdk && api}<Lazy load={lazy.sdk} {api} status={sdk} onstatus={(s: SdkStatus) => (sdk = s)} onclose={() => (showSdk = false)} />{/if}
+  {#if showSdk && api}<Lazy load={lazy.sdk} {api} status={sdk} {live} onstatus={(s: SdkStatus) => (sdk = s)} onclose={() => (showSdk = false)} />{/if}
   {#if showConnect && api}<Lazy load={lazy.connect} {api} {info} onclose={() => (showConnect = false)} />{/if}
 {/if}
 

@@ -210,6 +210,7 @@ def mining(lang):
         "name": "Mining (Prospector, MOLE)" if lang == "de" else "Mining (Prospector, MOLE)",
         "description": "Bergbau mit Scan, Modulen und Ladung." if lang == "de" else "Mining with scanning, modules and cargo.",
         "ships": ["MISC_Prospector", "ARGO_MOLE"],
+        "mode": "mining",
         "theme": {"background": "#090602", "surface": "#2c2721", "accent": "#ffb547", "text": "#f6f0e9", "radius": 14, "font": "-apple-system, BlinkMacSystemFont, 'Inter Variable', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif", "mfd": "auto"},
         "pages": [
             {"id": "mining", "title": "Mining", "columns": 4, "groups": [
@@ -243,6 +244,7 @@ def salvage(lang):
         "name": "Bergung (Vulture, Reclaimer)" if lang == "de" else "Salvage (Vulture, Reclaimer)",
         "description": "Bergungsköpfe, Gimbal und Fokus." if lang == "de" else "Salvage heads, gimbal and focus.",
         "ships": ["DRAK_Vulture", "AEGS_Reclaimer"],
+        "mode": "salvage",
         "theme": {"background": "#050703", "surface": "#242922", "accent": "#8bd450", "text": "#edf2ea", "radius": 14, "font": "-apple-system, BlinkMacSystemFont, 'Inter Variable', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif", "mfd": "auto"},
         "pages": [
             {"id": "salvage", "title": "Bergung" if lang == "de" else "Salvage", "columns": 4, "groups": [

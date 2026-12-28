@@ -21,6 +21,7 @@
   const current = $derived(button.action ? actions.find((a) => a.action === button.action) : undefined);
 
   // Makro: weitere Tasten nach dieser.
+  const withKey = $derived(actions.filter((a) => a.key));
   let stepQuery = $state<string[]>([]);
   let holdNote = $state(false);
   function addStep() {
@@ -54,7 +55,7 @@
       {#if button.action}
         <div class="cur">
           <span>{current?.label || button.action}{#if current?.custom} <em>{t('customBinding')}</em>{/if}</span>
-          <button class="x" onclick={() => (button.action = undefined)} title={t('removeAction')} aria-label={t('removeAction')}>✕</button>
+          <button class="x" onclick={() => (button.action = button.direct = undefined)} title={t('removeAction')} aria-label={t('removeAction')}>✕</button>
         </div>
       {/if}
       <input bind:value={query} placeholder={t('searchAction')} autocapitalize="off" spellcheck="false" />
@@ -63,7 +64,7 @@
           {#each hits as a (a.action)}
             <li>
               <button onclick={() => { assignAction(button, a); query = ''; }}>
-                <span>{a.label}</span><small>{a.category}</small><kbd>{a.key}</kbd>
+                <span>{a.label}</span><small>{a.category}</small><kbd>{a.direct ? t('directOnly') : a.key}</kbd>
               </button>
             </li>
           {/each}
@@ -72,6 +73,9 @@
       <p class="hint">{t('gameActionHint')}</p>
     </div>
     <label>{t('label')} <input bind:value={button.label} maxlength="40" /></label>
+    {#if button.direct}
+      <p class="hint">{t('directHint')}</p>
+    {:else}
     <label>
       {t('key')}
       <input bind:value={button.key} placeholder={t('keyPlaceholder')} autocapitalize="off" spellcheck="false" />
@@ -88,12 +92,13 @@
     {#if button.mode === 'long'}
       <label>{t('durationMs')} <input type="number" min="100" max="10000" step="100" bind:value={button.holdMs} /></label>
     {/if}
+    {/if}
     <details class="macro" open={!!button.then?.length}>
       <summary>{t('macroTitle')}{#if button.then?.length} <span class="count">{button.then.length}</span>{/if}</summary>
       <p class="hint">{t('macroHint')}</p>
       {#if holdNote}<p class="note">{t('macroNoHold')}</p>{/if}
       {#each button.then ?? [] as st, i}
-        {@const hits = searchActions(actions, stepQuery[i] ?? '', 6)}
+        {@const hits = searchActions(withKey, stepQuery[i] ?? '', 6)}
         <div class="step">
           <div class="stephead">
             <span class="num">{i + 2}</span>

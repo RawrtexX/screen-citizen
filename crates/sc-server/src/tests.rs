@@ -156,6 +156,7 @@ async fn websocket_presses_keys_from_layout() {
     let hello = ws.next().await.unwrap().unwrap().into_text().unwrap();
     assert!(hello.starts_with(r#"{"t":"game","#) && hello.contains(r#""ship":null"#), "{hello}");
     let layouts = ws.next().await.unwrap().unwrap().into_text().unwrap();
+    assert!(ws.next().await.unwrap().unwrap().into_text().unwrap().starts_with(r#"{"t":"sdk","live":false"#));
     assert!(layouts.starts_with(r#"{"t":"layouts","#), "{layouts}");
 
     // Tap: Fahrwerk (N = 0x31) wird gedrückt und wieder losgelassen.
@@ -190,6 +191,7 @@ async fn websocket_closes_after_token_rotation() {
     let hello = ws.next().await.unwrap().unwrap().into_text().unwrap();
     assert!(hello.starts_with(r#"{"t":"game","#) && hello.contains(r#""ship":null"#), "{hello}");
     let layouts = ws.next().await.unwrap().unwrap().into_text().unwrap();
+    assert!(ws.next().await.unwrap().unwrap().into_text().unwrap().starts_with(r#"{"t":"sdk","live":false"#));
     assert!(layouts.starts_with(r#"{"t":"layouts","#), "{layouts}");
     srv.running.rotate_token().unwrap();
     ws.send(TMsg::text(r#"{"t":"down","layout":"standard","button":"landing_gear"}"#)).await.unwrap();
@@ -454,6 +456,10 @@ async fn active_layout_is_shared_and_announced() {
     assert!(game.starts_with(r#"{"t":"game""#), "{game}");
     let first = ws.next().await.unwrap().unwrap().into_text().unwrap();
     assert!(first.starts_with(r#"{"t":"layouts""#), "{first}");
+    // Daran merkt ein Gerät nach einem Update, dass es neu laden muss.
+    assert!(first.contains(&format!(r#""build":"{}""#, crate::web_build())), "{first}");
+    let sdk = ws.next().await.unwrap().unwrap().into_text().unwrap();
+    assert!(sdk.starts_with(r#"{"t":"sdk""#), "{sdk}");
 
     // Speichern macht das Layout zum aktiven und meldet es allen Geräten.
     let json = r#"{"name":"Cutlass","pages":[{"id":"p","title":"P","groups":[{"buttons":[{"id":"g","label":"Gear","key":"N"}]}]}]}"#;
@@ -524,7 +530,7 @@ async fn sdk_connects_with_the_pasted_passphrase() {
         }
         tokio::time::sleep(Duration::from_millis(50)).await;
     }
-    assert!(body.contains("\"connected\"") && body.contains("Aegis Gladius") && body.contains("\"actions\":3"), "{body}");
+    assert!(body.contains("\"connected\"") && body.contains("Aegis Gladius") && body.contains("\"actions\":4"), "{body}");
     assert!(!body.contains("geheim"), "Die Passphrase darf nie zurückkommen: {body}");
     assert!(srv.dir.join("sdk-passphrase.bin").exists());
 
@@ -535,10 +541,118 @@ async fn sdk_connects_with_the_pasted_passphrase() {
     assert!(!srv.dir.join("sdk-passphrase.bin").exists());
 }
 
+#[tokio::test]
+async fn real_state_reaches_the_phone_but_not_the_overlay() {
+    let game = sc_telemetry::mock::MockGame::start(0, "geheim-123").await.unwrap();
+    game.set_ship(Some(("Aegis Gladius", "AEGS_Gladius")));
+    let srv = start_test_server_sdk(false, crate::GameLog::Off, game.addr.port()).await;
+    let (_, _, info) = http_get(&srv.base, &format!("/api/info?token={TOKEN}")).await;
+    let overlay = info.split("?overlay=").nth(1).unwrap().split('"').next().unwrap().to_string();
+    let (mut phone, _) = tokio_tungstenite::connect_async(format!("ws://{}/ws?token={TOKEN}", srv.base)).await.unwrap();
+    let (mut stream, _) = tokio_tungstenite::connect_async(format!("ws://{}/ws?token={overlay}", srv.base)).await.unwrap();
+    assert_eq!(http_send(&srv.base, "PUT", &format!("/api/sdk?token={TOKEN}"), r#"{"passphrase":"geheim-123"}"#).await.0, 200);
+
+    let mut wait_for = async |part: &str| {
+        let found = async {
+            loop {
+                let msg = phone.next().await.unwrap().unwrap().into_text().unwrap();
+                if msg.starts_with(r#"{"t":"sdk""#) && msg.contains(part) {
+                    return;
+                }
+            }
+        };
+        tokio::time::timeout(Duration::from_secs(10), found).await.unwrap_or_else(|_| panic!("{part} kam nicht an"));
+    };
+    wait_for(r#""v_lights":false"#).await;
+    game.edit_ship(|s| s.lights_enabled = true);
+    wait_for(r#""v_lights":true"#).await;
+    game.set_operator_mode(Some(7));
+    wait_for(r#""mode":"mining""#).await;
+    assert!(srv.rec.0.lock().unwrap().is_empty(), "Telemetrie darf nie eine Taste auslösen");
+
+    // Das Overlay ist im Stream zu sehen: Dort kommt nichts davon an.
+    while let Ok(Some(Ok(msg))) = tokio::time::timeout(Duration::from_millis(300), stream.next()).await {
+        let msg = msg.into_text().unwrap();
+        assert!(!msg.contains(r#""t":"sdk""#) && !msg.contains("Gladius"), "{msg}");
+    }
+}
+
 #[test]
 fn sdk_setup_is_only_for_this_pc() {
     assert!(sdk::from_this_pc("127.0.0.1".parse().unwrap()));
     assert!(sdk::from_this_pc("::1".parse().unwrap()));
     assert!(sdk::from_this_pc("::ffff:127.0.0.1".parse().unwrap()));
     assert!(!sdk::from_this_pc("192.168.1.20".parse().unwrap()));
+}
+
+#[tokio::test]
+async fn buttons_act_directly_and_the_key_steps_in() {
+    let game = sc_telemetry::mock::MockGame::start(0, "geheim-123").await.unwrap();
+    let srv = start_test_server_sdk(false, crate::GameLog::Off, game.addr.port()).await;
+    let t = format!("?token={TOKEN}");
+    let json = r#"{"name":"D","pages":[{"id":"p","title":"P","groups":[{"buttons":[
+        {"id":"licht","label":"L","key":"L","action":"v_lights"},
+        {"id":"ping","label":"P","key":"Tab","mode":"hold","action":"v_invoke_ping"},
+        {"id":"lang","label":"P","key":"Tab","mode":"long","holdMs":700,"action":"v_invoke_ping"},
+        {"id":"scan","label":"S","key":"V","action":"v_toggle_scan_mode"},
+        {"id":"anzeige","label":"","key":"F1","show":"shields"},
+        {"id":"scanmodus","label":"","key":"F1","action":"v_set_scan_mode","direct":true},
+        {"id":"ohne","label":"","key":"F1","action":"v_gibt_es_nicht","direct":true},
+        {"id":"makro","label":"M","key":"L","action":"v_lights","then":[{"key":"U","delayMs":1},{"key":"G","delayMs":1,"action":"v_toggle_landing_system"}]}]}]}]}"#;
+    assert_eq!(http_send(&srv.base, "PUT", &format!("/api/layouts/d{t}"), json).await.0, 200);
+    assert_eq!(http_send(&srv.base, "PUT", &format!("/api/sdk{t}"), r#"{"passphrase":"geheim-123"}"#).await.0, 200);
+    let (mut ws, _) = tokio_tungstenite::connect_async(format!("ws://{}/ws{t}", srv.base)).await.unwrap();
+    let wait_for = async |ws: &mut tokio_tungstenite::WebSocketStream<_>, part: &str| {
+        let found = async { while !ws.next().await.unwrap().unwrap().into_text().unwrap().contains(part) {} };
+        tokio::time::timeout(Duration::from_secs(10), found).await.unwrap_or_else(|_| panic!("{part} kam nicht an"));
+    };
+    wait_for(&mut ws, r#""live":true"#).await;
+    let press = async |ws: &mut tokio_tungstenite::WebSocketStream<_>, id: &str| {
+        ws.send(TMsg::text(format!(r#"{{"t":"down","layout":"d","button":"{id}"}}"#))).await.unwrap();
+        tokio::time::sleep(Duration::from_millis(ws::TAP_MS + 120)).await;
+    };
+    let keys = || std::mem::take(&mut *srv.rec.0.lock().unwrap());
+
+    press(&mut ws, "licht").await;
+    press(&mut ws, "lang").await;
+    assert_eq!(game.triggered(), [("v_lights".to_string(), None), ("v_invoke_ping".to_string(), Some(700))]);
+    press(&mut ws, "anzeige").await;
+    assert!(keys().is_empty(), "direkt ausgelöst, also keine Taste");
+
+    // Makro: Jeder Schritt geht direkt, wenn das Spiel ihn anbietet, sonst über seine Taste.
+    press(&mut ws, "makro").await;
+    tokio::time::sleep(Duration::from_millis(100)).await;
+    let direct: Vec<String> = game.triggered().into_iter().skip(2).map(|(a, _)| a).collect();
+    assert_eq!(direct, ["v_lights", "v_toggle_landing_system"]);
+    assert_eq!(keys().iter().filter(|k| k.1).count(), 1);
+
+    // Aktion ohne Taste: nur direkt, die Platzhalter-Taste wird nie gedrückt.
+    press(&mut ws, "scanmodus").await;
+    assert_eq!(game.triggered().last().unwrap().0, "v_set_scan_mode");
+    press(&mut ws, "ohne").await;
+    assert!(keys().is_empty());
+    wait_for(&mut ws, r#"{"t":"refused","reason":"needsGame"}"#).await;
+
+    // Bietet das Spiel die Aktion nicht an oder soll gehalten werden, geht es über die Taste.
+    press(&mut ws, "scan").await;
+    press(&mut ws, "ping").await;
+    let k = keys();
+    assert_eq!((k.len(), k[0].1, k[1].1, k[2].1), (3, true, false, true), "{k:?}");
+    ws.send(TMsg::text(r#"{"t":"up","layout":"d","button":"ping"}"#)).await.unwrap();
+
+    // Aktionen im Spiel ausgeschaltet: Taste.
+    game.answer_actions(None);
+    press(&mut ws, "licht").await;
+    assert_eq!(keys().iter().filter(|k| k.1).count(), 1);
+    // Vom Spiel gesperrt: keine Taste, sondern eine Meldung. Ein Makro endet an dieser Stelle.
+    game.answer_actions(Some(7));
+    press(&mut ws, "licht").await;
+    wait_for(&mut ws, r#"{"t":"refused","reason":"notNow"}"#).await;
+    press(&mut ws, "makro").await;
+    wait_for(&mut ws, r#"{"t":"refused","reason":"notNow"}"#).await;
+    assert!(keys().is_empty());
+
+    // Die Liste für den Baukasten kommt vom laufenden Spiel.
+    let (status, list) = http_send(&srv.base, "GET", &format!("/api/sdk/actions{t}"), "").await;
+    assert!(status == 200 && list.contains(r#"{"name":"v_set_scan_mode","category":"seat_general"}"#), "{status} {list}");
 }
